@@ -3,7 +3,9 @@
 Official local apps for [xopc](https://github.com/xopcai/xopc). Every package runs from its own
 `apps/<slug>/ui` directory in the xopc sandbox, with local assets and host-managed records.
 
-The six original apps retain their independent source trees. The additional apps are defined in
+The catalog contains 26 apps across 14 categories, including home, food, shopping, health, travel,
+learning, leisure, relationships, and business. The six original apps retain their independent
+source trees. The 20 additional apps are defined in
 `src/apps.mjs` and share the record editor and theme in `src/`. Each published archive is self-contained.
 
 ## Build and validate
@@ -16,7 +18,10 @@ xopc app pack-catalog --dir apps --out dist/app-store-packages
 
 The catalog build only updates the apps defined in `src/apps.mjs`. Commit the generated directories
 alongside their source changes. Increase the app's own version before publishing new bytes.
-The `.xopc/acceptance.json` files describe the real actions exercised in App Studio.
+Use `xopc app pack-catalog --dir apps --out dist/app-store-packages --app <slug> ...` to stage
+only new or updated versions for a Store release. The production Store publisher accepts the
+resulting ZIPs and `catalog-packages.json`. The `.xopc/acceptance.json` files describe the real
+actions exercised in App Studio.
 
 ## Categories
 
