@@ -1,0 +1,70 @@
+{
+  "id": "anniversary-calendar",
+  "name": "纪念日日历",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "记录生日和纪念日，按下一次周年日期查看。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "relationships",
+    "daily"
+  ],
+  "tags": [
+    "relationships",
+    "daily"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "纪念日日历",
+      "description": "记录生日和纪念日，按下一次周年日期查看。"
+    },
+    "en": {
+      "displayName": "Anniversary Calendar",
+      "description": "Track birthdays and anniversaries by their next annual occurrence."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "anniversaries",
+        "title": "纪念日日历",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "date",
+            "type": "date",
+            "required": true
+          },
+          {
+            "key": "kind",
+            "type": "enum",
+            "values": [
+              "生日",
+              "纪念日",
+              "节日",
+              "其他"
+            ]
+          },
+          {
+            "key": "note",
+            "type": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

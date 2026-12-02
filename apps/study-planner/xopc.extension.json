@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "跟踪学习目标、课程进度和复习日期。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "learning",
     "productivity"

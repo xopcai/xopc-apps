@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Cleaning Schedule record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "清洁油烟机"
+        },
+        {
+          "action": "fill",
+          "target": "field-room",
+          "value": "厨房"
+        },
+        {
+          "action": "fill",
+          "target": "field-repeatDays",
+          "value": "7"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "清洁油烟机"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Meeting Follow-up Notes record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "项目开工会"
+        },
+        {
+          "action": "fill",
+          "target": "field-decisions",
+          "value": "先输出原型，再安排评审。"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "项目开工会"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

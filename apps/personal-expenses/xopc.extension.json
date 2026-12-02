@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "随手记账，按分类查看本月开支。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "finance",
     "life"

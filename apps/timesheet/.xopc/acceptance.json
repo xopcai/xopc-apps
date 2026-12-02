@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Project Timesheet record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "需求梳理"
+        },
+        {
+          "action": "fill",
+          "target": "field-project",
+          "value": "设计项目"
+        },
+        {
+          "action": "fill",
+          "target": "field-minutes",
+          "value": "90"
+        },
+        {
+          "action": "fill",
+          "target": "field-rate",
+          "value": "100"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "需求梳理"
+        },
+        {
+          "assert": "text_visible",
+          "text": "¥150.00"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

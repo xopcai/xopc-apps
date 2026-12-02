@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "按行李分类整理物品，记录待装和已装。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "travel",
     "utility"

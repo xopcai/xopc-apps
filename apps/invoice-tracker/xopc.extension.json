@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "记录应收款、到账和逾期，汇总仍待收取的金额。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "business",
     "finance"

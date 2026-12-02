@@ -1,0 +1,71 @@
+{
+  "id": "collection-catalog",
+  "name": "兴趣收藏册",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "记录模型、唱片或纪念物的来源、数量和存放位置。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "leisure",
+    "home"
+  ],
+  "tags": [
+    "leisure",
+    "home"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "兴趣收藏册",
+      "description": "记录模型、唱片或纪念物的来源、数量和存放位置。"
+    },
+    "en": {
+      "displayName": "Collection Catalog",
+      "description": "Catalog models, records, and keepsakes with origins and storage details."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "collectibles",
+        "title": "兴趣收藏册",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "series",
+            "type": "string"
+          },
+          {
+            "key": "location",
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "type": "date"
+          },
+          {
+            "key": "quantity",
+            "type": "number"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "countdown-days",
+  "name": "倒数日",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "查看重要日期的剩余天数，也能回看已经过去多少天。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "daily",
+    "utility"
+  ],
+  "tags": [
+    "daily",
+    "utility"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "倒数日",
+      "description": "查看重要日期的剩余天数，也能回看已经过去多少天。"
+    },
+    "en": {
+      "displayName": "Countdown Days",
+      "description": "Count days until an event or see how long ago it happened."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "countdowns",
+        "title": "倒数日",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "date",
+            "type": "date",
+            "required": true
+          },
+          {
+            "key": "note",
+            "type": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

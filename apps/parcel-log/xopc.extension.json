@@ -1,0 +1,78 @@
+{
+  "id": "parcel-log",
+  "name": "包裹清单",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "手动更新包裹进度，记录单号、预计送达和取件信息。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "shopping",
+    "utility"
+  ],
+  "tags": [
+    "shopping",
+    "utility"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "包裹清单",
+      "description": "手动更新包裹进度，记录单号、预计送达和取件信息。"
+    },
+    "en": {
+      "displayName": "Parcel Log",
+      "description": "Manually track parcels, delivery dates, and pickup details."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "parcels",
+        "title": "包裹清单",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "carrier",
+            "type": "string"
+          },
+          {
+            "key": "tracking",
+            "type": "string"
+          },
+          {
+            "key": "due",
+            "type": "date"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "待发货",
+              "运输中",
+              "待取件",
+              "已签收"
+            ],
+            "default": "待发货"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

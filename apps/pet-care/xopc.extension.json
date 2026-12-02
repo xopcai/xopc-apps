@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "记录喂养、清洁和照料计划，按宠物查看安排。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "home",
     "life"

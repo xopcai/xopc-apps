@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "为聚会整理要办的事、负责人和完成时间。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "relationships",
     "leisure"

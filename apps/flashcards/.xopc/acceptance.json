@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Flip Cards record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "木星的英文"
+        },
+        {
+          "action": "fill",
+          "target": "field-answer",
+          "value": "Jupiter"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "木星的英文"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

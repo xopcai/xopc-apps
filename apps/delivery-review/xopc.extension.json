@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "跟踪交付物、评审反馈和验收进度。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "business",
     "productivity"

@@ -1,0 +1,74 @@
+{
+  "id": "timesheet",
+  "name": "项目工时",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "记录项目工时，并按小时费率算出每条记录的预估金额。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "tags": [
+    "business",
+    "productivity"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "项目工时",
+      "description": "记录项目工时，并按小时费率算出每条记录的预估金额。"
+    },
+    "en": {
+      "displayName": "Project Timesheet",
+      "description": "Log project time and estimate the amount at your hourly rate."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "time_entries",
+        "title": "项目工时",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "project",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "date",
+            "type": "date",
+            "required": true
+          },
+          {
+            "key": "minutes",
+            "type": "number",
+            "required": true
+          },
+          {
+            "key": "rate",
+            "type": "number"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "id": "vehicle-log",
+  "name": "用车账本",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "记录加油、停车和保养，汇总本月用车开销。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "life",
+    "finance"
+  ],
+  "tags": [
+    "life",
+    "finance"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "用车账本",
+      "description": "记录加油、停车和保养，汇总本月用车开销。"
+    },
+    "en": {
+      "displayName": "Vehicle Log",
+      "description": "Log fuel, parking, and maintenance and total this month’s vehicle costs."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "vehicle_entries",
+        "title": "用车账本",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "amount",
+            "type": "number",
+            "required": true
+          },
+          {
+            "key": "date",
+            "type": "date",
+            "required": true
+          },
+          {
+            "key": "kind",
+            "type": "enum",
+            "values": [
+              "加油",
+              "充电",
+              "停车",
+              "过路",
+              "保养",
+              "其他"
+            ]
+          },
+          {
+            "key": "odometer",
+            "type": "number"
+          },
+          {
+            "key": "litres",
+            "type": "number"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

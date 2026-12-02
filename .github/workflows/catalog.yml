@@ -11,4 +11,5 @@ jobs:
         with:
           node-version: 26.12.1
       - run: node scripts/build-catalog.mjs --check
+      - run: node --test scripts/record-insights.test.mjs
       - run: find apps -path '*/ui/*.js' -print0 | xargs -0 -n1 node --check

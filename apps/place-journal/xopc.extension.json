@@ -1,0 +1,83 @@
+{
+  "id": "place-journal",
+  "name": "想去的地方",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "按城市收集想去的地方，记录地址和到访后的感想。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "travel",
+    "leisure"
+  ],
+  "tags": [
+    "travel",
+    "leisure"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "想去的地方",
+      "description": "按城市收集想去的地方，记录地址和到访后的感想。"
+    },
+    "en": {
+      "displayName": "Places to Go",
+      "description": "Save places to visit by city with addresses and notes from past visits."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "places",
+        "title": "想去的地方",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "city",
+            "type": "string"
+          },
+          {
+            "key": "address",
+            "type": "string"
+          },
+          {
+            "key": "kind",
+            "type": "enum",
+            "values": [
+              "公园",
+              "展馆",
+              "店铺",
+              "景点",
+              "其他"
+            ]
+          },
+          {
+            "key": "note",
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "想去",
+              "已去"
+            ],
+            "default": "想去"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

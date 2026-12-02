@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "记录客户沟通、下一步和跟进日期。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "business",
     "productivity"

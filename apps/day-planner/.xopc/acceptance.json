@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Day Planner record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "逛菜市场"
+        },
+        {
+          "action": "fill",
+          "target": "field-time",
+          "value": "09:00"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "逛菜市场"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Daily Journal record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "下班后的散步"
+        },
+        {
+          "action": "fill",
+          "target": "field-body",
+          "value": "沿街走了一圈，顺手买了水果。"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "下班后的散步"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

@@ -52,6 +52,8 @@ const summaryGroups = document.getElementById('summary-groups');
 const heading = document.getElementById('form-heading');
 const save = document.getElementById('save-record');
 const cancel = document.getElementById('cancel-edit');
+const search = document.getElementById('record-search');
+const revealed = new Set();
 let editing = null;
 let filter = 'all';
 
@@ -117,16 +119,25 @@ function render() {
   const today = localDate();
   const records = app.records(definition.collection);
   renderSummary(records, today);
+  const query = search?.value.trim().toLocaleLowerCase();
   const visible = records.filter(record => {
+    if (query && !fields.some(field => !(definition.flashcards && field.key === 'answer')
+      && String(record.data[field.key] ?? '').toLocaleLowerCase().includes(query))) return false;
     if (filter === 'open') return !isDone(record);
     if (filter === 'done') return isDone(record);
     if (filter === 'due') return !isDone(record) && record.data[definition.due] && record.data[definition.due] <= today;
     return true;
   });
   const dateKey = definition.due || definition.dateSort;
-  if (dateKey) {
+  if (definition.insight === 'annual') {
+    const next = record => record.data.date ? nextAnniversary(record.data.date, today) : '9999';
+    visible.sort((first, second) => next(first).localeCompare(next(second)));
+  } else if (dateKey) {
+    const direction = definition.newestFirst ? -1 : 1;
     visible.sort((first, second) => Number(Boolean(isDone(first))) - Number(Boolean(isDone(second)))
-      || (first.data[dateKey] || '9999').localeCompare(second.data[dateKey] || '9999'));
+      || direction * (first.data[dateKey] || '9999').localeCompare(second.data[dateKey] || '9999')
+      || (definition.timeSort
+        ? (first.data[definition.timeSort] || '24:00').localeCompare(second.data[definition.timeSort] || '24:00') : 0));
   }
   list.replaceChildren();
   if (!visible.length) {
@@ -192,6 +203,7 @@ function renderRecord(record, today) {
   const detail = document.createElement('dl');
   detail.className = 'record-detail';
   for (const field of fields.slice(1)) {
+    if (definition.flashcards && field.key === 'answer' && !revealed.has(recordId)) continue;
     const value = data[field.key];
     if (value === undefined || value === '' || value === null) continue;
     const fieldRow = document.createElement('div');
@@ -204,25 +216,67 @@ function renderRecord(record, today) {
   }
   if (detail.childElementCount) card.append(detail);
 
+  if (definition.insight) {
+    const insight = recordInsight(definition.insight, data, today);
+    if (insight) {
+      const result = document.createElement('div');
+      result.className = 'record-insight';
+      const text = document.createElement('p');
+      text.className = 'title';
+      text.textContent = insight.text;
+      result.append(text);
+      if (insight.detail) {
+        const caption = document.createElement('p');
+        caption.className = 'caption';
+        caption.textContent = insight.detail;
+        result.append(caption);
+      }
+      if (insight.progress !== undefined) {
+        const progress = document.createElement('progress');
+        progress.className = 'record-progress';
+        progress.max = 100;
+        progress.value = insight.progress;
+        progress.setAttribute('aria-label', data.title + '的储蓄进度');
+        result.append(progress);
+      }
+      card.append(result);
+    }
+  }
+
   if (definition.status) {
     const footer = document.createElement('div');
     footer.className = 'row record-footer';
     const status = statusOf(record);
     const values = definition.status.values;
     const next = values[(status + 1) % values.length];
+    const interval = Number(data[definition.repeat]);
+    const repeats = isDone(record) && Number.isInteger(interval) && interval >= 1 && interval <= 365;
     const badge = document.createElement('span');
     const date = definition.due && data[definition.due];
     const warning = !isDone(record) && date && date <= today;
     badge.className = 'badge' + (isDone(record) ? ' success' : warning ? ' warning' : '');
     badge.textContent = values[status];
-    footer.append(badge, action('标为' + next, '将 ' + data.title + ' 标为' + next, 'status-' + recordId, () => app.run(async () => {
+    const actions = document.createElement('div');
+    actions.className = 'seg';
+    if (definition.flashcards) {
+      const flip = action(revealed.has(recordId) ? '遮住答案' : '翻看答案', '翻转 ' + data.title, 'flip-' + recordId, () => {
+        if (revealed.has(recordId)) revealed.delete(recordId);
+        else revealed.add(recordId);
+        app.redraw();
+      });
+      flip.setAttribute('aria-pressed', String(revealed.has(recordId)));
+      actions.append(flip);
+    }
+    const label = repeats ? '排下次' : '标为' + next;
+    actions.append(action(label, data.title + ' · ' + label, 'status-' + recordId, () => app.run(async () => {
       await app.upsert(definition.collection, {
         recordId,
         expectedVersion: record.version,
-        data: { ...data, status: next },
+        data: { ...data, status: next, ...(repeats ? { [definition.due]: localDate(interval) } : {}) },
       });
       if (editing?.recordId === recordId) resetEditor();
     })));
+    footer.append(badge, actions);
     card.append(footer);
   }
   return card;
@@ -245,8 +299,10 @@ function resetEditor() {
 bindFields(save, fields.map(field => field.input), () => app.run(async () => {
   const record = editing;
   const data = { ...record?.data };
+  const submitted = fields.map(field => field.input.value);
   for (const field of fields) {
     const { value } = field.input;
+    if (field.required && !value.trim()) throw new Error('请填写' + field.label);
     if (!value.trim()) delete data[field.key];
     else data[field.key] = field.type === 'number' ? field.input.valueAsNumber : value.trim();
   }
@@ -255,13 +311,28 @@ bindFields(save, fields.map(field => field.input), () => app.run(async () => {
     data,
     ...(record ? { recordId: record.recordId, expectedVersion: record.version } : {}),
   });
+  const editsWhileSaving = fields.map((field, index) => field.input.value === submitted[index] ? null : field.input.value);
   resetEditor();
+  fields.forEach((field, index) => {
+    if (editsWhileSaving[index] !== null) field.input.value = editsWhileSaving[index];
+  });
+  if (!record && filter !== 'all') {
+    filter = 'all';
+    for (const segment of document.querySelectorAll('[data-filter]')) {
+      segment.setAttribute('aria-pressed', String(segment.dataset.filter === 'all'));
+    }
+    app.redraw();
+  }
 }));
 cancel.addEventListener('click', resetEditor);
 bindSegments('[data-filter]', button => {
   filter = button.dataset.filter;
   app.redraw();
 });
+search?.addEventListener('input', app.redraw);
 resetEditor();
-if (definition.due || definition.summary?.date) watchLocalDay(app.redraw);
+if (definition.due || definition.summary?.date || definition.insight === 'annual' || definition.insight === 'countdown') {
+  watchLocalDay(app.redraw);
+}
+if (definition.timer) initializeSessionTimer(definition.timer);
 app.start();

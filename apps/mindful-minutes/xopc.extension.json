@@ -1,0 +1,65 @@
+{
+  "id": "mindful-minutes",
+  "name": "静心计时",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "选择一段静心时间，暂停或继续，结束后保存练习记录。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "health",
+    "daily"
+  ],
+  "tags": [
+    "health",
+    "daily"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "静心计时",
+      "description": "选择一段静心时间，暂停或继续，结束后保存练习记录。"
+    },
+    "en": {
+      "displayName": "Quiet Minutes",
+      "description": "Set a quiet timer, pause or resume it, and retain completed sessions."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "quiet_sessions",
+        "title": "静心计时",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "date",
+            "type": "date",
+            "required": true
+          },
+          {
+            "key": "minutes",
+            "type": "number",
+            "required": true
+          },
+          {
+            "key": "note",
+            "type": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

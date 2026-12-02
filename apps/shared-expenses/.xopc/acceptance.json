@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Shared Expense Split record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "聚餐分摊"
+        },
+        {
+          "action": "fill",
+          "target": "field-amount",
+          "value": "100"
+        },
+        {
+          "action": "fill",
+          "target": "field-people",
+          "value": "3"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "聚餐分摊"
+        },
+        {
+          "assert": "text_visible",
+          "text": "1 人各付 ¥33.34"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

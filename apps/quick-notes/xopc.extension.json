@@ -1,0 +1,60 @@
+{
+  "id": "quick-notes",
+  "name": "随手记",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "随手记下想法和备忘，用标签与全文搜索快速找回。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "productivity",
+    "utility"
+  ],
+  "tags": [
+    "productivity",
+    "utility"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "随手记",
+      "description": "随手记下想法和备忘，用标签与全文搜索快速找回。"
+    },
+    "en": {
+      "displayName": "Quick Notes",
+      "description": "Capture quick notes and retrieve them by tag or full-text search."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "notes",
+        "title": "随手记",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "tag",
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "type": "string",
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

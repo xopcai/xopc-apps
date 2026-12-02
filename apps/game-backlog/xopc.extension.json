@@ -1,0 +1,80 @@
+{
+  "id": "game-backlog",
+  "name": "游戏游玩清单",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "管理想玩、进行中和已通关的游戏，随时找到上次进度。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "leisure",
+    "life"
+  ],
+  "tags": [
+    "leisure",
+    "life"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "游戏游玩清单",
+      "description": "管理想玩、进行中和已通关的游戏，随时找到上次进度。"
+    },
+    "en": {
+      "displayName": "Game Backlog",
+      "description": "Organize games to play, in progress, and finished, with personal progress notes."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "games",
+        "title": "游戏游玩清单",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "platform",
+            "type": "enum",
+            "values": [
+              "PC",
+              "主机",
+              "手机",
+              "桌游",
+              "其他"
+            ]
+          },
+          {
+            "key": "hours",
+            "type": "number"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "想玩",
+              "进行中",
+              "已完成"
+            ],
+            "default": "想玩"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

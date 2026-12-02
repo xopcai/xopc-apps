@@ -270,3 +270,12 @@ button:disabled { cursor: default; opacity: .68; }
 .record-footer { flex-wrap: wrap; }
 .record-summary-groups { display: grid; gap: 6px; padding: 10px 0 0; margin: 0; list-style: none; }
 .form-actions { gap: 8px; flex-wrap: wrap; }
+.record-search { margin-bottom: 10px; }
+.record-insight { display: grid; gap: 3px; }
+.record-progress { width: 100%; accent-color: var(--app-accent); }
+.timer-display {
+  font-size: clamp(32px, 8vw, 48px);
+  line-height: 1.25;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}

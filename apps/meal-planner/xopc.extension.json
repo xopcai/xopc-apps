@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "按日期安排早餐、午餐和晚餐，记下备餐材料。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "food",
     "home"

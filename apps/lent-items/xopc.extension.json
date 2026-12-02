@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "登记借出去的物品，按约定归还日期跟踪。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "utility",
     "relationships"

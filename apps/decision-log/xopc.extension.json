@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "记录决定、考虑过的方案和复查日期。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "productivity",
     "learning"

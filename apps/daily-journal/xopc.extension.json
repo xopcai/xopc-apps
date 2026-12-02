@@ -1,0 +1,72 @@
+{
+  "id": "daily-journal",
+  "name": "生活日记",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "按天写下心情和生活片段，可用关键词找回日记。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "life",
+    "daily"
+  ],
+  "tags": [
+    "life",
+    "daily"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "生活日记",
+      "description": "按天写下心情和生活片段，可用关键词找回日记。"
+    },
+    "en": {
+      "displayName": "Daily Journal",
+      "description": "Write down moods and everyday moments, then find entries by keyword."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "journal_entries",
+        "title": "生活日记",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "date",
+            "type": "date",
+            "required": true
+          },
+          {
+            "key": "mood",
+            "type": "enum",
+            "values": [
+              "平静",
+              "开心",
+              "充实",
+              "疲惫",
+              "烦恼"
+            ]
+          },
+          {
+            "key": "body",
+            "type": "string",
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

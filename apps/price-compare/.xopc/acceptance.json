@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Unit Price Compare record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "洗衣液比价"
+        },
+        {
+          "action": "fill",
+          "target": "field-priceA",
+          "value": "12"
+        },
+        {
+          "action": "fill",
+          "target": "field-sizeA",
+          "value": "2"
+        },
+        {
+          "action": "fill",
+          "target": "field-priceB",
+          "value": "20"
+        },
+        {
+          "action": "fill",
+          "target": "field-sizeB",
+          "value": "4"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "洗衣液比价"
+        },
+        {
+          "assert": "text_visible",
+          "text": "方案 B 单价更低"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

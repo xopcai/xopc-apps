@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Recipe Box record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "葱油拌面"
+        },
+        {
+          "action": "fill",
+          "target": "field-ingredients",
+          "value": "面条、香葱、酱油"
+        },
+        {
+          "action": "fill",
+          "target": "field-steps",
+          "value": "煮熟面条，拌入葱油和酱油。"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "葱油拌面"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

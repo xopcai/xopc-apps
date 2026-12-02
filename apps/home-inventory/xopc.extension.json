@@ -1,0 +1,68 @@
+{
+  "id": "home-inventory",
+  "name": "家庭物品清册",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "登记物品、数量和存放位置，需要时用关键词找回。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "home",
+    "utility"
+  ],
+  "tags": [
+    "home",
+    "utility"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "家庭物品清册",
+      "description": "登记物品、数量和存放位置，需要时用关键词找回。"
+    },
+    "en": {
+      "displayName": "Home Inventory",
+      "description": "Find belongings by name, quantity, and storage location."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "household_items",
+        "title": "家庭物品清册",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "location",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "quantity",
+            "type": "number"
+          },
+          {
+            "key": "bought",
+            "type": "date"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

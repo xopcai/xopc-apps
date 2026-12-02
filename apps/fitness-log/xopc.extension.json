@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "按次记录训练项目、组数、次数和时长，回顾本月训练量。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "health",
     "life"

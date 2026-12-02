@@ -1,0 +1,77 @@
+{
+  "id": "cleaning-schedule",
+  "name": "家务清洁表",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "按房间安排清洁事项，完成后按设定间隔排下次。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "home",
+    "life"
+  ],
+  "tags": [
+    "home",
+    "life"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "家务清洁表",
+      "description": "按房间安排清洁事项，完成后按设定间隔排下次。"
+    },
+    "en": {
+      "displayName": "Cleaning Schedule",
+      "description": "Plan chores by room and schedule the next date at the chosen interval."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "chores",
+        "title": "家务清洁表",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "room",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "due",
+            "type": "date"
+          },
+          {
+            "key": "repeatDays",
+            "type": "number"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "待清洁",
+              "已清洁"
+            ],
+            "default": "待清洁"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

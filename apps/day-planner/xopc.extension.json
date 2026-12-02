@@ -1,0 +1,78 @@
+{
+  "id": "day-planner",
+  "name": "一日时间表",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "按日期和开始时间排好日程，随手标记已完成。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "daily",
+    "productivity"
+  ],
+  "tags": [
+    "daily",
+    "productivity"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "一日时间表",
+      "description": "按日期和开始时间排好日程，随手标记已完成。"
+    },
+    "en": {
+      "displayName": "Day Planner",
+      "description": "Arrange daily plans by date and time, then check them off."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "schedule",
+        "title": "一日时间表",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "date",
+            "type": "date",
+            "required": true
+          },
+          {
+            "key": "time",
+            "type": "string"
+          },
+          {
+            "key": "place",
+            "type": "string"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "待开始",
+              "进行中",
+              "已完成"
+            ],
+            "default": "待开始"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

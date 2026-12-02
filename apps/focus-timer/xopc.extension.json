@@ -1,0 +1,65 @@
+{
+  "id": "focus-timer",
+  "name": "专注计时",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "为一段工作设定倒计时，暂停再继续，完成后记录专注时长。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "productivity",
+    "daily"
+  ],
+  "tags": [
+    "productivity",
+    "daily"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "专注计时",
+      "description": "为一段工作设定倒计时，暂停再继续，完成后记录专注时长。"
+    },
+    "en": {
+      "displayName": "Focus Timer",
+      "description": "Start a focus countdown, pause and resume, and track completed minutes."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "focus_sessions",
+        "title": "专注计时",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "date",
+            "type": "date",
+            "required": true
+          },
+          {
+            "key": "minutes",
+            "type": "number",
+            "required": true
+          },
+          {
+            "key": "note",
+            "type": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

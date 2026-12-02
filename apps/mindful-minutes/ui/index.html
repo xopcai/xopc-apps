@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>静心计时</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="./bridge.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <h1>静心计时</h1>
+      <p id="record-summary" class="muted summary" aria-live="polite"></p>
+      <ul id="summary-groups" class="record-summary-groups" hidden></ul>
+    </header>
+    <p id="app-demo" class="caption" hidden>独立预览 · 记录仅在本页保留</p>
+    <section id="app-error" class="card status error" hidden>
+      <p id="app-error-message" role="alert"></p>
+      <button id="app-retry" type="button" class="seg-btn">重新读取</button>
+    </section>
+    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
+    <section class="card form-stack" aria-label="静心计时">
+      <div class="row">
+        <p id="timer-display" class="timer-display" aria-label="剩余时间">00:00</p>
+        <p id="timer-status" class="muted" role="status"></p>
+      </div>
+      <div class="input-row">
+        <label class="field wide">
+          <span>本次主题</span>
+          <input id="timer-label" type="text" maxlength="160" />
+        </label>
+        <label class="field narrow">
+          <span>分钟</span>
+          <input id="timer-length" type="number" inputmode="numeric" step="1" min="1" max="180" value="10" required />
+        </label>
+      </div>
+      <div class="form-actions">
+        <button id="timer-reset" data-xopc-test-id="timer-reset" class="seg-btn" type="button" data-write disabled hidden>重置</button>
+        <button id="timer-start" data-xopc-test-id="timer-start" class="btn" type="button" data-write disabled>开始</button>
+        <button id="timer-pause" data-xopc-test-id="timer-pause" class="btn" type="button" data-write disabled hidden>暂停</button>
+        <button id="timer-save" data-xopc-test-id="timer-save" class="btn" type="button" data-write disabled hidden>保存本次记录</button>
+      </div>
+    </section>
+    <section class="card form-stack" aria-labelledby="form-heading">
+      <h2 id="form-heading">补记练习</h2>
+      <div class="record-fields">
+        <label class="field wide"><span>练习名称</span><input id="field-title" data-xopc-test-id="field-title" required type="text" maxlength="160" /></label>
+        <label class="field"><span>练习日期</span><input id="field-date" data-xopc-test-id="field-date" required type="date" max="9999-12-31" /></label>
+        <label class="field"><span>时长（分钟）</span><input id="field-minutes" data-xopc-test-id="field-minutes" required type="number" inputmode="decimal" min="1" max="180" step="1" /></label>
+        <label class="field wide"><span>练习感受</span><textarea id="field-note" data-xopc-test-id="field-note" rows="2" maxlength="1000"></textarea></label>
+      </div>
+      <div class="form-actions">
+        <button id="cancel-edit" type="button" class="seg-btn" data-write disabled hidden>取消编辑</button>
+        <button id="save-record" data-xopc-test-id="save-record" type="button" class="btn" data-write disabled>补记练习</button>
+      </div>
+    </section>
+    <section class="card" aria-label="记录">
+      <div class="row section-head"><h2>记录</h2></div>
+
+      <div id="record-list" class="list"></div>
+    </section>
+  </main>
+</body>
+</html>

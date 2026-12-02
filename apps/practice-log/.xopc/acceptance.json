@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Practice Log record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "练习和弦转换"
+        },
+        {
+          "action": "fill",
+          "target": "field-skill",
+          "value": "吉他"
+        },
+        {
+          "action": "fill",
+          "target": "field-minutes",
+          "value": "20"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "练习和弦转换"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

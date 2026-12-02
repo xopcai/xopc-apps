@@ -1,0 +1,69 @@
+{
+  "id": "savings-goals",
+  "name": "储蓄目标",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "为多个储蓄目标记录目标金额和当前已存，查看剩余金额和进度。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "finance",
+    "life"
+  ],
+  "tags": [
+    "finance",
+    "life"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "储蓄目标",
+      "description": "为多个储蓄目标记录目标金额和当前已存，查看剩余金额和进度。"
+    },
+    "en": {
+      "displayName": "Savings Goals",
+      "description": "Track saved amounts, remaining balances, and progress for each savings goal."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "goals",
+        "title": "储蓄目标",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "target",
+            "type": "number",
+            "required": true
+          },
+          {
+            "key": "saved",
+            "type": "number",
+            "required": true
+          },
+          {
+            "key": "date",
+            "type": "date"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

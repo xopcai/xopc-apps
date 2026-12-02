@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "为亲友记录纪念日、礼物想法、预算和准备进度。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "relationships",
     "shopping"

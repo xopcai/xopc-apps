@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "安排家务保养、保修检查和缴费等定期事务。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "home",
     "life"

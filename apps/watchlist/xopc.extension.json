@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "收藏想看的影视和演出，记录已看作品和感想。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "leisure",
     "relationships"

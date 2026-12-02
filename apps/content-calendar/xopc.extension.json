@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "从选题到发布，跟踪渠道、发布日期和链接。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "productivity",
     "business"

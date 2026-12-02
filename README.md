@@ -3,9 +3,9 @@
 Official local apps for [xopc](https://github.com/xopcai/xopc). Every package runs from its own
 `apps/<slug>/ui` directory in the xopc sandbox, with local assets and host-managed records.
 
-The catalog contains 26 apps across 14 categories, including home, food, shopping, health, travel,
+The catalog contains 50 apps across 14 categories, including home, food, shopping, health, travel,
 learning, leisure, relationships, and business. The six original apps retain their independent
-source trees. The 20 additional apps are defined in
+source trees. The 44 additional apps are defined in
 `src/apps.mjs` and share the record editor and theme in `src/`. Each published archive is self-contained.
 
 ## Build and validate
@@ -22,6 +22,14 @@ Use `xopc app pack-catalog --dir apps --out dist/app-store-packages --app <slug>
 only new or updated versions for a Store release. The production Store publisher accepts the
 resulting ZIPs and `catalog-packages.json`. The `.xopc/acceptance.json` files describe the real
 actions exercised in App Studio.
+
+## App icons
+
+Every manifest points to a distinct square PNG in its own package. The legacy icons remain in their
+app directories. The new icon set combines xopc category colors with licensed Lucide glyphs.
+To regenerate it, install system Cairo and CairoSVG in a Python environment and run
+`XOPC_ICON_PYTHON=/path/to/python node scripts/render-icons.mjs`. Pass one or more app IDs
+to regenerate only those icons. The checked-in PNGs are ready to package using Node alone.
 
 ## Categories
 

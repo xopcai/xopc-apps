@@ -1,0 +1,83 @@
+{
+  "id": "meeting-notes",
+  "name": "会议跟进簿",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "记录会议结论、下一步、负责人和复查日期。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "tags": [
+    "business",
+    "productivity"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "会议跟进簿",
+      "description": "记录会议结论、下一步、负责人和复查日期。"
+    },
+    "en": {
+      "displayName": "Meeting Follow-up Notes",
+      "description": "Keep decisions, next actions, owners, and follow-up dates for meetings."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "meeting_followups",
+        "title": "会议跟进簿",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "date",
+            "type": "date",
+            "required": true
+          },
+          {
+            "key": "decisions",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "actions",
+            "type": "string"
+          },
+          {
+            "key": "owner",
+            "type": "string"
+          },
+          {
+            "key": "due",
+            "type": "date"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "待跟进",
+              "跟进中",
+              "已完成"
+            ],
+            "default": "待跟进"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

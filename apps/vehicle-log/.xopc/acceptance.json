@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Vehicle Log record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "周末加油"
+        },
+        {
+          "action": "fill",
+          "target": "field-amount",
+          "value": "250.50"
+        },
+        {
+          "action": "fill",
+          "target": "field-litres",
+          "value": "32.50"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "周末加油"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

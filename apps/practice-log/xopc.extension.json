@@ -1,0 +1,70 @@
+{
+  "id": "practice-log",
+  "name": "兴趣练习日志",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "记录乐器、绘画等练习的内容和时长，查看本月各项目的练习量。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "learning",
+    "leisure"
+  ],
+  "tags": [
+    "learning",
+    "leisure"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "兴趣练习日志",
+      "description": "记录乐器、绘画等练习的内容和时长，查看本月各项目的练习量。"
+    },
+    "en": {
+      "displayName": "Practice Log",
+      "description": "Log creative practice and review monthly minutes by skill."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "practice_sessions",
+        "title": "兴趣练习日志",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "skill",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "date",
+            "type": "date",
+            "required": true
+          },
+          {
+            "key": "minutes",
+            "type": "number",
+            "required": true
+          },
+          {
+            "key": "note",
+            "type": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

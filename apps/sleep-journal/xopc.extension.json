@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "记下每晚睡眠时长、主观感受和睡前习惯，回看本月平均时长。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "health",
     "life"

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Countdown Days record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "下次休假"
+        },
+        {
+          "action": "fill",
+          "target": "field-date",
+          "value": "2030-06-15"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "下次休假"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

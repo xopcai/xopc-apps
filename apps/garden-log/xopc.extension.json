@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "kind": "utility",
   "description": "记录植物状态、上次养护和下次检查日期。",
+  "branding": {
+    "icon": "assets/icon.png"
+  },
   "categories": [
     "leisure",
     "home"

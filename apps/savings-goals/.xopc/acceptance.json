@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Savings Goals record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "旅行基金"
+        },
+        {
+          "action": "fill",
+          "target": "field-target",
+          "value": "1000"
+        },
+        {
+          "action": "fill",
+          "target": "field-saved",
+          "value": "250"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "旅行基金"
+        },
+        {
+          "assert": "text_visible",
+          "text": "已存 25%"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

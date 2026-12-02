@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Home Inventory record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "备用电池"
+        },
+        {
+          "action": "fill",
+          "target": "field-location",
+          "value": "玄关柜"
+        },
+        {
+          "action": "fill",
+          "target": "field-quantity",
+          "value": "4"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "备用电池"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}
