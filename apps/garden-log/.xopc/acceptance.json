@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Plant Care record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "检查绿萝盆土"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "检查绿萝盆土"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

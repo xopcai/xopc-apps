@@ -1,0 +1,75 @@
+{
+  "id": "invoice-tracker",
+  "name": "收款追踪",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "记录应收款、到账和逾期，汇总仍待收取的金额。",
+  "categories": [
+    "business",
+    "finance"
+  ],
+  "tags": [
+    "business",
+    "finance"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "收款追踪",
+      "description": "记录应收款、到账和逾期，汇总仍待收取的金额。"
+    },
+    "en": {
+      "displayName": "Payment Tracker",
+      "description": "Track receivables, due dates, and what is still outstanding."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "payments",
+        "title": "收款追踪",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "client",
+            "type": "string"
+          },
+          {
+            "key": "amount",
+            "type": "number",
+            "required": true
+          },
+          {
+            "key": "due",
+            "type": "date"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "待收款",
+              "已催收",
+              "已到账"
+            ],
+            "default": "待收款"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

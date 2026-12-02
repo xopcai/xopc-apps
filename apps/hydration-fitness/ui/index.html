@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>饮水与运动打卡</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="./bridge.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <h1>饮水与运动打卡</h1>
+    </header>
+    <p id="app-demo" class="caption" hidden>独立预览 · 记录仅在本页保留</p>
+    <section id="app-error" class="card status error" hidden>
+      <p id="app-error-message" role="alert"></p>
+      <button id="app-retry" type="button" class="seg-btn">重新读取</button>
+    </section>
+    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
+    <section class="card" aria-label="今日饮水与运动">
+      <div class="row">
+        <div>
+          <h2 class="metric" id="water-total">0 / 2,000 ml</h2>
+          <p class="muted summary" id="workout-total" aria-live="polite">今日运动 0 分钟</p>
+        </div>
+        <span class="badge" id="water-pct">0%</span>
+      </div>
+      <div id="water-progress" class="progress-track" role="progressbar" aria-label="今日饮水目标进度" aria-valuenow="0">
+        <div class="progress-fill" id="water-bar"></div>
+      </div>
+      <div class="grid-actions">
+        <button id="add-water-250" data-xopc-test-id="add-water-250" data-water="250" type="button" class="btn" data-write disabled>+250 ml</button>
+        <button data-xopc-test-id="add-water-500" data-water="500" type="button" class="btn btn-soft" data-write disabled>+500 ml</button>
+        <button data-xopc-test-id="add-workout-15" data-workout="15" type="button" class="btn btn-soft" data-write disabled>+15 分钟运动</button>
+        <button data-xopc-test-id="add-workout-30" data-workout="30" type="button" class="btn btn-soft" data-write disabled>+30 分钟运动</button>
+      </div>
+    </section>
+    <section class="card">
+      <div class="row section-head">
+        <h2>最近 7 天饮水</h2>
+        <span class="caption">毫升</span>
+      </div>
+      <div id="week-bars" class="week-bars"></div>
+    </section>
+    <section class="card">
+      <div class="row section-head">
+        <h2>今日明细</h2>
+        <time class="caption" id="today-date"></time>
+      </div>
+      <div id="logs" class="list"></div>
+    </section>
+  </main>
+</body>
+</html>

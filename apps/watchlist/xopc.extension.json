@@ -1,0 +1,76 @@
+{
+  "id": "watchlist",
+  "name": "观影与演出清单",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "收藏想看的影视和演出，记录已看作品和感想。",
+  "categories": [
+    "leisure",
+    "relationships"
+  ],
+  "tags": [
+    "leisure",
+    "relationships"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "观影与演出清单",
+      "description": "收藏想看的影视和演出，记录已看作品和感想。"
+    },
+    "en": {
+      "displayName": "Watchlist",
+      "description": "Keep films and live shows to see, then save your impressions."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "watch_items",
+        "title": "观影与演出清单",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "kind",
+            "type": "enum",
+            "values": [
+              "电影",
+              "剧集",
+              "演出",
+              "纪录片"
+            ]
+          },
+          {
+            "key": "date",
+            "type": "date"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "想看",
+              "观看中",
+              "已看"
+            ],
+            "default": "想看"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

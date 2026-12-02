@@ -1,0 +1,70 @@
+{
+  "id": "fitness-log",
+  "name": "训练日志",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "按次记录训练项目、组数、次数和时长，回顾本月训练量。",
+  "categories": [
+    "health",
+    "life"
+  ],
+  "tags": [
+    "health",
+    "life"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "训练日志",
+      "description": "按次记录训练项目、组数、次数和时长，回顾本月训练量。"
+    },
+    "en": {
+      "displayName": "Training Log",
+      "description": "Log sets, reps, and exercise duration and see your monthly training volume."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "training_sessions",
+        "title": "训练日志",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "date",
+            "type": "date",
+            "required": true
+          },
+          {
+            "key": "minutes",
+            "type": "number",
+            "required": true
+          },
+          {
+            "key": "sets",
+            "type": "number"
+          },
+          {
+            "key": "reps",
+            "type": "number"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

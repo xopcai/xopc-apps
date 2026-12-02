@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Packing List record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "充电器"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "充电器"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

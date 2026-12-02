@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Lent Items record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "露营椅"
+        },
+        {
+          "action": "fill",
+          "target": "field-person",
+          "value": "小林"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "露营椅"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Pet Care record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "清洗饮水机"
+        },
+        {
+          "action": "fill",
+          "target": "field-pet",
+          "value": "团子"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "清洗饮水机"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

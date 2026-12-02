@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "add-priority",
+      "name": "Save a priority and find it in the pending filter",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "new-title",
+          "value": "验收：完成晨间计划"
+        },
+        {
+          "action": "click",
+          "target": "quick-add-btn"
+        },
+        {
+          "action": "click",
+          "target": "filter-todo"
+        },
+        {
+          "assert": "text_visible",
+          "text": "验收：完成晨间计划"
+        },
+        {
+          "assert": "value_equals",
+          "target": "new-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

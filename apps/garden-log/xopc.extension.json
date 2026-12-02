@@ -1,0 +1,73 @@
+{
+  "id": "garden-log",
+  "name": "植物养护",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "记录植物状态、上次养护和下次检查日期。",
+  "categories": [
+    "leisure",
+    "home"
+  ],
+  "tags": [
+    "leisure",
+    "home"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "植物养护",
+      "description": "记录植物状态、上次养护和下次检查日期。"
+    },
+    "en": {
+      "displayName": "Plant Care",
+      "description": "Keep track of plant care, notes, and the next check date."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "plants",
+        "title": "植物养护",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "plant",
+            "type": "string"
+          },
+          {
+            "key": "last",
+            "type": "date"
+          },
+          {
+            "key": "due",
+            "type": "date"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "待养护",
+              "已养护"
+            ],
+            "default": "待养护"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

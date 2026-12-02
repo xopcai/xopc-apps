@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>一周菜单</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="./bridge.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <h1>一周菜单</h1>
+      <p id="record-summary" class="muted summary" aria-live="polite"></p>
+      <ul id="summary-groups" class="record-summary-groups" hidden></ul>
+    </header>
+    <p id="app-demo" class="caption" hidden>独立预览 · 记录仅在本页保留</p>
+    <section id="app-error" class="card status error" hidden>
+      <p id="app-error-message" role="alert"></p>
+      <button id="app-retry" type="button" class="seg-btn">重新读取</button>
+    </section>
+    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
+    <section class="card form-stack" aria-labelledby="form-heading">
+      <h2 id="form-heading">添加餐食</h2>
+      <div class="record-fields">
+        <label class="field wide"><span>菜名</span><input id="field-title" data-xopc-test-id="field-title" required type="text" maxlength="160" /></label>
+        <label class="field"><span>用餐日期</span><input id="field-date" data-xopc-test-id="field-date" required type="date" max="9999-12-31" /></label>
+        <label class="field"><span>餐次</span><select id="field-slot" data-xopc-test-id="field-slot"><option>早餐</option><option>午餐</option><option>晚餐</option><option>加餐</option></select></label>
+        <label class="field wide"><span>食材和备餐步骤</span><textarea id="field-note" data-xopc-test-id="field-note" rows="2" maxlength="1000"></textarea></label>
+      </div>
+      <div class="form-actions">
+        <button id="cancel-edit" type="button" class="seg-btn" hidden>取消编辑</button>
+        <button id="save-record" data-xopc-test-id="save-record" type="button" class="btn" data-write disabled>添加餐食</button>
+      </div>
+    </section>
+    <section class="card" aria-label="记录">
+      <div class="row section-head"><h2>记录</h2><div class="seg" role="group" aria-label="筛选"><button type="button" class="seg-btn" data-filter="all" aria-pressed="true">全部</button><button type="button" class="seg-btn" data-filter="open" aria-pressed="false">进行中</button><button type="button" class="seg-btn" data-filter="done" aria-pressed="false">已完成</button></div></div>
+      <div id="record-list" class="list"></div>
+    </section>
+  </main>
+</body>
+</html>

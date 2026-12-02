@@ -1,0 +1,77 @@
+{
+  "id": "home-maintenance",
+  "name": "家庭维护",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "安排家务保养、保修检查和缴费等定期事务。",
+  "categories": [
+    "home",
+    "life"
+  ],
+  "tags": [
+    "home",
+    "life"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "家庭维护",
+      "description": "安排家务保养、保修检查和缴费等定期事务。"
+    },
+    "en": {
+      "displayName": "Home Maintenance",
+      "description": "Track home maintenance, warranty checks, and recurring household errands."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "home_tasks",
+        "title": "家庭维护",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "category",
+            "type": "enum",
+            "values": [
+              "保养",
+              "保修",
+              "缴费",
+              "维修",
+              "其他"
+            ]
+          },
+          {
+            "key": "due",
+            "type": "date"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "待处理",
+              "处理中",
+              "已完成"
+            ],
+            "default": "待处理"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

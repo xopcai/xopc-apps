@@ -1,0 +1,71 @@
+{
+  "id": "delivery-review",
+  "name": "交付验收台",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "跟踪交付物、评审反馈和验收进度。",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "tags": [
+    "business",
+    "productivity"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "交付验收台",
+      "description": "跟踪交付物、评审反馈和验收进度。"
+    },
+    "en": {
+      "displayName": "Delivery Review",
+      "description": "Track deliverables, reviewer feedback, and sign-off."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "deliverables",
+        "title": "交付验收台",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "project",
+            "type": "string"
+          },
+          {
+            "key": "due",
+            "type": "date"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "准备中",
+              "待验收",
+              "待修改",
+              "已验收"
+            ],
+            "default": "准备中"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

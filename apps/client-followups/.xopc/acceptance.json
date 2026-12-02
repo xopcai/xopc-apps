@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Client Follow-ups record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "确认项目预算"
+        },
+        {
+          "action": "fill",
+          "target": "field-client",
+          "value": "示例工作室"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "确认项目预算"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

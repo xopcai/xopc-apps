@@ -1,0 +1,74 @@
+{
+  "id": "lent-items",
+  "name": "借出归还",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "登记借出去的物品，按约定归还日期跟踪。",
+  "categories": [
+    "utility",
+    "relationships"
+  ],
+  "tags": [
+    "utility",
+    "relationships"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "借出归还",
+      "description": "登记借出去的物品，按约定归还日期跟踪。"
+    },
+    "en": {
+      "displayName": "Lent Items",
+      "description": "Track things you lend and when you expect to get them back."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "loans",
+        "title": "借出归还",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "person",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "start",
+            "type": "date"
+          },
+          {
+            "key": "due",
+            "type": "date"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "借出中",
+              "已归还"
+            ],
+            "default": "借出中"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

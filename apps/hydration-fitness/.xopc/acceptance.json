@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "log-water",
+      "name": "Log both water amounts and show them in today’s history",
+      "steps": [
+        {
+          "action": "click",
+          "target": "add-water-250"
+        },
+        {
+          "assert": "text_visible",
+          "text": "饮水 +250 ml"
+        },
+        {
+          "action": "click",
+          "target": "add-water-500"
+        },
+        {
+          "assert": "text_visible",
+          "text": "饮水 +500 ml"
+        }
+      ]
+    },
+    {
+      "id": "log-workout",
+      "name": "Log both exercise durations",
+      "steps": [
+        {
+          "action": "click",
+          "target": "add-workout-15"
+        },
+        {
+          "assert": "text_visible",
+          "text": "运动 +15 分钟"
+        },
+        {
+          "action": "click",
+          "target": "add-workout-30"
+        },
+        {
+          "assert": "text_visible",
+          "text": "运动 +30 分钟"
+        }
+      ]
+    }
+  ]
+}

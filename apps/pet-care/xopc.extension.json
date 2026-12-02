@@ -1,0 +1,70 @@
+{
+  "id": "pet-care",
+  "name": "宠物照料",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "记录喂养、清洁和照料计划，按宠物查看安排。",
+  "categories": [
+    "home",
+    "life"
+  ],
+  "tags": [
+    "home",
+    "life"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "宠物照料",
+      "description": "记录喂养、清洁和照料计划，按宠物查看安排。"
+    },
+    "en": {
+      "displayName": "Pet Care",
+      "description": "Plan feeding, grooming, and care routines for each pet."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "pet_tasks",
+        "title": "宠物照料",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "pet",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "due",
+            "type": "date"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "待完成",
+              "已完成"
+            ],
+            "default": "待完成"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

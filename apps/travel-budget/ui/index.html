@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>旅行行程与预算</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="./bridge.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <h1>旅行行程与预算</h1>
+      <p class="muted summary" id="trip-summary" aria-live="polite"></p>
+    </header>
+    <p id="app-demo" class="caption" hidden>独立预览 · 记录仅在本页保留</p>
+    <section id="app-error" class="card status error" hidden>
+      <p id="app-error-message" role="alert"></p>
+      <button id="app-retry" type="button" class="seg-btn">重新读取</button>
+    </section>
+    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
+    <section class="card">
+      <div class="row section-head">
+        <h2 class="metric" id="total-spend">总支出 ¥0.00</h2>
+        <div class="seg" role="group" aria-label="旅行视图">
+          <button type="button" class="seg-btn" data-tab="itinerary" data-xopc-test-id="tab-itinerary" aria-pressed="true">行程</button>
+          <button type="button" class="seg-btn" data-tab="expenses" data-xopc-test-id="tab-expenses" aria-pressed="false">支出</button>
+        </div>
+      </div>
+      <section id="category-totals" class="list" aria-label="分类支出" hidden>
+        <div class="list caption" id="category-list"></div>
+      </section>
+    </section>
+    <section class="card input-row" id="itinerary-form" aria-label="添加行程">
+      <label class="field narrow">
+        <span>天数</span>
+        <input id="day-input" data-xopc-test-id="day-input" type="text" value="Day 1" maxlength="32" />
+      </label>
+      <label class="field">
+        <span>行程</span>
+        <input id="plan-input" data-xopc-test-id="plan-input" type="text" maxlength="120" required />
+      </label>
+      <button id="add-trip-btn" data-xopc-test-id="add-trip-btn" type="button" class="btn" data-write disabled>添加</button>
+    </section>
+    <section class="card form-stack" id="expense-form" aria-label="记一笔支出" hidden>
+      <div class="input-row">
+        <label class="field">
+          <span>支出项目</span>
+          <input id="exp-title" data-xopc-test-id="exp-title" type="text" maxlength="100" required />
+        </label>
+        <label class="field narrow">
+          <span>金额（元）</span>
+          <input id="exp-amount" data-xopc-test-id="exp-amount" type="number" inputmode="decimal" min="0" max="999999999.99" step="0.01" required />
+        </label>
+      </div>
+      <div class="input-row">
+        <label class="field">
+          <span>类别</span>
+          <select id="exp-cat" data-xopc-test-id="exp-cat">
+            <option value="交通">交通</option>
+            <option value="住宿">住宿</option>
+            <option value="餐饮" selected>餐饮</option>
+            <option value="门票">门票</option>
+            <option value="购物">购物</option>
+          </select>
+        </label>
+        <button id="add-exp-btn" data-xopc-test-id="add-exp-btn" type="button" class="btn" data-write disabled>记一笔</button>
+      </div>
+    </section>
+    <section class="card">
+      <h2 class="section-head" id="list-heading">行程安排</h2>
+      <div id="list" class="list"></div>
+    </section>
+  </main>
+</body>
+</html>

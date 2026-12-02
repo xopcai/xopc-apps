@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "add-article",
+      "name": "Save an article with a source, tag, and note",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "title-input",
+          "value": "验收：阅读条目"
+        },
+        {
+          "action": "fill",
+          "target": "url-input",
+          "value": "https://example.com/reading"
+        },
+        {
+          "action": "fill",
+          "target": "tag-input",
+          "value": "验收标签"
+        },
+        {
+          "action": "fill",
+          "target": "note-input",
+          "value": "验收摘录"
+        },
+        {
+          "action": "click",
+          "target": "add-article-btn"
+        },
+        {
+          "action": "click",
+          "target": "filter-todo"
+        },
+        {
+          "assert": "text_visible",
+          "text": "验收：阅读条目"
+        },
+        {
+          "assert": "text_visible",
+          "text": "https://example.com/reading"
+        },
+        {
+          "assert": "text_visible",
+          "text": "验收摘录"
+        },
+        {
+          "assert": "text_visible",
+          "text": "#验收标签"
+        },
+        {
+          "assert": "value_equals",
+          "target": "title-input",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

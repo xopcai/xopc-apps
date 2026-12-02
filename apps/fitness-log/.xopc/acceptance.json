@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Training Log record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "游泳"
+        },
+        {
+          "action": "fill",
+          "target": "field-minutes",
+          "value": "30"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "游泳"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

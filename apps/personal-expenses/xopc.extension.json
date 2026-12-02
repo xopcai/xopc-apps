@@ -1,0 +1,74 @@
+{
+  "id": "personal-expenses",
+  "name": "日常记账",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "随手记账，按分类查看本月开支。",
+  "categories": [
+    "finance",
+    "life"
+  ],
+  "tags": [
+    "finance",
+    "life"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "日常记账",
+      "description": "随手记账，按分类查看本月开支。"
+    },
+    "en": {
+      "displayName": "Daily Expenses",
+      "description": "Log everyday expenses and see what each category costs this month."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "expenses",
+        "title": "日常记账",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "amount",
+            "type": "number",
+            "required": true
+          },
+          {
+            "key": "date",
+            "type": "date",
+            "required": true
+          },
+          {
+            "key": "category",
+            "type": "enum",
+            "values": [
+              "餐饮",
+              "交通",
+              "居家",
+              "购物",
+              "娱乐",
+              "其他"
+            ]
+          },
+          {
+            "key": "note",
+            "type": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

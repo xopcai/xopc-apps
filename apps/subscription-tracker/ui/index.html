@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>订阅与账单管家</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="./bridge.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <h1>订阅与账单管家</h1>
+    </header>
+    <p id="app-demo" class="caption" hidden>独立预览 · 记录仅在本页保留</p>
+    <section id="app-error" class="card status error" hidden>
+      <p id="app-error-message" role="alert"></p>
+      <button id="app-retry" type="button" class="seg-btn">重新读取</button>
+    </section>
+    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
+    <section class="card">
+      <div class="row">
+        <div>
+          <h2 class="metric" id="monthly-total">¥0.00 / 月</h2>
+          <p class="muted summary" id="yearly-total" aria-live="polite"></p>
+        </div>
+        <span class="badge" id="soon-badge"></span>
+      </div>
+    </section>
+    <section class="card form-stack" aria-label="添加订阅">
+      <div class="input-row">
+        <label class="field">
+          <span>服务名称</span>
+          <input id="sub-name" data-xopc-test-id="sub-name" type="text" placeholder="例如：iCloud" maxlength="80" required />
+        </label>
+        <label class="field narrow">
+          <span>金额（元）</span>
+          <input id="sub-amount" data-xopc-test-id="sub-amount" type="number" inputmode="decimal" min="0" max="999999999.99" step="0.01" required />
+        </label>
+      </div>
+      <div class="input-row">
+        <label class="field narrow">
+          <span>计费周期</span>
+          <select id="sub-cycle" data-xopc-test-id="sub-cycle">
+            <option value="monthly">按月</option>
+            <option value="yearly">按年</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>续费日期</span>
+          <input id="sub-renew" data-xopc-test-id="sub-renew" type="date" max="9999-12-31" />
+        </label>
+        <button id="add-sub-btn" data-xopc-test-id="add-sub-btn" type="button" class="btn" data-write disabled>添加</button>
+      </div>
+    </section>
+    <section class="card">
+      <h2 class="section-head">我的订阅</h2>
+      <div id="list" class="list"></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Daily Expenses record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "周末买菜"
+        },
+        {
+          "action": "fill",
+          "target": "field-amount",
+          "value": "38.50"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "周末买菜"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

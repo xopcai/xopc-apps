@@ -1,0 +1,32 @@
+# xopc-apps
+
+Official local apps for [xopc](https://github.com/xopcai/xopc). Every package runs from its own
+`apps/<slug>/ui` directory in the xopc sandbox, with local assets and host-managed records.
+
+The six original apps retain their independent source trees. The additional apps are defined in
+`src/apps.mjs` and share the record editor and theme in `src/`. Each published archive is self-contained.
+
+## Build and validate
+
+```sh
+node scripts/build-catalog.mjs
+node scripts/build-catalog.mjs --check
+xopc app pack-catalog --dir apps --out dist/app-store-packages
+```
+
+The catalog build only updates the apps defined in `src/apps.mjs`. Commit the generated directories
+alongside their source changes. Increase the app's own version before publishing new bytes.
+The `.xopc/acceptance.json` files describe the real actions exercised in App Studio.
+
+## Categories
+
+Set the first category in an app manifest to its primary category. Additional entries give the same
+app another discovery path. `categories.json` lists the stable IDs and their Simplified Chinese and
+English labels. Keep the standalone Store's app category labels in sync when changing the taxonomy.
+
+## xopc integration
+
+The xopc checkout pins this repository as its `catalog` submodule. New xopc clones can initialize it
+with `git submodule update --init catalog`. The xopc build copies `catalog/apps` into its offline
+catalog. To use another checkout while developing, set `XOPC_APP_STORE_LOCAL_DIR` to its `apps`
+directory.

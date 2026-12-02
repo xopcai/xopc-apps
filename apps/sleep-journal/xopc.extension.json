@@ -1,0 +1,71 @@
+{
+  "id": "sleep-journal",
+  "name": "睡眠记录",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "记下每晚睡眠时长、主观感受和睡前习惯，回看本月平均时长。",
+  "categories": [
+    "health",
+    "life"
+  ],
+  "tags": [
+    "health",
+    "life"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "睡眠记录",
+      "description": "记下每晚睡眠时长、主观感受和睡前习惯，回看本月平均时长。"
+    },
+    "en": {
+      "displayName": "Sleep Journal",
+      "description": "Record sleep duration and how you felt, then review the monthly average."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "sleep_entries",
+        "title": "睡眠记录",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "date",
+            "type": "date",
+            "required": true
+          },
+          {
+            "key": "hours",
+            "type": "number",
+            "required": true
+          },
+          {
+            "key": "rating",
+            "type": "enum",
+            "values": [
+              "精神",
+              "一般",
+              "疲倦"
+            ]
+          },
+          {
+            "key": "note",
+            "type": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

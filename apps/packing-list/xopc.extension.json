@@ -1,0 +1,76 @@
+{
+  "id": "packing-list",
+  "name": "出行打包清单",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "按行李分类整理物品，记录待装和已装。",
+  "categories": [
+    "travel",
+    "utility"
+  ],
+  "tags": [
+    "travel",
+    "utility"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "出行打包清单",
+      "description": "按行李分类整理物品，记录待装和已装。"
+    },
+    "en": {
+      "displayName": "Packing List",
+      "description": "Group items by luggage category and confirm what has been packed."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "packing_items",
+        "title": "出行打包清单",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "category",
+            "type": "enum",
+            "values": [
+              "证件",
+              "衣物",
+              "电子设备",
+              "洗漱",
+              "其他"
+            ]
+          },
+          {
+            "key": "quantity",
+            "type": "string"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "待装",
+              "已装"
+            ],
+            "default": "待装"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

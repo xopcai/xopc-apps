@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>晨间简报</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="./bridge.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="row">
+        <h1 id="greeting">晨间简报</h1>
+        <time class="badge" id="date-badge"></time>
+      </div>
+      <p class="muted summary" id="summary" aria-live="polite"></p>
+      <div id="progress-track" class="progress-track" role="progressbar" aria-label="今日任务完成进度" aria-valuenow="0">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </header>
+    <p id="app-demo" class="caption" hidden>独立预览 · 记录仅在本页保留</p>
+    <section id="app-error" class="card status error" hidden>
+      <p id="app-error-message" role="alert"></p>
+      <button id="app-retry" type="button" class="seg-btn">重新读取</button>
+    </section>
+    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
+    <section class="card input-row" aria-label="添加今日重点">
+      <label class="field">
+        <span>今日重点</span>
+        <input id="new-title" data-xopc-test-id="new-title" type="text" placeholder="今天最重要的一件事" maxlength="120" required />
+      </label>
+      <button id="quick-add-btn" data-xopc-test-id="quick-add-btn" type="button" class="btn" data-write disabled>添加</button>
+    </section>
+    <section class="card">
+      <div class="row section-head">
+        <h2>今日清单</h2>
+        <div class="seg" role="group" aria-label="筛选任务">
+          <button type="button" class="seg-btn" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" class="seg-btn" data-filter="todo" data-xopc-test-id="filter-todo" aria-pressed="false">待完成</button>
+          <button type="button" class="seg-btn" data-filter="done" aria-pressed="false">已完成</button>
+        </div>
+      </div>
+      <div id="list" class="list"></div>
+    </section>
+  </main>
+</body>
+</html>

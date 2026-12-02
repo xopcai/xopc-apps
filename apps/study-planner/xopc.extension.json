@@ -1,0 +1,70 @@
+{
+  "id": "study-planner",
+  "name": "学习计划",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "跟踪学习目标、课程进度和复习日期。",
+  "categories": [
+    "learning",
+    "productivity"
+  ],
+  "tags": [
+    "learning",
+    "productivity"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "学习计划",
+      "description": "跟踪学习目标、课程进度和复习日期。"
+    },
+    "en": {
+      "displayName": "Study Planner",
+      "description": "Track learning goals, course progress, and review dates."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "study_items",
+        "title": "学习计划",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "course",
+            "type": "string"
+          },
+          {
+            "key": "due",
+            "type": "date"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "待学习",
+              "学习中",
+              "已复习"
+            ],
+            "default": "待学习"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

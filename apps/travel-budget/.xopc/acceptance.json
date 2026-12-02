@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "add-itinerary",
+      "name": "Save a plan under its day",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "day-input",
+          "value": "Day 3"
+        },
+        {
+          "action": "fill",
+          "target": "plan-input",
+          "value": "验收：抵达酒店"
+        },
+        {
+          "action": "click",
+          "target": "add-trip-btn"
+        },
+        {
+          "assert": "text_visible",
+          "text": "Day 3"
+        },
+        {
+          "assert": "text_visible",
+          "text": "验收：抵达酒店"
+        },
+        {
+          "assert": "value_equals",
+          "target": "plan-input",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "add-expense",
+      "name": "Switch to expenses and record a categorized amount",
+      "steps": [
+        {
+          "action": "click",
+          "target": "tab-expenses"
+        },
+        {
+          "action": "fill",
+          "target": "exp-title",
+          "value": "验收：机场交通"
+        },
+        {
+          "action": "fill",
+          "target": "exp-amount",
+          "value": "18.50"
+        },
+        {
+          "action": "fill",
+          "target": "exp-cat",
+          "value": "交通"
+        },
+        {
+          "action": "click",
+          "target": "add-exp-btn"
+        },
+        {
+          "assert": "text_visible",
+          "text": "验收：机场交通"
+        },
+        {
+          "assert": "text_visible",
+          "text": "18.50"
+        },
+        {
+          "assert": "value_equals",
+          "target": "exp-amount",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

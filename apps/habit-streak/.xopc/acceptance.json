@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "add-habit",
+      "name": "Save a new habit",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "habit-name",
+          "value": "验收：阅读十页"
+        },
+        {
+          "action": "click",
+          "target": "add-habit-btn"
+        },
+        {
+          "assert": "text_visible",
+          "text": "验收：阅读十页"
+        },
+        {
+          "assert": "value_equals",
+          "target": "habit-name",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

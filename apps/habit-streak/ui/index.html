@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>微习惯连续打卡</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="./bridge.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="row">
+        <h1>微习惯连续打卡</h1>
+        <time class="badge" id="today-badge"></time>
+      </div>
+      <p class="muted summary" id="summary" aria-live="polite"></p>
+    </header>
+    <p id="app-demo" class="caption" hidden>独立预览 · 记录仅在本页保留</p>
+    <section id="app-error" class="card status error" hidden>
+      <p id="app-error-message" role="alert"></p>
+      <button id="app-retry" type="button" class="seg-btn">重新读取</button>
+    </section>
+    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
+    <section class="card input-row" aria-label="添加习惯">
+      <label class="field">
+        <span>新习惯</span>
+        <input id="habit-name" data-xopc-test-id="habit-name" type="text" placeholder="例如：阅读 10 页" maxlength="60" required />
+      </label>
+      <button id="add-habit-btn" data-xopc-test-id="add-habit-btn" type="button" class="btn" data-write disabled>添加</button>
+    </section>
+    <section class="card">
+      <h2 class="section-head">最近 7 天</h2>
+      <div id="list" class="list"></div>
+    </section>
+  </main>
+</body>
+</html>

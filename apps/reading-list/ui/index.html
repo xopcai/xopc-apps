@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>阅读清单与摘录</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="./bridge.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <h1>阅读清单与摘录</h1>
+      <p class="muted summary" id="stats" aria-live="polite"></p>
+    </header>
+    <p id="app-demo" class="caption" hidden>独立预览 · 记录仅在本页保留</p>
+    <section id="app-error" class="card status error" hidden>
+      <p id="app-error-message" role="alert"></p>
+      <button id="app-retry" type="button" class="seg-btn">重新读取</button>
+    </section>
+    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
+    <section class="card form-stack" aria-label="添加阅读条目">
+      <label class="field">
+        <span>标题</span>
+        <input id="title-input" data-xopc-test-id="title-input" type="text" placeholder="文章或书籍标题" maxlength="160" required />
+      </label>
+      <div class="input-row">
+        <label class="field">
+          <span>链接</span>
+          <input id="url-input" data-xopc-test-id="url-input" type="url" placeholder="https://" maxlength="2048" />
+        </label>
+        <label class="field narrow">
+          <span>标签</span>
+          <input id="tag-input" data-xopc-test-id="tag-input" type="text" maxlength="32" />
+        </label>
+      </div>
+      <label class="field">
+        <span>摘录</span>
+        <textarea id="note-input" data-xopc-test-id="note-input" rows="2" maxlength="300"></textarea>
+      </label>
+      <div class="form-actions">
+        <button id="add-article-btn" data-xopc-test-id="add-article-btn" type="button" class="btn" data-write disabled>加入清单</button>
+      </div>
+    </section>
+    <section class="card">
+      <div class="row section-head">
+        <h2>清单</h2>
+        <div class="seg" role="group" aria-label="筛选阅读状态">
+          <button type="button" class="seg-btn" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" class="seg-btn" data-filter="todo" data-xopc-test-id="filter-todo" aria-pressed="false">待读</button>
+          <button type="button" class="seg-btn" data-filter="reading" aria-pressed="false">在读</button>
+          <button type="button" class="seg-btn" data-filter="done" aria-pressed="false">已读</button>
+        </div>
+      </div>
+      <div id="list" class="list"></div>
+    </section>
+  </main>
+</body>
+</html>

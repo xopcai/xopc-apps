@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "save-record",
+      "name": "Save a Payment Tracker record",
+      "steps": [
+        {
+          "action": "fill",
+          "target": "field-title",
+          "value": "设计项目尾款"
+        },
+        {
+          "action": "fill",
+          "target": "field-amount",
+          "value": "1500"
+        },
+        {
+          "action": "click",
+          "target": "save-record"
+        },
+        {
+          "assert": "text_visible",
+          "text": "设计项目尾款"
+        },
+        {
+          "assert": "value_equals",
+          "target": "field-title",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

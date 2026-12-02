@@ -1,0 +1,71 @@
+{
+  "id": "client-followups",
+  "name": "客户跟进台",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "记录客户沟通、下一步和跟进日期。",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "tags": [
+    "business",
+    "productivity"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "客户跟进台",
+      "description": "记录客户沟通、下一步和跟进日期。"
+    },
+    "en": {
+      "displayName": "Client Follow-ups",
+      "description": "Track conversations, next steps, and due dates for each client."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "followups",
+        "title": "客户跟进台",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "client",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "due",
+            "type": "date"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "待联系",
+              "已沟通",
+              "已完成"
+            ],
+            "default": "待联系"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}

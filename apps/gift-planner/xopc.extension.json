@@ -1,0 +1,74 @@
+{
+  "id": "gift-planner",
+  "name": "礼物计划",
+  "version": "1.0.0",
+  "kind": "utility",
+  "description": "为亲友记录纪念日、礼物想法、预算和准备进度。",
+  "categories": [
+    "relationships",
+    "shopping"
+  ],
+  "tags": [
+    "relationships",
+    "shopping"
+  ],
+  "localizations": {
+    "zh-CN": {
+      "displayName": "礼物计划",
+      "description": "为亲友记录纪念日、礼物想法、预算和准备进度。"
+    },
+    "en": {
+      "displayName": "Gift Planner",
+      "description": "Track gift ideas, budgets, and preparation for important dates."
+    }
+  },
+  "ui": {
+    "main": "ui/index.html",
+    "permissions": [
+      "theme",
+      "storage"
+    ],
+    "collections": [
+      {
+        "name": "gifts",
+        "title": "礼物计划",
+        "fields": [
+          {
+            "key": "title",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "person",
+            "type": "string"
+          },
+          {
+            "key": "due",
+            "type": "date"
+          },
+          {
+            "key": "budget",
+            "type": "number"
+          },
+          {
+            "key": "note",
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "type": "enum",
+            "values": [
+              "想法",
+              "已备好",
+              "已送出"
+            ],
+            "default": "想法"
+          }
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "xopc": ">=0.0.106 <1.0.0"
+  }
+}
