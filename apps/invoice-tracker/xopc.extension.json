@@ -1,9 +1,9 @@
 {
   "id": "invoice-tracker",
   "name": "收款追踪",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "记录应收款、到账和逾期，汇总仍待收取的金额。",
+  "description": "支持定金/尾款部分回款进度、净待收金额统计、逾期预警与 AI 催款函草稿提案。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "收款追踪",
-      "description": "记录应收款、到账和逾期，汇总仍待收取的金额。"
+      "description": "支持定金/尾款部分回款进度、净待收金额统计、逾期预警与 AI 催款函草稿提案。"
     },
     "en": {
       "displayName": "Payment Tracker",
-      "description": "Track receivables, due dates, and what is still outstanding."
+      "description": "Track partial payments, net outstanding receivables, overdue alerts, and reminder drafts."
     }
   },
   "ui": {
@@ -38,31 +38,43 @@
         "fields": [
           {
             "key": "title",
+            "label": "款项",
             "type": "string",
             "required": true
           },
           {
             "key": "client",
+            "label": "付款方",
             "type": "string"
           },
           {
             "key": "amount",
+            "label": "应收总额（元）",
             "type": "number",
             "required": true
           },
           {
+            "key": "paidAmount",
+            "label": "已收金额（元）",
+            "type": "number"
+          },
+          {
             "key": "due",
+            "label": "应收日期",
             "type": "date"
           },
           {
             "key": "note",
+            "label": "备注",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "收款状态",
             "type": "enum",
             "values": [
               "待收款",
+              "部分到账",
               "已催收",
               "已到账"
             ],
@@ -70,9 +82,35 @@
           }
         ]
       }
+    ],
+    "recipes": [
+      {
+        "id": "draft_payment_reminder",
+        "title": "AI 起草礼貌催款函",
+        "kind": "decision_pack_draft",
+        "targetCollection": "payments",
+        "description": "针对到期或逾期款项起草催款沟通提案",
+        "triggers": [
+          "manual"
+        ],
+        "allowedWriteActions": [],
+        "maxCostMicroUsd": 200000
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "payments",
+        "dateField": "due",
+        "withinDays": 3
+      },
+      {
+        "kind": "pending_decisions_gte",
+        "minCount": 1
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

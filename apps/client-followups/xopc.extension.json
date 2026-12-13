@@ -1,9 +1,9 @@
 {
   "id": "client-followups",
   "name": "客户跟进台",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "记录客户沟通、下一步和跟进日期。",
+  "description": "按客户聚合跟进与等待状态，支持非循环状态切换、到期浮现与 AI 起草跟进提案。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "客户跟进台",
-      "description": "记录客户沟通、下一步和跟进日期。"
+      "description": "按客户聚合跟进与等待状态，支持非循环状态切换、到期浮现与 AI 起草跟进提案。"
     },
     "en": {
       "displayName": "Client Follow-ups",
-      "description": "Track conversations, next steps, and due dates for each client."
+      "description": "Lightweight personal CRM by client with waiting states, surfacing alerts, and AI follow-up drafts."
     }
   },
   "ui": {
@@ -38,27 +38,33 @@
         "fields": [
           {
             "key": "title",
+            "label": "下一步",
             "type": "string",
             "required": true
           },
           {
             "key": "client",
+            "label": "客户",
             "type": "string",
             "required": true
           },
           {
             "key": "due",
+            "label": "跟进日期",
             "type": "date"
           },
           {
             "key": "note",
+            "label": "沟通摘要",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "跟进状态",
             "type": "enum",
             "values": [
               "待联系",
+              "等对方回复",
               "已沟通",
               "已完成"
             ],
@@ -66,9 +72,35 @@
           }
         ]
       }
+    ],
+    "recipes": [
+      {
+        "id": "draft_client_followup",
+        "title": "AI 起草跟进消息",
+        "kind": "decision_pack_draft",
+        "targetCollection": "followups",
+        "description": "针对即将到期的客户事项生成跟进沟通草稿提案",
+        "triggers": [
+          "manual"
+        ],
+        "allowedWriteActions": [],
+        "maxCostMicroUsd": 200000
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "followups",
+        "dateField": "due",
+        "withinDays": 3
+      },
+      {
+        "kind": "pending_decisions_gte",
+        "minCount": 1
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

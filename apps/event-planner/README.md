@@ -1,8 +1,8 @@
 # 聚会筹备 / Event Planner
 
-为聚会整理要办的事、负责人和完成时间。
+按聚会集中安排负责人、预算、地点与截止日，支持通过协同链接邀请朋友一起认领。
 
-Plan gatherings with tasks, owners, and dates.
+Coordinate gatherings with owners, locations, budgets, and shareable contributor links.
 
 ## Icon attribution
 

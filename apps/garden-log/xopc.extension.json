@@ -1,9 +1,9 @@
 {
   "id": "garden-log",
   "name": "植物养护",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "记录植物状态、上次养护和下次检查日期。",
+  "description": "按单株记录浇水施肥周期，点完成自动更新上次养护日并推进下次检查日期。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "植物养护",
-      "description": "记录植物状态、上次养护和下次检查日期。"
+      "description": "按单株记录浇水施肥周期，点完成自动更新上次养护日并推进下次检查日期。"
     },
     "en": {
       "displayName": "Plant Care",
-      "description": "Keep track of plant care, notes, and the next check date."
+      "description": "Track plant care by plant with automatic last-care and next-check scheduling."
     }
   },
   "ui": {
@@ -38,39 +38,68 @@
         "fields": [
           {
             "key": "title",
+            "label": "养护事项",
             "type": "string",
             "required": true
           },
           {
             "key": "plant",
+            "label": "植物名称",
             "type": "string"
           },
           {
             "key": "last",
+            "label": "上次养护",
             "type": "date"
           },
           {
             "key": "due",
+            "label": "下次检查",
             "type": "date"
           },
           {
+            "key": "repeatDays",
+            "label": "养护周期（天）",
+            "type": "number"
+          },
+          {
             "key": "note",
+            "label": "备注",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "养护状态",
             "type": "enum",
             "values": [
               "待养护",
               "已养护"
             ],
             "default": "待养护"
+          },
+          {
+            "key": "lastCompletedDate",
+            "label": "上次完成日期",
+            "type": "date"
+          },
+          {
+            "key": "completedCount",
+            "label": "累计完成次数",
+            "type": "number"
           }
         ]
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "plants",
+        "dateField": "due",
+        "withinDays": 2
       }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

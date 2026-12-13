@@ -1,9 +1,9 @@
 {
   "id": "travel-bookings",
   "name": "出行预订夹",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "集中记录车票、住宿和预订信息，按日期查找。",
+  "description": "按旅程与日期集中管理机酒车票预订，预订号一键复制、原订单直达，出行前 48 小时自动浮现。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "出行预订夹",
-      "description": "集中记录车票、住宿和预订信息，按日期查找。"
+      "description": "按旅程与日期集中管理机酒车票预订，预订号一键复制、原订单直达，出行前 48 小时自动浮现。"
     },
     "en": {
       "displayName": "Trip Bookings",
-      "description": "Keep transport, stays, and reservation details together by date."
+      "description": "Store trip reservations with copyable confirmation codes, order links, and 48-hour pre-trip surfacing."
     }
   },
   "ui": {
@@ -38,38 +38,56 @@
         "fields": [
           {
             "key": "title",
+            "label": "预订项目",
             "type": "string",
             "required": true
           },
           {
+            "key": "trip",
+            "label": "所属旅程",
+            "type": "string"
+          },
+          {
             "key": "kind",
+            "label": "类型",
             "type": "enum",
             "values": [
               "交通",
               "住宿",
               "门票",
+              "租车",
               "其他"
             ]
           },
           {
             "key": "date",
+            "label": "使用日期",
             "type": "date",
             "required": true
           },
           {
             "key": "time",
+            "label": "开始时间",
             "type": "string"
           },
           {
             "key": "reference",
+            "label": "预订编号",
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "label": "订单或取票链接",
             "type": "string"
           },
           {
             "key": "note",
+            "label": "地点与取票说明",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "预订状态",
             "type": "enum",
             "values": [
               "待确认",
@@ -80,9 +98,32 @@
           }
         ]
       }
+    ],
+    "feeds": [
+      {
+        "id": "booking_capture",
+        "title": "机酒确认单快捷捕获",
+        "sourceKind": "quick_capture",
+        "targetCollection": "bookings",
+        "matchHint": "从邮件或网页捕获的行程预订",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 30
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "bookings",
+        "dateField": "date",
+        "withinDays": 2
+      },
+      {
+        "kind": "pending_inbox_gte",
+        "minCount": 1
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

@@ -1,8 +1,8 @@
 # 一周菜单 / Meal Planner
 
-按日期安排早餐、午餐和晚餐，记下备餐材料。
+按日期与餐次安排本周菜单，结合饮食偏好由 AI 辅助规划并汇总备餐食材。
 
-Plan meals by date and keep prep ingredients beside each dish.
+Plan weekly meals by slot with dietary memory slices and AI meal suggestions.
 
 ## Icon attribution
 

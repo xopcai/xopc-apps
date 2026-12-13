@@ -1,20 +1,20 @@
 {
   "id": "morning-brief",
   "name": "晨间简报",
-  "description": "今日重点待办、完成进度与快速聚焦，支持手机离线勾选与 Ada 协同写入。",
-  "version": "1.0.2",
+  "description": "每日启动台：聚焦今日核心重点、支持昨日未完成一键结转、待审收件箱接纳与 AI 晨间聚焦。",
+  "version": "2.0.0",
   "kind": "utility",
   "branding": { "icon": "assets/icon.png" },
-  "categories": ["daily"],
-  "tags": ["brief", "todo", "daily", "offline"],
+  "categories": ["daily", "productivity"],
+  "tags": ["brief", "todo", "daily", "living-space"],
   "localizations": {
     "zh-CN": {
       "displayName": "晨间简报",
-      "description": "今日重点待办、完成进度与快速聚焦，支持手机离线勾选与 Ada 协同写入。"
+      "description": "每日启动台：聚焦今日核心重点、支持昨日未完成一键结转、待审收件箱接纳与 AI 晨间聚焦。"
     },
     "en": {
       "displayName": "Morning Brief",
-      "description": "Daily top priorities, live completion progress, and offline-first quick check-ins synced with Ada."
+      "description": "Daily launchpad with priority focus, yesterday carry-over, pending inbox review, and morning surfacing."
     }
   },
   "ui": {
@@ -26,13 +26,51 @@
         "name": "priorities",
         "title": "今日聚焦",
         "fields": [
-          { "key": "title", "type": "string", "required": true },
-          { "key": "done", "type": "boolean", "default": false },
-          { "key": "date", "type": "date" },
-          { "key": "note", "type": "string" }
+          { "key": "title", "label": "重点事项", "type": "string", "required": true },
+          { "key": "done", "label": "已完成", "type": "boolean", "default": false },
+          { "key": "date", "label": "日期", "type": "date", "required": true },
+          { "key": "priority", "label": "优先级", "type": "enum", "values": ["高", "中", "低"], "default": "中" },
+          { "key": "note", "label": "补充说明", "type": "string" }
         ]
       }
-    ]
+    ],
+    "feeds": [
+      {
+        "id": "morning_quick_capture",
+        "title": "快捷捕获到今日聚焦",
+        "sourceKind": "quick_capture",
+        "targetCollection": "priorities",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 30
+      }
+    ],
+    "recipes": [
+      {
+        "id": "daily_focus_synthesis",
+        "title": "AI 梳理今日三件事",
+        "kind": "records_analysis",
+        "description": "结合近期重点与未完成事项提炼今日最值得优先推进的 3 件事",
+        "targetCollection": "priorities",
+        "triggers": ["manual"],
+        "allowedWriteActions": [],
+        "maxCostMicroUsd": 150000
+      }
+    ],
+    "memorySlices": ["preferences.schedule"],
+    "surfacing": [
+      { "kind": "pending_inbox_gte", "minCount": 1 },
+      { "kind": "pending_decisions_gte", "minCount": 1 }
+    ],
+    "widget": {
+      "collection": "priorities",
+      "variant": "checklist",
+      "titleField": "title",
+      "doneField": "done",
+      "dateField": "date",
+      "metricLabel": "今日聚焦",
+      "maxItems": 4,
+      "showOnHome": true
+    }
   },
-  "engines": { "xopc": ">=0.0.106 <1.0.0" }
+  "engines": { "xopc": ">=0.0.570 <1.0.0" }
 }

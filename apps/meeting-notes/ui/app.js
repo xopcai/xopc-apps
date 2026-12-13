@@ -1,349 +1,364 @@
-const definition = {
-  "collection": "meeting_followups",
-  "fields": [
-    {
-      "key": "title",
-      "label": "会议",
-      "type": "string",
-      "required": true
-    },
-    {
-      "key": "date",
-      "label": "会议日期",
-      "type": "date",
-      "today": true,
-      "required": true
-    },
-    {
-      "key": "decisions",
-      "label": "结论",
-      "type": "string",
-      "multiline": true,
-      "required": true
-    },
-    {
-      "key": "actions",
-      "label": "下一步",
-      "type": "string",
-      "multiline": true,
-      "required": false
-    },
-    {
-      "key": "owner",
-      "label": "负责人",
-      "type": "string",
-      "required": false
-    },
-    {
-      "key": "due",
-      "label": "复查日期",
-      "type": "date"
-    }
-  ],
-  "action": "记录会议",
-  "empty": "保存一次会议的结论和下一步。",
-  "status": {
-    "label": "跟进状态",
-    "values": [
-      "待跟进",
-      "跟进中",
-      "已完成"
-    ]
-  },
-  "due": "due",
-  "search": true
-};
+const app = createRecordApp(['meetings', 'action_items'], render);
 
-// The generator provides the immutable app definition before this code.
-const app = createRecordApp([definition.collection], render);
-const fields = definition.fields.map(field => ({ ...field, input: document.getElementById('field-' + field.key) }));
-const list = document.getElementById('record-list');
-const summary = document.getElementById('record-summary');
-const summaryGroups = document.getElementById('summary-groups');
-const heading = document.getElementById('form-heading');
-const save = document.getElementById('save-record');
-const cancel = document.getElementById('cancel-edit');
-const search = document.getElementById('record-search');
-const revealed = new Set();
-let editing = null;
-let filter = 'all';
+const meetingForm = document.getElementById('meeting-form');
+const actionForm = document.getElementById('action-form');
+const meetingTitle = document.getElementById('meeting-title');
+const meetingDate = document.getElementById('meeting-date');
+const meetingParticipants = document.getElementById('meeting-participants');
+const meetingDecisions = document.getElementById('meeting-decisions');
+const meetingActionsBulk = document.getElementById('meeting-actions-bulk');
+const saveMeetingBtn = document.getElementById('save-meeting-btn');
+const cancelMeetingEdit = document.getElementById('cancel-meeting-edit');
+const meetingFormHeading = document.getElementById('meeting-form-heading');
 
-function statusOf(record) {
-  if (!definition.status) return 0;
-  const index = definition.status.values.indexOf(record.data.status);
-  return Math.max(0, index);
-}
+const actionTitle = document.getElementById('action-title');
+const actionMeeting = document.getElementById('action-meeting');
+const actionOwner = document.getElementById('action-owner');
+const actionDue = document.getElementById('action-due');
+const actionStatus = document.getElementById('action-status');
+const saveActionBtn = document.getElementById('save-action-btn');
+const cancelActionEdit = document.getElementById('cancel-action-edit');
 
-function isDone(record) {
-  return definition.status && statusOf(record) === definition.status.values.length - 1;
-}
+const searchInput = document.getElementById('search-input');
+const actionList = document.getElementById('action-list');
+const meetingList = document.getElementById('meeting-list');
+const clearMeetingFilterBtn = document.getElementById('clear-meeting-filter');
+const inboxBox = document.getElementById('app-inbox');
+const decisionsBox = document.getElementById('app-decisions');
+const recipeBar = document.getElementById('recipe-bar');
 
-function format(value) {
-  const spec = definition.summary;
-  return spec.unit ? new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 }).format(value) + ' ' + spec.unit : money(value);
-}
+let mode = 'meeting';
+let filter = 'open';
+let selectedMeetingId = null;
+let editingMeeting = null;
+let editingAction = null;
 
-function renderSummary(records, today) {
-  const spec = definition.summary;
-  const done = records.filter(isDone).length;
-  const due = definition.due
-    ? records.filter(record => !isDone(record) && record.data[definition.due] && record.data[definition.due] <= today).length
-    : 0;
-  summaryGroups.replaceChildren();
-  summaryGroups.hidden = true;
-  if (!spec) {
-    summary.textContent = definition.status
-      ? '共 ' + records.length + ' 项 · 已完成 ' + done + ' 项' + (due ? ' · ' + due + ' 项待处理' : '')
-      : '共 ' + records.length + ' 条记录';
-    return;
+function parseActionLine(rawLine) {
+  let text = rawLine.replace(/^[-*•\d.)\s]+/, '').trim();
+  if (!text) return null;
+  let dueDate;
+  const dateMatch = text.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+  if (dateMatch) {
+    dueDate = dateMatch[1];
+    text = text.replace(dateMatch[0], '').trim();
   }
-  const scoped = records.filter(record => (!spec.outstanding || !isDone(record))
-    && (!spec.date || record.data[spec.date]?.slice(0, 7) === today.slice(0, 7)));
-  const totals = new Map();
-  let sum = 0;
-  for (const record of scoped) {
-    const amount = Number(record.data[spec.field]);
-    if (!Number.isFinite(amount)) continue;
-    const value = spec.unit ? amount : cents(amount);
-    sum += value;
-    if (spec.group) {
-      const key = record.data[spec.group] || '其他';
-      totals.set(key, (totals.get(key) || 0) + value);
-    }
+  let owner;
+  const ownerMatch = text.match(/@([^\s@]+)/);
+  if (ownerMatch) {
+    owner = ownerMatch[1];
+    text = text.replace(ownerMatch[0], '').trim();
   }
-  if (spec.average && scoped.length) sum /= scoped.length;
-  summary.textContent = spec.label + ' ' + format(sum) + ' · ' + scoped.length + ' 条记录';
-  summaryGroups.hidden = !totals.size;
-  for (const [label, value] of [...totals].sort((first, second) => second[1] - first[1])) {
-    const item = document.createElement('li');
-    item.className = 'row caption';
-    const name = document.createElement('span');
-    const total = document.createElement('span');
-    name.textContent = label;
-    total.textContent = format(value);
-    item.append(name, total);
-    summaryGroups.append(item);
+  if (!text) return null;
+  const status = owner && /客户|对方|外部/.test(owner) ? '等对方回复' : '待跟进';
+  return { title: text, owner, dueDate, status };
+}
+
+function renderRecipes() {
+  recipeBar.replaceChildren();
+  recipeBar.hidden = !app.bridge.hosted;
+  if (!app.bridge.hosted) return;
+  for (const [id, label] of [
+    ['extract_meeting_actions', '✦ AI 拆解遗漏行动'],
+    ['draft_followup_pack', '✦ 生成建任务/催办提案'],
+  ]) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'seg-btn';
+    btn.dataset.write = '';
+    btn.textContent = label;
+    btn.addEventListener('click', () => app.run(async () => {
+      await app.bridge.runRecipe(id, { selectedMeetingId });
+      app.refresh();
+    }, '执行 AI 动作失败'));
+    recipeBar.append(btn);
+  }
+}
+
+function syncMeetingOptions(meetings) {
+  const current = actionMeeting.value;
+  actionMeeting.replaceChildren();
+  const none = document.createElement('option');
+  none.value = '';
+  none.textContent = '未关联具体会议';
+  actionMeeting.append(none);
+  for (const m of meetings) {
+    const opt = document.createElement('option');
+    opt.value = m.recordId;
+    opt.textContent = (m.data.date ? m.data.date + ' · ' : '') + m.data.title;
+    actionMeeting.append(opt);
+  }
+  if (current && meetings.some((m) => m.recordId === current)) {
+    actionMeeting.value = current;
+  } else if (selectedMeetingId && meetings.some((m) => m.recordId === selectedMeetingId)) {
+    actionMeeting.value = selectedMeetingId;
   }
 }
 
 function render() {
   const today = localDate();
-  const records = app.records(definition.collection);
-  renderSummary(records, today);
-  const query = search?.value.trim().toLocaleLowerCase();
-  const visible = records.filter(record => {
-    if (query && !fields.some(field => !(definition.flashcards && field.key === 'answer')
-      && String(record.data[field.key] ?? '').toLocaleLowerCase().includes(query))) return false;
-    if (filter === 'open') return !isDone(record);
-    if (filter === 'done') return isDone(record);
-    if (filter === 'due') return !isDone(record) && record.data[definition.due] && record.data[definition.due] <= today;
-    return true;
-  });
-  const dateKey = definition.due || definition.dateSort;
-  if (definition.insight === 'annual') {
-    const next = record => record.data.date ? nextAnniversary(record.data.date, today) : '9999';
-    visible.sort((first, second) => next(first).localeCompare(next(second)));
-  } else if (dateKey) {
-    const direction = definition.newestFirst ? -1 : 1;
-    visible.sort((first, second) => Number(Boolean(isDone(first))) - Number(Boolean(isDone(second)))
-      || direction * (first.data[dateKey] || '9999').localeCompare(second.data[dateKey] || '9999')
-      || (definition.timeSort
-        ? (first.data[definition.timeSort] || '24:00').localeCompare(second.data[definition.timeSort] || '24:00') : 0));
-  }
-  list.replaceChildren();
-  if (!visible.length) {
-    showEmpty(list, records.length ? '此筛选下暂无记录。' : definition.empty);
-    return;
-  }
+  const soonDate = localDate(3);
+  const meetings = app.records('meetings').sort((a, b) => (b.data.date || '').localeCompare(a.data.date || ''));
+  const actions = app.records('action_items');
+  const query = searchInput.value.trim().toLowerCase();
 
-  if (!definition.group) {
-    for (const record of visible) list.append(renderRecord(record, today));
-    return;
-  }
-  const groups = new Map();
-  for (const record of visible) {
-    const label = record.data[definition.group] || '未分类';
-    if (!groups.has(label)) {
-      const group = document.createElement('section');
-      group.className = 'list-group';
-      const title = document.createElement('h3');
-      title.textContent = label;
-      group.append(title);
-      groups.set(label, group);
-      list.append(group);
-    }
-    groups.get(label).append(renderRecord(record, today));
-  }
-}
+  renderInboxBanner(inboxBox, app, 'action_items', 'title');
+  renderDecisionsBanner(decisionsBox, app);
+  renderRecipes();
+  syncMeetingOptions(meetings);
 
-function action(label, title, id, handler) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'seg-btn';
-  button.dataset.write = '';
-  button.dataset.xopcTestId = id;
-  button.textContent = label;
-  button.setAttribute('aria-label', title);
-  button.addEventListener('click', handler);
-  return button;
-}
+  const openActions = actions.filter((a) => a.data.status !== '已完成');
+  const waitingActions = actions.filter((a) => a.data.status === '等对方回复');
+  const overdueActions = openActions.filter((a) => a.data.dueDate && a.data.dueDate < today);
+  document.getElementById('summary').textContent =
+    meetings.length + ' 场会议 · ' + openActions.length + ' 项待跟进（含 ' + waitingActions.length + ' 项等对方）';
+  const badge = document.getElementById('overdue-badge');
+  badge.textContent = overdueActions.length ? overdueActions.length + ' 项已逾期' : '进度正常';
+  badge.className = 'badge' + (overdueActions.length ? ' danger' : ' success');
 
-function renderRecord(record, today) {
-  const { recordId, data } = record;
-  const card = document.createElement('article');
-  card.className = 'item item-col';
-  const top = document.createElement('div');
-  top.className = 'row';
-  const name = document.createElement('h3');
-  name.textContent = data.title;
-  const controls = document.createElement('div');
-  controls.className = 'seg';
-  controls.append(action('编辑', '编辑 ' + data.title, 'edit-' + recordId, () => {
-    editing = record;
-    for (const field of fields) field.input.value = data[field.key] ?? '';
-    syncEditor();
-    fields[0].input.focus();
-  }));
-  controls.append(removeButton('delete-' + recordId, '删除 ' + data.title, () => app.run(async () => {
-    await app.remove(definition.collection, record);
-    if (editing?.recordId === recordId) resetEditor();
-  })));
-  top.append(name, controls);
-  card.append(top);
+  clearMeetingFilterBtn.hidden = !selectedMeetingId;
 
-  const detail = document.createElement('dl');
-  detail.className = 'record-detail';
-  for (const field of fields.slice(1)) {
-    if (definition.flashcards && field.key === 'answer' && !revealed.has(recordId)) continue;
-    const value = data[field.key];
-    if (value === undefined || value === '' || value === null) continue;
-    const fieldRow = document.createElement('div');
-    const label = document.createElement('dt');
-    const content = document.createElement('dd');
-    label.textContent = field.label;
-    content.textContent = field.key === 'amount' ? money(cents(value)) : String(value);
-    fieldRow.append(label, content);
-    detail.append(fieldRow);
-  }
-  if (detail.childElementCount) card.append(detail);
-
-  if (definition.insight) {
-    const insight = recordInsight(definition.insight, data, today);
-    if (insight) {
-      const result = document.createElement('div');
-      result.className = 'record-insight';
-      const text = document.createElement('p');
-      text.className = 'title';
-      text.textContent = insight.text;
-      result.append(text);
-      if (insight.detail) {
-        const caption = document.createElement('p');
-        caption.className = 'caption';
-        caption.textContent = insight.detail;
-        result.append(caption);
+  const visibleActions = actions
+    .filter((a) => {
+      if (selectedMeetingId && a.data.meetingId !== selectedMeetingId) return false;
+      if (filter === 'open' && a.data.status === '已完成') return false;
+      if (filter === 'waiting' && a.data.status !== '等对方回复') return false;
+      if (filter === 'done' && a.data.status !== '已完成') return false;
+      if (query) {
+        const hay = [a.data.title, a.data.owner, a.data.meetingTitle, a.data.note].join(' ').toLowerCase();
+        if (!hay.includes(query)) return false;
       }
-      if (insight.progress !== undefined) {
-        const progress = document.createElement('progress');
-        progress.className = 'record-progress';
-        progress.max = 100;
-        progress.value = insight.progress;
-        progress.setAttribute('aria-label', data.title + '的储蓄进度');
-        result.append(progress);
-      }
-      card.append(result);
-    }
-  }
+      return true;
+    })
+    .sort((a, b) => {
+      const doneDiff = Number(a.data.status === '已完成') - Number(b.data.status === '已完成');
+      if (doneDiff) return doneDiff;
+      return (a.data.dueDate || '9999').localeCompare(b.data.dueDate || '9999');
+    });
 
-  if (definition.status) {
+  actionList.replaceChildren();
+  if (!visibleActions.length) {
+    showEmpty(actionList, selectedMeetingId ? '该会议下暂无符合筛选的行动项。' : '记录一场会议或直接添加一条承诺行动。');
+  }
+  for (const record of visibleActions) {
+    const d = record.data;
+    const isDone = d.status === '已完成';
+    const isOverdue = !isDone && d.dueDate && d.dueDate < today;
+    const isSoon = !isDone && d.dueDate && d.dueDate >= today && d.dueDate <= soonDate;
+    const card = document.createElement('article');
+    card.className = 'item item-col' + (isDone ? ' completed' : '');
+
+    const top = document.createElement('div');
+    top.className = 'row';
+    const title = document.createElement('h3');
+    title.className = 'title';
+    title.textContent = d.title;
+    const ctrls = document.createElement('div');
+    ctrls.className = 'seg';
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'seg-btn';
+    editBtn.dataset.write = '';
+    editBtn.textContent = '编辑';
+    editBtn.addEventListener('click', () => {
+      switchMode('action');
+      editingAction = record;
+      actionTitle.value = d.title || '';
+      actionMeeting.value = d.meetingId || '';
+      actionOwner.value = d.owner || '';
+      actionDue.value = d.dueDate || '';
+      actionStatus.value = d.status || '待跟进';
+      cancelActionEdit.hidden = false;
+      saveActionBtn.textContent = '保存修改';
+      actionTitle.focus();
+    });
+    ctrls.append(editBtn, removeButton('del-action-' + record.recordId, '删除 ' + d.title,
+      () => app.run(() => app.remove('action_items', record))));
+    top.append(title, ctrls);
+
+    const meta = document.createElement('p');
+    meta.className = 'caption';
+    meta.textContent = [
+      d.meetingTitle ? '会议：' + d.meetingTitle : null,
+      d.owner ? '负责人：' + d.owner : null,
+      d.dueDate ? '截止：' + d.dueDate : null,
+    ].filter(Boolean).join(' · ') || '未指定负责人或截止日';
+
     const footer = document.createElement('div');
     footer.className = 'row record-footer';
-    const status = statusOf(record);
-    const values = definition.status.values;
-    const next = values[(status + 1) % values.length];
-    const interval = Number(data[definition.repeat]);
-    const repeats = isDone(record) && Number.isInteger(interval) && interval >= 1 && interval <= 365;
-    const badge = document.createElement('span');
-    const date = definition.due && data[definition.due];
-    const warning = !isDone(record) && date && date <= today;
-    badge.className = 'badge' + (isDone(record) ? ' success' : warning ? ' warning' : '');
-    badge.textContent = values[status];
-    const actions = document.createElement('div');
-    actions.className = 'seg';
-    if (definition.flashcards) {
-      const flip = action(revealed.has(recordId) ? '遮住答案' : '翻看答案', '翻转 ' + data.title, 'flip-' + recordId, () => {
-        if (revealed.has(recordId)) revealed.delete(recordId);
-        else revealed.add(recordId);
-        app.redraw();
-      });
-      flip.setAttribute('aria-pressed', String(revealed.has(recordId)));
-      actions.append(flip);
-    }
-    const label = repeats ? '排下次' : '标为' + next;
-    actions.append(action(label, data.title + ' · ' + label, 'status-' + recordId, () => app.run(async () => {
-      await app.upsert(definition.collection, {
-        recordId,
+    const stBadge = document.createElement('span');
+    stBadge.className = 'badge' + (isDone ? ' success' : isOverdue ? ' danger' : isSoon ? ' warning' : '');
+    stBadge.textContent = (d.status || '待跟进') + (isOverdue ? ' · 已逾期' : isSoon ? ' · 临近' : '');
+
+    const stateActions = document.createElement('div');
+    stateActions.className = 'seg';
+    const targets = isDone
+      ? [['待跟进', '重新打开', '']]
+      : d.status === '等对方回复'
+        ? [['待跟进', '转回自己', ''], ['已完成', '确认完成', 'success']]
+        : [['等对方回复', '等对方', ''], ['已完成', '完成', 'success']];
+    for (const [nextState, label, cls] of targets) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seg-btn' + (cls ? ' ' + cls : '');
+      btn.dataset.write = '';
+      btn.textContent = label;
+      btn.addEventListener('click', () => app.run(() => app.upsert('action_items', {
+        recordId: record.recordId,
         expectedVersion: record.version,
-        data: { ...data, status: next, ...(repeats ? { [definition.due]: localDate(interval) } : {}) },
-      });
-      if (editing?.recordId === recordId) resetEditor();
-    })));
-    footer.append(badge, actions);
-    card.append(footer);
-  }
-  return card;
-}
-
-function syncEditor() {
-  heading.textContent = editing ? '编辑记录' : definition.action;
-  save.textContent = editing ? '保存修改' : definition.action;
-  cancel.hidden = !editing;
-}
-
-function resetEditor() {
-  editing = null;
-  for (const field of fields) {
-    field.input.value = field.today ? localDate() : field.values?.[0] ?? '';
-  }
-  syncEditor();
-}
-
-bindFields(save, fields.map(field => field.input), () => app.run(async () => {
-  const record = editing;
-  const data = { ...record?.data };
-  const submitted = fields.map(field => field.input.value);
-  for (const field of fields) {
-    const { value } = field.input;
-    if (field.required && !value.trim()) throw new Error('请填写' + field.label);
-    if (!value.trim()) delete data[field.key];
-    else data[field.key] = field.type === 'number' ? field.input.valueAsNumber : value.trim();
-  }
-  if (!record && definition.status) data.status = definition.status.values[0];
-  await app.upsert(definition.collection, {
-    data,
-    ...(record ? { recordId: record.recordId, expectedVersion: record.version } : {}),
-  });
-  const editsWhileSaving = fields.map((field, index) => field.input.value === submitted[index] ? null : field.input.value);
-  resetEditor();
-  fields.forEach((field, index) => {
-    if (editsWhileSaving[index] !== null) field.input.value = editsWhileSaving[index];
-  });
-  if (!record && filter !== 'all') {
-    filter = 'all';
-    for (const segment of document.querySelectorAll('[data-filter]')) {
-      segment.setAttribute('aria-pressed', String(segment.dataset.filter === 'all'));
+        data: { ...d, status: nextState },
+      })));
+      stateActions.append(btn);
     }
-    app.redraw();
+    footer.append(stBadge, stateActions);
+    card.append(top, meta, footer);
+    actionList.append(card);
   }
-}));
-cancel.addEventListener('click', resetEditor);
-bindSegments('[data-filter]', button => {
-  filter = button.dataset.filter;
-  app.redraw();
-});
-search?.addEventListener('input', app.redraw);
-resetEditor();
-if (definition.due || definition.summary?.date || definition.insight === 'annual' || definition.insight === 'countdown') {
-  watchLocalDay(app.redraw);
+
+  meetingList.replaceChildren();
+  const visibleMeetings = meetings.filter((m) => {
+    if (!query) return true;
+    return [m.data.title, m.data.decisions, m.data.participants].join(' ').toLowerCase().includes(query);
+  });
+  if (!visibleMeetings.length) {
+    showEmpty(meetingList, '还没有会议记录。');
+  }
+  for (const m of visibleMeetings) {
+    const related = actions.filter((a) => a.data.meetingId === m.recordId);
+    const doneCount = related.filter((a) => a.data.status === '已完成').length;
+    const card = document.createElement('article');
+    card.className = 'item item-col';
+    const top = document.createElement('div');
+    top.className = 'row';
+    const name = document.createElement('h3');
+    name.textContent = m.data.title;
+    const ctrls = document.createElement('div');
+    ctrls.className = 'seg';
+    const focusBtn = document.createElement('button');
+    focusBtn.type = 'button';
+    focusBtn.className = 'seg-btn';
+    focusBtn.setAttribute('aria-pressed', String(selectedMeetingId === m.recordId));
+    focusBtn.textContent = '行动 (' + doneCount + '/' + related.length + ')';
+    focusBtn.addEventListener('click', () => {
+      selectedMeetingId = selectedMeetingId === m.recordId ? null : m.recordId;
+      app.redraw();
+    });
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'seg-btn';
+    editBtn.dataset.write = '';
+    editBtn.textContent = '编辑';
+    editBtn.addEventListener('click', () => {
+      switchMode('meeting');
+      editingMeeting = m;
+      meetingTitle.value = m.data.title || '';
+      meetingDate.value = m.data.date || localDate();
+      meetingParticipants.value = m.data.participants || '';
+      meetingDecisions.value = m.data.decisions || '';
+      meetingActionsBulk.value = '';
+      meetingFormHeading.textContent = '编辑会议记录';
+      saveMeetingBtn.textContent = '保存修改';
+      cancelMeetingEdit.hidden = false;
+      meetingTitle.focus();
+    });
+    ctrls.append(focusBtn, editBtn, removeButton('del-meeting-' + m.recordId, '删除 ' + m.data.title,
+      () => app.run(async () => {
+        await app.remove('meetings', m);
+        if (selectedMeetingId === m.recordId) selectedMeetingId = null;
+      })));
+    top.append(name, ctrls);
+    const meta = document.createElement('p');
+    meta.className = 'caption';
+    meta.textContent = [m.data.date, m.data.participants].filter(Boolean).join(' · ');
+    const decisions = document.createElement('p');
+    decisions.className = 'muted note';
+    decisions.textContent = m.data.decisions || '';
+    card.append(top, meta, decisions);
+    meetingList.append(card);
+  }
 }
-if (definition.timer) initializeSessionTimer(definition.timer);
+
+function switchMode(nextMode) {
+  mode = nextMode;
+  meetingForm.hidden = mode !== 'meeting';
+  actionForm.hidden = mode !== 'action';
+  for (const btn of document.querySelectorAll('[data-mode]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode));
+  }
+}
+
+function resetMeetingForm() {
+  editingMeeting = null;
+  meetingTitle.value = '';
+  meetingDate.value = localDate();
+  meetingParticipants.value = '';
+  meetingDecisions.value = '';
+  meetingActionsBulk.value = '';
+  meetingFormHeading.textContent = '记录会议并拆解行动';
+  saveMeetingBtn.textContent = '保存会议与行动项';
+  cancelMeetingEdit.hidden = true;
+}
+
+function resetActionForm() {
+  editingAction = null;
+  actionTitle.value = '';
+  actionOwner.value = '';
+  actionDue.value = '';
+  actionStatus.value = '待跟进';
+  saveActionBtn.textContent = '保存行动项';
+  cancelActionEdit.hidden = true;
+}
+
+bindFields(saveMeetingBtn, [meetingTitle, meetingDate, meetingDecisions], () => app.run(async () => {
+  const payload = {
+    title: meetingTitle.value.trim(),
+    date: meetingDate.value || localDate(),
+    participants: meetingParticipants.value.trim() || undefined,
+    decisions: meetingDecisions.value.trim(),
+  };
+  const savedMeeting = await app.upsert('meetings', editingMeeting
+    ? { recordId: editingMeeting.recordId, expectedVersion: editingMeeting.version, data: payload }
+    : { data: payload });
+
+  const lines = meetingActionsBulk.value.split('\n').map(parseActionLine).filter(Boolean);
+  for (const item of lines) {
+    await app.upsert('action_items', {
+      data: {
+        meetingId: savedMeeting.recordId,
+        meetingTitle: savedMeeting.data.title,
+        title: item.title,
+        ...(item.owner ? { owner: item.owner } : {}),
+        ...(item.dueDate ? { dueDate: item.dueDate } : {}),
+        status: item.status,
+      },
+    });
+  }
+  resetMeetingForm();
+}));
+
+bindFields(saveActionBtn, [actionTitle], () => app.run(async () => {
+  const mId = actionMeeting.value || undefined;
+  const matched = mId ? app.records('meetings').find((m) => m.recordId === mId) : undefined;
+  const payload = {
+    title: actionTitle.value.trim(),
+    ...(mId ? { meetingId: mId, meetingTitle: matched?.data.title } : {}),
+    ...(actionOwner.value.trim() ? { owner: actionOwner.value.trim() } : {}),
+    ...(actionDue.value ? { dueDate: actionDue.value } : {}),
+    status: actionStatus.value || '待跟进',
+  };
+  await app.upsert('action_items', editingAction
+    ? { recordId: editingAction.recordId, expectedVersion: editingAction.version, data: payload }
+    : { data: payload });
+  resetActionForm();
+}));
+
+cancelMeetingEdit.addEventListener('click', resetMeetingForm);
+cancelActionEdit.addEventListener('click', resetActionForm);
+clearMeetingFilterBtn.addEventListener('click', () => { selectedMeetingId = null; app.redraw(); });
+bindSegments('[data-mode]', (btn) => switchMode(btn.dataset.mode));
+bindSegments('[data-filter]', (btn) => { filter = btn.dataset.filter; app.redraw(); });
+searchInput.addEventListener('input', app.redraw);
+
+resetMeetingForm();
+resetActionForm();
+watchLocalDay(app.redraw);
 app.start();

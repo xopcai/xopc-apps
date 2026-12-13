@@ -1,8 +1,8 @@
 # 学习计划 / Study Planner
 
-跟踪学习目标、课程进度和复习日期。
+跟踪学习主题、进度百分比、课程直达链接与复习日期，到期前自动浮现提醒。
 
-Track learning goals, course progress, and review dates.
+Track study goals, progress, clickable course links, and review dates.
 
 ## Icon attribution
 

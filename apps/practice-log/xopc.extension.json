@@ -1,9 +1,9 @@
 {
   "id": "practice-log",
   "name": "兴趣练习日志",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "记录乐器、绘画等练习的内容和时长，查看本月各项目的练习量。",
+  "description": "记录乐器、绘画等技能练习时长、观察与下次目标，按项目回顾本月练习量。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "兴趣练习日志",
-      "description": "记录乐器、绘画等练习的内容和时长，查看本月各项目的练习量。"
+      "description": "记录乐器、绘画等技能练习时长、观察与下次目标，按项目回顾本月练习量。"
     },
     "en": {
       "displayName": "Practice Log",
-      "description": "Log creative practice and review monthly minutes by skill."
+      "description": "Log creative skill practice with next-session goals and monthly volume by skill."
     }
   },
   "ui": {
@@ -38,26 +38,36 @@
         "fields": [
           {
             "key": "title",
+            "label": "本次内容",
             "type": "string",
             "required": true
           },
           {
             "key": "skill",
+            "label": "练习项目",
             "type": "string",
             "required": true
           },
           {
             "key": "date",
+            "label": "日期",
             "type": "date",
             "required": true
           },
           {
             "key": "minutes",
+            "label": "时长（分钟）",
             "type": "number",
             "required": true
           },
           {
+            "key": "nextGoal",
+            "label": "下次练习目标",
+            "type": "string"
+          },
+          {
             "key": "note",
+            "label": "观察与复盘",
             "type": "string"
           }
         ]
@@ -65,6 +75,6 @@
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

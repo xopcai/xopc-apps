@@ -1,9 +1,9 @@
 {
   "id": "collection-catalog",
   "name": "兴趣收藏册",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "记录模型、唱片或纪念物的来源、数量和存放位置。",
+  "description": "按系列与编号登记藏品（自动防买重）、入手价汇总与存放位置，支持展示分享。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "兴趣收藏册",
-      "description": "记录模型、唱片或纪念物的来源、数量和存放位置。"
+      "description": "按系列与编号登记藏品（自动防买重）、入手价汇总与存放位置，支持展示分享。"
     },
     "en": {
       "displayName": "Collection Catalog",
-      "description": "Catalog models, records, and keepsakes with origins and storage details."
+      "description": "Catalog collectibles with series+code duplicate detection, total spend tracking, and locations."
     }
   },
   "ui": {
@@ -38,27 +38,38 @@
         "fields": [
           {
             "key": "title",
+            "label": "藏品",
             "type": "string",
             "required": true
           },
           {
             "key": "series",
+            "label": "系列",
+            "type": "string"
+          },
+          {
+            "key": "code",
+            "label": "编号 / SKU",
             "type": "string"
           },
           {
             "key": "location",
+            "label": "存放位置",
             "type": "string"
           },
           {
-            "key": "date",
-            "type": "date"
+            "key": "amount",
+            "label": "入手价（元）",
+            "type": "number"
           },
           {
             "key": "quantity",
+            "label": "数量",
             "type": "number"
           },
           {
             "key": "note",
+            "label": "来源与故事",
             "type": "string"
           }
         ]
@@ -66,6 +77,6 @@
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

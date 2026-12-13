@@ -1,8 +1,8 @@
 # 项目工时 / Project Timesheet
 
-记录项目工时，并按小时费率算出每条记录的预估金额。
+内置持久化项目计时器与费率结算标记，实时算出每笔可计费金额并按项目汇总。
 
-Log project time and estimate the amount at your hourly rate.
+Log or time billable project hours with hourly rates, billing status, and per-project totals.
 
 ## Icon attribution
 

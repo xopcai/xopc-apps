@@ -1,8 +1,8 @@
 # 出行打包清单 / Packing List
 
-按行李分类整理物品，记录待装和已装。
+按行李分类与旅程整理必带物品，出行结束后可一键重置全部为待装以便下次复用。
 
-Group items by luggage category and confirm what has been packed.
+Organize luggage by category and trip with one-tap reset for your next departure.
 
 ## Icon attribution
 

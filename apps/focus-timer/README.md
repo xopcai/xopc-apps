@@ -1,8 +1,8 @@
 # 专注计时 / Focus Timer
 
-为一段工作设定倒计时，暂停再继续，完成后记录专注时长。
+持久化番茄与深度工作倒计时（15/25/50 分钟预设），刷新切走自动续计且不重复记账。
 
-Start a focus countdown, pause and resume, and track completed minutes.
+Persistent Pomodoro & deep-work countdown with 15/25/50-min presets and reload recovery.
 
 ## Icon attribution
 

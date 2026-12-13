@@ -1,8 +1,8 @@
 # 内容排期 / Content Calendar
 
-从选题到发布，跟踪渠道、发布日期和链接。
+按发布渠道管理选题到发布全流程，支持原文链接点击、灵感剪藏收件箱与 AI 提纲生成。
 
-Schedule ideas by channel and track them from draft to publication.
+Schedule content by channel with clickable publish URLs, clip inbox, and AI outline drafts.
 
 ## Icon attribution
 

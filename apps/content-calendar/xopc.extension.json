@@ -1,9 +1,9 @@
 {
   "id": "content-calendar",
   "name": "内容排期",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "从选题到发布，跟踪渠道、发布日期和链接。",
+  "description": "按发布渠道管理选题到发布全流程，支持原文链接点击、灵感剪藏收件箱与 AI 提纲生成。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "内容排期",
-      "description": "从选题到发布，跟踪渠道、发布日期和链接。"
+      "description": "按发布渠道管理选题到发布全流程，支持原文链接点击、灵感剪藏收件箱与 AI 提纲生成。"
     },
     "en": {
       "displayName": "Content Calendar",
-      "description": "Schedule ideas by channel and track them from draft to publication."
+      "description": "Schedule content by channel with clickable publish URLs, clip inbox, and AI outline drafts."
     }
   },
   "ui": {
@@ -38,27 +38,42 @@
         "fields": [
           {
             "key": "title",
+            "label": "选题",
             "type": "string",
             "required": true
           },
           {
             "key": "channel",
-            "type": "string"
+            "label": "发布渠道",
+            "type": "enum",
+            "values": [
+              "公众号",
+              "小红书",
+              "X / Twitter",
+              "B站",
+              "博客",
+              "Newsletter",
+              "其他"
+            ]
           },
           {
             "key": "due",
+            "label": "计划发布日期",
             "type": "date"
           },
           {
             "key": "url",
+            "label": "发布或草稿链接",
             "type": "string"
           },
           {
             "key": "note",
+            "label": "提纲或素材",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "发布状态",
             "type": "enum",
             "values": [
               "选题",
@@ -70,9 +85,46 @@
           }
         ]
       }
+    ],
+    "feeds": [
+      {
+        "id": "content_idea_clip",
+        "title": "选题灵感剪藏",
+        "sourceKind": "quick_capture",
+        "targetCollection": "content_items",
+        "matchHint": "浏览网页时一键收藏的选题参考",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 30
+      }
+    ],
+    "recipes": [
+      {
+        "id": "draft_content_outline",
+        "title": "AI 生成选题提纲",
+        "kind": "records_analysis",
+        "targetCollection": "content_items",
+        "description": "根据待写选题与素材生成结构化提纲",
+        "triggers": [
+          "manual"
+        ],
+        "allowedWriteActions": [],
+        "maxCostMicroUsd": 200000
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "content_items",
+        "dateField": "due",
+        "withinDays": 3
+      },
+      {
+        "kind": "pending_inbox_gte",
+        "minCount": 1
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

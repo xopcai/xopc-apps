@@ -43,6 +43,40 @@
           "value": ""
         }
       ]
+    },
+    {
+      "id": "pause-timer",
+      "name": "Start and pause the countdown",
+      "steps": [
+        {
+          "action": "click",
+          "target": "timer-start"
+        },
+        {
+          "assert": "text_visible",
+          "text": "计时中"
+        },
+        {
+          "action": "click",
+          "target": "timer-pause"
+        },
+        {
+          "assert": "text_visible",
+          "text": "已暂停"
+        },
+        {
+          "action": "click",
+          "target": "timer-start"
+        },
+        {
+          "assert": "text_visible",
+          "text": "计时中"
+        },
+        {
+          "action": "click",
+          "target": "timer-reset"
+        }
+      ]
     }
   ]
 }

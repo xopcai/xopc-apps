@@ -1,9 +1,9 @@
 {
   "id": "personal-expenses",
   "name": "日常记账",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "随手记账，按分类查看本月开支。",
+  "description": "幂等防重记账，按分类汇总本月开支，支持快捷捕获入收件箱与 AI 周度消费洞察。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "日常记账",
-      "description": "随手记账，按分类查看本月开支。"
+      "description": "幂等防重记账，按分类汇总本月开支，支持快捷捕获入收件箱与 AI 周度消费洞察。"
     },
     "en": {
       "displayName": "Daily Expenses",
-      "description": "Log everyday expenses and see what each category costs this month."
+      "description": "Log everyday expenses with idempotent writes, category totals, quick capture inbox, and AI insights."
     }
   },
   "ui": {
@@ -38,21 +38,25 @@
         "fields": [
           {
             "key": "title",
+            "label": "支出项目",
             "type": "string",
             "required": true
           },
           {
             "key": "amount",
+            "label": "金额（元）",
             "type": "number",
             "required": true
           },
           {
             "key": "date",
+            "label": "支出日期",
             "type": "date",
             "required": true
           },
           {
             "key": "category",
+            "label": "分类",
             "type": "enum",
             "values": [
               "餐饮",
@@ -60,18 +64,54 @@
               "居家",
               "购物",
               "娱乐",
+              "医疗",
               "其他"
             ]
           },
           {
             "key": "note",
+            "label": "备注",
             "type": "string"
           }
         ]
       }
+    ],
+    "feeds": [
+      {
+        "id": "expense_capture",
+        "title": "快捷语音/聊天记账",
+        "sourceKind": "quick_capture",
+        "targetCollection": "expenses",
+        "matchHint": "聊天或快捷捕获的一句话记账",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 30
+      }
+    ],
+    "recipes": [
+      {
+        "id": "expense_weekly_insight",
+        "title": "AI 分析本月开销",
+        "kind": "records_analysis",
+        "targetCollection": "expenses",
+        "description": "分析本月各类目支出占比与异常波动",
+        "triggers": [
+          "manual"
+        ],
+        "allowedWriteActions": [],
+        "maxCostMicroUsd": 200000
+      }
+    ],
+    "memorySlices": [
+      "finance.currency"
+    ],
+    "surfacing": [
+      {
+        "kind": "pending_inbox_gte",
+        "minCount": 1
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

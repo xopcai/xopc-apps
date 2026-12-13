@@ -1,9 +1,9 @@
 {
   "id": "packing-list",
   "name": "出行打包清单",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "按行李分类整理物品，记录待装和已装。",
+  "description": "按行李分类与旅程整理必带物品，出行结束后可一键重置全部为待装以便下次复用。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "出行打包清单",
-      "description": "按行李分类整理物品，记录待装和已装。"
+      "description": "按行李分类与旅程整理必带物品，出行结束后可一键重置全部为待装以便下次复用。"
     },
     "en": {
       "displayName": "Packing List",
-      "description": "Group items by luggage category and confirm what has been packed."
+      "description": "Organize luggage by category and trip with one-tap reset for your next departure."
     }
   },
   "ui": {
@@ -38,30 +38,41 @@
         "fields": [
           {
             "key": "title",
+            "label": "物品",
             "type": "string",
             "required": true
           },
           {
+            "key": "trip",
+            "label": "所属旅程（可选）",
+            "type": "string"
+          },
+          {
             "key": "category",
+            "label": "分类",
             "type": "enum",
             "values": [
               "证件",
               "衣物",
               "电子设备",
               "洗漱",
+              "药品",
               "其他"
             ]
           },
           {
             "key": "quantity",
+            "label": "数量",
             "type": "string"
           },
           {
             "key": "note",
+            "label": "备注",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "打包状态",
             "type": "enum",
             "values": [
               "待装",
@@ -74,6 +85,6 @@
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

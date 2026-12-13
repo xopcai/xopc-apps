@@ -11,36 +11,119 @@
 <body>
   <main class="page">
     <header class="hero">
-      <h1>会议跟进簿</h1>
-      <p id="record-summary" class="muted summary" aria-live="polite"></p>
-      <ul id="summary-groups" class="record-summary-groups" hidden></ul>
+      <div class="row">
+        <div>
+          <h1>会议跟进簿</h1>
+          <p id="summary" class="muted summary" aria-live="polite"></p>
+        </div>
+        <span id="overdue-badge" class="badge">无逾期</span>
+      </div>
+      <div id="recipe-bar" class="recipe-bar" hidden></div>
     </header>
     <p id="app-demo" class="caption" hidden>独立预览 · 记录仅在本页保留</p>
     <section id="app-error" class="card status error" hidden>
       <p id="app-error-message" role="alert"></p>
       <button id="app-retry" type="button" class="seg-btn">重新读取</button>
     </section>
-    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
+    <section id="app-decisions" class="card decision-card" hidden></section>
+    <section id="app-inbox" class="card inbox-card" hidden></section>
+    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取会议与行动项"></div>
 
-    <section class="card form-stack" aria-labelledby="form-heading">
-      <h2 id="form-heading">记录会议</h2>
-      <div class="record-fields">
-        <label class="field wide"><span>会议</span><input id="field-title" data-xopc-test-id="field-title" required type="text" maxlength="160" /></label>
-        <label class="field"><span>会议日期</span><input id="field-date" data-xopc-test-id="field-date" required type="date" max="9999-12-31" /></label>
-        <label class="field wide"><span>结论</span><textarea id="field-decisions" data-xopc-test-id="field-decisions" required rows="2" maxlength="1000"></textarea></label>
-        <label class="field wide"><span>下一步</span><textarea id="field-actions" data-xopc-test-id="field-actions" rows="2" maxlength="1000"></textarea></label>
-        <label class="field"><span>负责人</span><input id="field-owner" data-xopc-test-id="field-owner" type="text" maxlength="160" /></label>
-        <label class="field"><span>复查日期</span><input id="field-due" data-xopc-test-id="field-due" type="date" max="9999-12-31" /></label>
+    <section class="card form-stack" aria-label="记录会议并拆解行动项">
+      <div class="row section-head">
+        <h2 id="meeting-form-heading">记录会议并拆解行动</h2>
+        <div class="seg" role="tablist" aria-label="录入模式">
+          <button type="button" class="seg-btn" data-mode="meeting" aria-pressed="true">记一场会</button>
+          <button type="button" class="seg-btn" data-mode="action" aria-pressed="false">单独加行动项</button>
+        </div>
       </div>
-      <div class="form-actions">
-        <button id="cancel-edit" type="button" class="seg-btn" data-write disabled hidden>取消编辑</button>
-        <button id="save-record" data-xopc-test-id="save-record" type="button" class="btn" data-write disabled>记录会议</button>
+
+      <div id="meeting-form" class="form-stack">
+        <div class="record-fields">
+          <label class="field wide">
+            <span>会议主题</span>
+            <input id="meeting-title" data-xopc-test-id="meeting-title" type="text" maxlength="160" placeholder="例如：Q3 产品评审会" required />
+          </label>
+          <label class="field">
+            <span>会议日期</span>
+            <input id="meeting-date" data-xopc-test-id="meeting-date" type="date" required />
+          </label>
+          <label class="field">
+            <span>参会人</span>
+            <input id="meeting-participants" data-xopc-test-id="meeting-participants" type="text" maxlength="160" placeholder="我、小林、客户" />
+          </label>
+          <label class="field wide">
+            <span>会议结论</span>
+            <textarea id="meeting-decisions" data-xopc-test-id="meeting-decisions" rows="2" maxlength="4000" placeholder="写下本次会议达成的核心结论" required></textarea>
+          </label>
+          <label class="field wide">
+            <span>逐条行动项（每行一条，支持「事项 @负责人 YYYY-MM-DD」）</span>
+            <textarea id="meeting-actions-bulk" data-xopc-test-id="meeting-actions-bulk" rows="3" maxlength="4000" placeholder="输出首版原型 @小林 2026-12-20&#10;确认报价单 @客户方"></textarea>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button id="cancel-meeting-edit" type="button" class="seg-btn" hidden>取消编辑</button>
+          <button id="save-meeting-btn" data-xopc-test-id="save-meeting-btn" type="button" class="btn" data-write disabled>保存会议与行动项</button>
+        </div>
+      </div>
+
+      <div id="action-form" class="form-stack" hidden>
+        <div class="record-fields">
+          <label class="field wide">
+            <span>承诺与行动</span>
+            <input id="action-title" data-xopc-test-id="action-title" type="text" maxlength="200" placeholder="具体可验收的下一步" required />
+          </label>
+          <label class="field">
+            <span>关联会议</span>
+            <select id="action-meeting" data-xopc-test-id="action-meeting"></select>
+          </label>
+          <label class="field">
+            <span>负责人</span>
+            <input id="action-owner" data-xopc-test-id="action-owner" type="text" maxlength="60" placeholder="自己 / 同事 / 客户" />
+          </label>
+          <label class="field">
+            <span>截止日期</span>
+            <input id="action-due" data-xopc-test-id="action-due" type="date" />
+          </label>
+          <label class="field">
+            <span>状态</span>
+            <select id="action-status" data-xopc-test-id="action-status">
+              <option value="待跟进">待跟进</option>
+              <option value="等对方回复">等对方回复</option>
+              <option value="已完成">已完成</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button id="cancel-action-edit" type="button" class="seg-btn" hidden>取消编辑</button>
+          <button id="save-action-btn" data-xopc-test-id="save-action-btn" type="button" class="btn" data-write disabled>保存行动项</button>
+        </div>
       </div>
     </section>
-    <section class="card" aria-label="记录">
-      <div class="row section-head"><h2>记录</h2><div class="seg" role="group" aria-label="筛选"><button type="button" class="seg-btn" data-filter="all" aria-pressed="true">全部</button><button type="button" class="seg-btn" data-filter="open" aria-pressed="false">进行中</button><button type="button" class="seg-btn" data-filter="due" aria-pressed="false">到期待处理</button><button type="button" class="seg-btn" data-filter="done" aria-pressed="false">已完成</button></div></div>
-<label class="field record-search"><span>搜索记录</span><input id="record-search" type="search" /></label>
-      <div id="record-list" class="list"></div>
+
+    <section class="card" aria-label="行动项追踪">
+      <div class="row section-head">
+        <h2>行动项清单</h2>
+        <div class="seg" role="group" aria-label="行动筛选">
+          <button type="button" class="seg-btn" data-filter="open" aria-pressed="true">未完成</button>
+          <button type="button" class="seg-btn" data-filter="waiting" aria-pressed="false">等对方</button>
+          <button type="button" class="seg-btn" data-filter="done" aria-pressed="false">已完成</button>
+          <button type="button" class="seg-btn" data-filter="all" aria-pressed="false">全部</button>
+        </div>
+      </div>
+      <label class="field record-search">
+        <span>搜索会议或行动项</span>
+        <input id="search-input" type="search" placeholder="按主题、负责人、结论搜索…" />
+      </label>
+      <div id="action-list" class="list"></div>
+    </section>
+
+    <section class="card" aria-label="历史会议">
+      <div class="row section-head">
+        <h2>历史会议记录</h2>
+        <button id="clear-meeting-filter" type="button" class="seg-btn" hidden>查看全部会议</button>
+      </div>
+      <div id="meeting-list" class="list"></div>
     </section>
   </main>
 </body>

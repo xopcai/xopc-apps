@@ -12,34 +12,59 @@
   <main class="page">
     <header class="hero">
       <div class="row">
-        <h1 id="greeting">晨间简报</h1>
-        <time class="badge" id="date-badge"></time>
+        <div>
+          <h1 id="greeting">早安 · 今日聚焦</h1>
+          <p id="summary" class="muted summary" aria-live="polite"></p>
+        </div>
+        <span id="date-badge" class="badge"></span>
       </div>
-      <p class="muted summary" id="summary" aria-live="polite"></p>
-      <div id="progress-track" class="progress-track" role="progressbar" aria-label="今日任务完成进度" aria-valuenow="0">
-        <div class="progress-fill" id="progress-fill"></div>
+      <div id="progress-track" class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="progress-fill" class="progress-fill"></div>
       </div>
+      <div id="recipe-bar" class="recipe-bar" hidden></div>
     </header>
     <p id="app-demo" class="caption" hidden>独立预览 · 记录仅在本页保留</p>
     <section id="app-error" class="card status error" hidden>
       <p id="app-error-message" role="alert"></p>
       <button id="app-retry" type="button" class="seg-btn">重新读取</button>
     </section>
-    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
-    <section class="card input-row" aria-label="添加今日重点">
+    <section id="app-decisions" class="card decision-card" hidden></section>
+    <section id="app-inbox" class="card inbox-card" hidden></section>
+    <section id="carryover-card" class="card" hidden></section>
+    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取今日重点"></div>
+
+    <section class="card form-stack" aria-label="添加今日重点">
+      <div class="input-row">
+        <label class="field wide">
+          <span id="form-label">添加今日重点</span>
+          <input id="new-title" data-xopc-test-id="new-title" type="text" maxlength="160" placeholder="今天最想推进的一件事…" required />
+        </label>
+        <label class="field narrow">
+          <span>优先级</span>
+          <select id="new-priority" data-xopc-test-id="new-priority">
+            <option value="高">高</option>
+            <option value="中" selected>中</option>
+            <option value="低">低</option>
+          </select>
+        </label>
+      </div>
       <label class="field">
-        <span>今日重点</span>
-        <input id="new-title" data-xopc-test-id="new-title" type="text" placeholder="今天最重要的一件事" maxlength="120" required />
+        <span>补充说明（可选）</span>
+        <input id="new-note" data-xopc-test-id="new-note" type="text" maxlength="400" placeholder="关键上下文或验收标准" />
       </label>
-      <button id="quick-add-btn" data-xopc-test-id="quick-add-btn" type="button" class="btn" data-write disabled>添加</button>
+      <div class="form-actions">
+        <button id="cancel-edit-btn" type="button" class="seg-btn" hidden>取消编辑</button>
+        <button id="quick-add-btn" data-xopc-test-id="quick-add-btn" class="btn" type="button" data-write disabled>添加重点</button>
+      </div>
     </section>
-    <section class="card">
+
+    <section class="card" aria-label="今日重点列表">
       <div class="row section-head">
-        <h2>今日清单</h2>
-        <div class="seg" role="group" aria-label="筛选任务">
-          <button type="button" class="seg-btn" data-filter="all" aria-pressed="true">全部</button>
+        <h2>今日重点</h2>
+        <div class="seg" role="group" aria-label="筛选">
+          <button type="button" class="seg-btn" data-filter="all" data-xopc-test-id="filter-all" aria-pressed="true">全部</button>
           <button type="button" class="seg-btn" data-filter="todo" data-xopc-test-id="filter-todo" aria-pressed="false">待完成</button>
-          <button type="button" class="seg-btn" data-filter="done" aria-pressed="false">已完成</button>
+          <button type="button" class="seg-btn" data-filter="done" data-xopc-test-id="filter-done" aria-pressed="false">已完成</button>
         </div>
       </div>
       <div id="list" class="list"></div>

@@ -1,9 +1,9 @@
 {
   "id": "day-planner",
   "name": "一日时间表",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "按日期和开始时间排好日程，随手标记已完成。",
+  "description": "按日期、时段与预计时长编排时间块，清晰推进每一天的重要安排。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "一日时间表",
-      "description": "按日期和开始时间排好日程，随手标记已完成。"
+      "description": "按日期、时段与预计时长编排时间块，清晰推进每一天的重要安排。"
     },
     "en": {
       "displayName": "Day Planner",
-      "description": "Arrange daily plans by date and time, then check them off."
+      "description": "Timebox your day with start times, durations, locations, and schedule memory context."
     }
   },
   "ui": {
@@ -38,28 +38,39 @@
         "fields": [
           {
             "key": "title",
+            "label": "日程",
             "type": "string",
             "required": true
           },
           {
             "key": "date",
+            "label": "日期",
             "type": "date",
             "required": true
           },
           {
             "key": "time",
+            "label": "开始时间",
             "type": "string"
           },
           {
+            "key": "durationMin",
+            "label": "时长（分钟）",
+            "type": "number"
+          },
+          {
             "key": "place",
+            "label": "地点",
             "type": "string"
           },
           {
             "key": "note",
+            "label": "备注",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "日程状态",
             "type": "enum",
             "values": [
               "待开始",
@@ -70,9 +81,12 @@
           }
         ]
       }
+    ],
+    "memorySlices": [
+      "preferences.schedule"
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

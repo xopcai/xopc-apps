@@ -1,9 +1,9 @@
 {
   "id": "meal-planner",
   "name": "一周菜单",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "按日期安排早餐、午餐和晚餐，记下备餐材料。",
+  "description": "按日期与餐次安排本周菜单，结合饮食偏好由 AI 辅助规划并汇总备餐食材。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "一周菜单",
-      "description": "按日期安排早餐、午餐和晚餐，记下备餐材料。"
+      "description": "按日期与餐次安排本周菜单，结合饮食偏好由 AI 辅助规划并汇总备餐食材。"
     },
     "en": {
       "displayName": "Meal Planner",
-      "description": "Plan meals by date and keep prep ingredients beside each dish."
+      "description": "Plan weekly meals by slot with dietary memory slices and AI meal suggestions."
     }
   },
   "ui": {
@@ -38,16 +38,19 @@
         "fields": [
           {
             "key": "title",
+            "label": "菜名",
             "type": "string",
             "required": true
           },
           {
             "key": "date",
+            "label": "用餐日期",
             "type": "date",
             "required": true
           },
           {
             "key": "slot",
+            "label": "餐次",
             "type": "enum",
             "values": [
               "早餐",
@@ -57,11 +60,18 @@
             ]
           },
           {
+            "key": "servings",
+            "label": "份数",
+            "type": "number"
+          },
+          {
             "key": "note",
+            "label": "食材和备餐步骤",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "用餐状态",
             "type": "enum",
             "values": [
               "待准备",
@@ -72,9 +82,43 @@
           }
         ]
       }
+    ],
+    "feeds": [
+      {
+        "id": "meal_capture",
+        "title": "菜谱与点子捕获",
+        "sourceKind": "quick_capture",
+        "targetCollection": "meals",
+        "matchHint": "对话或网页剪藏的想做菜品",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 30
+      }
+    ],
+    "recipes": [
+      {
+        "id": "weekly_meal_plan",
+        "title": "AI 规划本周菜单",
+        "kind": "records_analysis",
+        "targetCollection": "meals",
+        "description": "结合饮食偏好生成本周均衡菜单草案",
+        "triggers": [
+          "manual"
+        ],
+        "allowedWriteActions": [],
+        "maxCostMicroUsd": 200000
+      }
+    ],
+    "memorySlices": [
+      "preferences.diet"
+    ],
+    "surfacing": [
+      {
+        "kind": "pending_inbox_gte",
+        "minCount": 1
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

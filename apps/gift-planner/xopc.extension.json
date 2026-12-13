@@ -1,9 +1,9 @@
 {
   "id": "gift-planner",
   "name": "礼物计划",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "为亲友记录纪念日、礼物想法、预算和准备进度。",
+  "description": "记录亲友礼物灵感、商品链接、预算与实际花费，临近需要日期前 7 天自动提醒。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "礼物计划",
-      "description": "为亲友记录纪念日、礼物想法、预算和准备进度。"
+      "description": "记录亲友礼物灵感、商品链接、预算与实际花费，临近需要日期前 7 天自动提醒。"
     },
     "en": {
       "displayName": "Gift Planner",
-      "description": "Track gift ideas, budgets, and preparation for important dates."
+      "description": "Collect gift ideas with clickable links, budgets, actual spend, and 7-day alerts."
     }
   },
   "ui": {
@@ -38,27 +38,43 @@
         "fields": [
           {
             "key": "title",
+            "label": "礼物想法",
             "type": "string",
             "required": true
           },
           {
             "key": "person",
+            "label": "送给谁",
             "type": "string"
           },
           {
             "key": "due",
+            "label": "需要日期",
             "type": "date"
           },
           {
             "key": "budget",
+            "label": "预算（元）",
             "type": "number"
           },
           {
+            "key": "actualCost",
+            "label": "实际花费（元）",
+            "type": "number"
+          },
+          {
+            "key": "url",
+            "label": "商品或灵感链接",
+            "type": "string"
+          },
+          {
             "key": "note",
+            "label": "备注",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "准备状态",
             "type": "enum",
             "values": [
               "想法",
@@ -69,9 +85,32 @@
           }
         ]
       }
+    ],
+    "feeds": [
+      {
+        "id": "gift_clip_inbox",
+        "title": "浏览器商品灵感剪藏",
+        "sourceKind": "quick_capture",
+        "targetCollection": "gifts",
+        "matchHint": "逛网页时一键剪藏的礼物备选",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 30
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "gifts",
+        "dateField": "due",
+        "withinDays": 7
+      },
+      {
+        "kind": "pending_inbox_gte",
+        "minCount": 1
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

@@ -1,9 +1,9 @@
 {
   "id": "parcel-log",
   "name": "包裹清单",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "手动更新包裹进度，记录单号、预计送达和取件信息。",
+  "description": "高亮展示取件码与单号（一键复制），预计送达与待取件包裹自动浮现首页。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "包裹清单",
-      "description": "手动更新包裹进度，记录单号、预计送达和取件信息。"
+      "description": "高亮展示取件码与单号（一键复制），预计送达与待取件包裹自动浮现首页。"
     },
     "en": {
       "displayName": "Parcel Log",
-      "description": "Manually track parcels, delivery dates, and pickup details."
+      "description": "Track parcels with copyable pickup codes and tracking numbers plus delivery surfacing."
     }
   },
   "ui": {
@@ -38,27 +38,43 @@
         "fields": [
           {
             "key": "title",
+            "label": "包裹",
             "type": "string",
             "required": true
           },
           {
+            "key": "pickupCode",
+            "label": "取件码",
+            "type": "string"
+          },
+          {
+            "key": "pickupPoint",
+            "label": "驿站或自提柜",
+            "type": "string"
+          },
+          {
             "key": "carrier",
+            "label": "承运商",
             "type": "string"
           },
           {
             "key": "tracking",
+            "label": "运单号",
             "type": "string"
           },
           {
             "key": "due",
+            "label": "预计送达",
             "type": "date"
           },
           {
             "key": "note",
+            "label": "备注",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "包裹状态",
             "type": "enum",
             "values": [
               "待发货",
@@ -70,9 +86,32 @@
           }
         ]
       }
+    ],
+    "feeds": [
+      {
+        "id": "parcel_capture",
+        "title": "快递通知快捷捕获",
+        "sourceKind": "quick_capture",
+        "targetCollection": "parcels",
+        "matchHint": "从短信或聊天捕获的取件码与运单",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 30
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "parcels",
+        "dateField": "due",
+        "withinDays": 1
+      },
+      {
+        "kind": "pending_inbox_gte",
+        "minCount": 1
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

@@ -1,8 +1,8 @@
 # 游戏游玩清单 / Game Backlog
 
-管理想玩、进行中和已通关的游戏，随时找到上次进度。
+区分想玩、进行中、搁置与已通关，直接点选状态并随时找回上次存档关卡。
 
-Organize games to play, in progress, and finished, with personal progress notes.
+Manage games across Backlog, Playing, Shelved, and Finished with progress notes.
 
 ## Icon attribution
 

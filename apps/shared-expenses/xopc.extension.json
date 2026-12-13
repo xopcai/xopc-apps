@@ -1,9 +1,9 @@
 {
   "id": "shared-expenses",
   "name": "AA 分摊",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "记录一笔多人开支，按人数均分到分，自动分配余数。",
+  "description": "按活动账本记录多人开支，精确均分到分并分配余数，天然适合分享链接给同行伙伴共同记账。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "AA 分摊",
-      "description": "记录一笔多人开支，按人数均分到分，自动分配余数。"
+      "description": "按活动账本记录多人开支，精确均分到分并分配余数，天然适合分享链接给同行伙伴共同记账。"
     },
     "en": {
       "displayName": "Shared Expense Split",
-      "description": "Split group expenses evenly down to the cent and retain the split."
+      "description": "Group split expenses by trip or event down to the cent with shareable contributor links."
     }
   },
   "ui": {
@@ -38,29 +38,40 @@
         "fields": [
           {
             "key": "title",
+            "label": "开支项目",
             "type": "string",
             "required": true
           },
           {
+            "key": "groupName",
+            "label": "活动或账本名称",
+            "type": "string"
+          },
+          {
             "key": "amount",
+            "label": "金额（元）",
             "type": "number",
             "required": true
           },
           {
             "key": "people",
+            "label": "分摊人数",
             "type": "number",
             "required": true
           },
           {
             "key": "payer",
+            "label": "先垫付的人",
             "type": "string"
           },
           {
             "key": "note",
+            "label": "参与人和结算备注",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "结算状态",
             "type": "enum",
             "values": [
               "待结算",
@@ -70,9 +81,26 @@
           }
         ]
       }
+    ],
+    "feeds": [
+      {
+        "id": "split_guest_inbox",
+        "title": "同行伙伴协同记账收件箱",
+        "sourceKind": "quick_capture",
+        "targetCollection": "splits",
+        "matchHint": "伙伴通过分享链接提交的垫付账单",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 30
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "pending_inbox_gte",
+        "minCount": 1
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

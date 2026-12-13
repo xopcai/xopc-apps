@@ -1,9 +1,9 @@
 {
   "id": "grocery-list",
   "name": "采购清单",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "按分类整理待买商品，到店逐项勾选。",
+  "description": "按货架分类整理待买商品，到店逐项勾选并一键清除已买，支持家人协同补菜。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "采购清单",
-      "description": "按分类整理待买商品，到店逐项勾选。"
+      "description": "按货架分类整理待买商品，到店逐项勾选并一键清除已买，支持家人协同补菜。"
     },
     "en": {
       "displayName": "Grocery List",
-      "description": "Group groceries by aisle and check them off while shopping."
+      "description": "Group groceries by aisle, check off while shopping, and clear completed items in one tap."
     }
   },
   "ui": {
@@ -38,15 +38,18 @@
         "fields": [
           {
             "key": "title",
+            "label": "商品",
             "type": "string",
             "required": true
           },
           {
             "key": "quantity",
+            "label": "数量或规格",
             "type": "string"
           },
           {
             "key": "category",
+            "label": "货架分类",
             "type": "enum",
             "values": [
               "蔬果",
@@ -59,10 +62,12 @@
           },
           {
             "key": "note",
+            "label": "备注",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "采购状态",
             "type": "enum",
             "values": [
               "待买",
@@ -72,9 +77,26 @@
           }
         ]
       }
+    ],
+    "feeds": [
+      {
+        "id": "grocery_capture",
+        "title": "聊天/家庭快捷补菜",
+        "sourceKind": "quick_capture",
+        "targetCollection": "groceries",
+        "matchHint": "快捷捕获或访客协同提交的待买商品",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 30
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "pending_inbox_gte",
+        "minCount": 1
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

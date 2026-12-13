@@ -20,24 +20,28 @@
       <p id="app-error-message" role="alert"></p>
       <button id="app-retry" type="button" class="seg-btn">重新读取</button>
     </section>
+    <section id="app-decisions" class="card decision-card" hidden></section>
+    <section id="app-inbox" class="card inbox-card" hidden></section>
     <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
 
     <section class="card form-stack" aria-labelledby="form-heading">
-      <h2 id="form-heading">添加借出物品</h2>
+      <h2 id="form-heading">登记借还</h2>
       <div class="record-fields">
-        <label class="field wide"><span>物品</span><input id="field-title" data-xopc-test-id="field-title" required type="text" maxlength="160" /></label>
-        <label class="field"><span>借给谁</span><input id="field-person" data-xopc-test-id="field-person" required type="text" maxlength="160" /></label>
-        <label class="field"><span>借出日期</span><input id="field-start" data-xopc-test-id="field-start" type="date" max="9999-12-31" /></label>
-        <label class="field"><span>归还日期</span><input id="field-due" data-xopc-test-id="field-due" type="date" max="9999-12-31" /></label>
-        <label class="field wide"><span>备注</span><textarea id="field-note" data-xopc-test-id="field-note" rows="2" maxlength="1000"></textarea></label>
+        <label class="field wide"><span>物品</span><input id="field-title" data-xopc-test-id="field-title" required type="text" maxlength="200" /></label>
+        <label class="field"><span>方向</span><select id="field-direction" data-xopc-test-id="field-direction"><option>借出给他人</option><option>向他人借入</option></select></label>
+        <label class="field"><span>对方姓名</span><input id="field-person" data-xopc-test-id="field-person" required type="text" maxlength="200" /></label>
+        <label class="field"><span>借还日期</span><input id="field-start" data-xopc-test-id="field-start" type="date" max="9999-12-31" /></label>
+        <label class="field"><span>约定归还日</span><input id="field-due" data-xopc-test-id="field-due" type="date" max="9999-12-31" /></label>
+        <label class="field wide"><span>备注</span><textarea id="field-note" data-xopc-test-id="field-note" rows="2" maxlength="2000"></textarea></label>
       </div>
       <div class="form-actions">
         <button id="cancel-edit" type="button" class="seg-btn" data-write disabled hidden>取消编辑</button>
-        <button id="save-record" data-xopc-test-id="save-record" type="button" class="btn" data-write disabled>添加借出物品</button>
+        <button id="save-record" data-xopc-test-id="save-record" type="button" class="btn" data-write disabled>登记借还</button>
       </div>
     </section>
     <section class="card" aria-label="记录">
-      <div class="row section-head"><h2>记录</h2><div class="seg" role="group" aria-label="筛选"><button type="button" class="seg-btn" data-filter="all" aria-pressed="true">全部</button><button type="button" class="seg-btn" data-filter="open" aria-pressed="false">进行中</button><button type="button" class="seg-btn" data-filter="due" aria-pressed="false">到期待处理</button><button type="button" class="seg-btn" data-filter="done" aria-pressed="false">已完成</button></div></div>
+      <div class="row section-head"><h2>记录</h2><div class="seg" role="group" aria-label="筛选"><button type="button" class="seg-btn" data-filter="all" aria-pressed="true">全部</button><button type="button" class="seg-btn" data-filter="open" aria-pressed="false">进行中</button><button type="button" class="seg-btn" data-filter="due" aria-pressed="false">即将到期</button><button type="button" class="seg-btn" data-filter="done" aria-pressed="false">已完成</button></div></div>
+      <div id="list-extras" class="seg section-head" hidden></div>
 
       <div id="record-list" class="list"></div>
     </section>

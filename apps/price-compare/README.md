@@ -1,8 +1,8 @@
 # 同类商品比价 / Unit Price Compare
 
-按相同计量单位比较两个规格的价格，并保存比价结果。
+支持克↔千克、毫升↔升跨单位自动换算单价与省钱比例，直观选出更划算的规格。
 
-Compare two package sizes in the same unit and save the result.
+Compare two package sizes across g/kg or ml/L with automatic unit normalization and savings %.
 
 ## Icon attribution
 

@@ -1,9 +1,9 @@
 {
   "id": "flashcards",
   "name": "记忆卡片",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "先看题面自行回忆，翻卡后查看答案并标记是否掌握。",
+  "description": "内置间隔重复（SRS）算法，翻卡后按「忘了/模糊/记住了」自动排下次复习日并聚焦今日到期队列。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "记忆卡片",
-      "description": "先看题面自行回忆，翻卡后查看答案并标记是否掌握。"
+      "description": "内置间隔重复（SRS）算法，翻卡后按「忘了/模糊/记住了」自动排下次复习日并聚焦今日到期队列。"
     },
     "en": {
       "displayName": "Flip Cards",
-      "description": "Recall from the prompt, flip to reveal the answer, and track mastery."
+      "description": "Spaced-repetition flashcards with Forgot/Hard/Good scheduling and a daily due review queue."
     }
   },
   "ui": {
@@ -38,32 +38,63 @@
         "fields": [
           {
             "key": "title",
+            "label": "题面",
             "type": "string",
             "required": true
           },
           {
             "key": "deck",
+            "label": "卡组",
             "type": "string"
           },
           {
             "key": "answer",
+            "label": "答案",
             "type": "string",
             "required": true
           },
           {
             "key": "status",
+            "label": "掌握状态",
             "type": "enum",
             "values": [
               "待复习",
               "已掌握"
             ],
             "default": "待复习"
+          },
+          {
+            "key": "srsStep",
+            "label": "复习阶段",
+            "type": "number"
+          },
+          {
+            "key": "nextReview",
+            "label": "下次复习日期",
+            "type": "date"
           }
         ]
+      }
+    ],
+    "feeds": [
+      {
+        "id": "flashcard_inbox",
+        "title": "阅读/学习知识点转卡",
+        "sourceKind": "quick_capture",
+        "targetCollection": "cards",
+        "matchHint": "由 AI 或对话提炼的问答卡片草案",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 30
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "pending_inbox_gte",
+        "minCount": 1
       }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

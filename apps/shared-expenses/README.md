@@ -1,8 +1,8 @@
 # AA 分摊 / Shared Expense Split
 
-记录一笔多人开支，按人数均分到分，自动分配余数。
+按活动账本记录多人开支，精确均分到分并分配余数，天然适合分享链接给同行伙伴共同记账。
 
-Split group expenses evenly down to the cent and retain the split.
+Group split expenses by trip or event down to the cent with shareable contributor links.
 
 ## Icon attribution
 

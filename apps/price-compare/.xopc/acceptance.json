@@ -22,6 +22,11 @@
         },
         {
           "action": "fill",
+          "target": "field-unitA",
+          "value": "升"
+        },
+        {
+          "action": "fill",
           "target": "field-priceB",
           "value": "20"
         },
@@ -29,6 +34,11 @@
           "action": "fill",
           "target": "field-sizeB",
           "value": "4"
+        },
+        {
+          "action": "fill",
+          "target": "field-unitB",
+          "value": "升"
         },
         {
           "action": "click",

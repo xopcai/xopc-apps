@@ -1,9 +1,9 @@
 {
   "id": "lent-items",
   "name": "借出归还",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "登记借出去的物品，按约定归还日期跟踪。",
+  "description": "双向登记「我借出」和「我借入」的物品，临近归还日期自动在首页温和提醒。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "借出归还",
-      "description": "登记借出去的物品，按约定归还日期跟踪。"
+      "description": "双向登记「我借出」和「我借入」的物品，临近归还日期自动在首页温和提醒。"
     },
     "en": {
       "displayName": "Lent Items",
-      "description": "Track things you lend and when you expect to get them back."
+      "description": "Track both lent and borrowed items with due-date surfacing alerts."
     }
   },
   "ui": {
@@ -38,40 +38,63 @@
         "fields": [
           {
             "key": "title",
+            "label": "物品",
             "type": "string",
             "required": true
           },
           {
+            "key": "direction",
+            "label": "方向",
+            "type": "enum",
+            "values": [
+              "借出给他人",
+              "向他人借入"
+            ]
+          },
+          {
             "key": "person",
+            "label": "对方姓名",
             "type": "string",
             "required": true
           },
           {
             "key": "start",
+            "label": "借还日期",
             "type": "date"
           },
           {
             "key": "due",
+            "label": "约定归还日",
             "type": "date"
           },
           {
             "key": "note",
+            "label": "备注",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "归还状态",
             "type": "enum",
             "values": [
-              "借出中",
+              "借还中",
               "已归还"
             ],
-            "default": "借出中"
+            "default": "借还中"
           }
         ]
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "loans",
+        "dateField": "due",
+        "withinDays": 3
       }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

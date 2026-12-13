@@ -1,4 +1,8 @@
-/* Bundled with each official app so it can run in a sandboxed iframe or offline WebView. */
+/* Bundled with each official Living Space app for sandboxed iframe or offline WebView execution. */
+function newClientId(prefix = 'rec') {
+  return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+}
+
 function createBridge() {
   const root = document.documentElement;
   const systemTheme = matchMedia('(prefers-color-scheme: dark)');
@@ -13,6 +17,8 @@ function createBridge() {
   const pending = new Map();
   const listeners = new Map();
   const demoRecords = new Map();
+  const demoPending = new Map();
+  const demoStorage = new Map();
   let extensionId = '';
   const requestPrefix = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2) + '_';
   let requestNumber = 0;
@@ -61,8 +67,13 @@ function createBridge() {
       if (!request) return;
       pending.delete(message.requestId);
       clearTimeout(request.timer);
-      if (message.error) request.reject(new Error(message.error.message || '记录请求失败'));
-      else request.resolve(message.result);
+      if (message.error) {
+        const err = new Error(message.error.message || '请求失败');
+        err.code = message.error.code;
+        request.reject(err);
+      } else {
+        request.resolve(message.result);
+      }
     } else if (message.type === 'event') {
       if (message.event === 'theme.changed') applyTheme(message.data);
       if (message.event === 'environment.changed') applyEnvironment(message.data);
@@ -113,40 +124,177 @@ function createBridge() {
     });
   }
 
-  function demoCollection(collection) {
-    if (!demoRecords.has(collection)) demoRecords.set(collection, new Map());
-    return demoRecords.get(collection);
+  function demoCollection(map, collection) {
+    if (!map.has(collection)) map.set(collection, new Map());
+    return map.get(collection);
   }
 
   return {
     hosted,
-    async list(collection) {
-      if (!hosted) return [...demoCollection(collection).values()];
+    request,
+    async list(collection, options = {}) {
+      const reviewState = options.reviewState;
+      if (!hosted) {
+        const source = reviewState === 'pending' ? demoPending : demoRecords;
+        return [...demoCollection(source, collection).values()];
+      }
       const records = new Map();
       let offset = 0;
       while (offset !== null) {
-        const page = await request('records.list', { collection, limit: 200, offset });
-        for (const record of page.records) records.set(record.recordId, record);
+        const params = { collection, limit: 200, offset };
+        if (reviewState) params.reviewState = reviewState;
+        const page = await request('records.list', params);
+        for (const record of page.records ?? []) records.set(record.recordId, record);
         offset = page.hasMore && page.nextOffset > offset ? page.nextOffset : null;
       }
       return [...records.values()];
     },
     async upsert(collection, input) {
-      if (hosted) return (await request('records.upsert', { collection, ...input })).record;
-      const records = demoCollection(collection);
-      const recordId = input.recordId ?? 'demo_' + ++requestNumber;
-      const record = {
-        recordId,
-        data: input.data,
-        version: (records.get(recordId)?.version ?? 0) + 1,
-        updatedAtMs: Date.now(),
+      const payload = {
+        ...input,
+        recordId: input.recordId ?? newClientId('rec'),
+        clientMutationId: input.clientMutationId ?? newClientId('mut'),
       };
-      records.set(recordId, record);
+      if (hosted) return (await request('records.upsert', { collection, ...payload })).record;
+      const records = demoCollection(demoRecords, collection);
+      const prev = records.get(payload.recordId);
+      if (payload.expectedVersion !== undefined && prev && prev.version !== payload.expectedVersion) {
+        throw new Error('版本冲突，请刷新后确认最新内容');
+      }
+      const record = {
+        recordId: payload.recordId,
+        data: payload.data,
+        version: (prev?.version ?? 0) + 1,
+        updatedAtMs: Date.now(),
+        reviewState: 'accepted',
+      };
+      records.set(payload.recordId, record);
       return record;
     },
-    async remove(collection, recordId, expectedVersion) {
-      if (hosted) await request('records.delete', { collection, recordId, expectedVersion });
-      else demoCollection(collection).delete(recordId);
+    async remove(collection, recordId, expectedVersion, clientMutationId) {
+      if (hosted) {
+        await request('records.delete', {
+          collection,
+          recordId,
+          expectedVersion,
+          clientMutationId: clientMutationId ?? newClientId('del'),
+        });
+      } else {
+        demoCollection(demoRecords, collection).delete(recordId);
+      }
+    },
+    async review(collection, recordId, decision, options = {}) {
+      if (hosted) {
+        return request('records.review', {
+          collection,
+          recordId,
+          decision,
+          patchData: options.patchData,
+          expectedVersion: options.expectedVersion,
+          clientMutationId: options.clientMutationId ?? newClientId('rev'),
+        });
+      }
+      const pendingMap = demoCollection(demoPending, collection);
+      const item = pendingMap.get(recordId);
+      pendingMap.delete(recordId);
+      if (item && decision === 'accept') {
+        const accepted = { ...item, data: { ...item.data, ...(options.patchData ?? {}) }, reviewState: 'accepted', updatedAtMs: Date.now() };
+        demoCollection(demoRecords, collection).set(recordId, accepted);
+        return { record: accepted, deduplicated: false, pendingInboxCount: pendingMap.size };
+      }
+      return { record: item ?? null, deduplicated: false, pendingInboxCount: pendingMap.size };
+    },
+    async listRecipes() {
+      if (!hosted) return { recipes: [], declaredOnly: [] };
+      try {
+        return await request('recipes.list');
+      } catch {
+        return { recipes: [], declaredOnly: [] };
+      }
+    },
+    async runRecipe(recipeId, input = {}) {
+      if (!hosted) throw new Error('独立预览模式暂不支持执行 AI Recipe');
+      return request('recipes.run', { recipeId, input, triggerKind: 'manual' });
+    },
+    async listDecisions(status = 'pending') {
+      if (!hosted) return { packs: [], pendingCount: 0 };
+      try {
+        return await request('decisions.list', { status });
+      } catch {
+        return { packs: [], pendingCount: 0 };
+      }
+    },
+    async openDecisionReview(packId) {
+      if (!hosted) return;
+      return request('decisions.openReview', { packId });
+    },
+    async listFeeds() {
+      if (!hosted) return { feeds: [], declaredOnly: [] };
+      try {
+        return await request('feeds.list');
+      } catch {
+        return { feeds: [], declaredOnly: [] };
+      }
+    },
+    async syncFeed(feedId) {
+      if (!hosted) throw new Error('独立预览模式暂不支持同步数据源');
+      return request('feeds.syncNow', { feedId });
+    },
+    async getMemorySlice(slices) {
+      if (!hosted) return { grantedSlices: [], slices: {} };
+      try {
+        return await request('context.getMemorySlice', { slices });
+      } catch {
+        return { grantedSlices: [], slices: {} };
+      }
+    },
+    async storageGet(key) {
+      if (hosted) {
+        try {
+          return await request('storage.get', { key });
+        } catch {
+          return undefined;
+        }
+      }
+      if (demoStorage.has(key)) return demoStorage.get(key);
+      try {
+        const raw = localStorage.getItem('xopc_demo_' + key);
+        return raw ? JSON.parse(raw) : undefined;
+      } catch {
+        return undefined;
+      }
+    },
+    async storageSet(key, value) {
+      if (hosted) {
+        try {
+          await request('storage.set', { key, value });
+        } catch {
+          // Non-fatal in preview or restricted contexts.
+        }
+        return;
+      }
+      demoStorage.set(key, value);
+      try {
+        localStorage.setItem('xopc_demo_' + key, JSON.stringify(value));
+      } catch {
+        // Ignore storage quota errors in sandboxed preview.
+      }
+    },
+    async storageRemove(key) {
+      if (hosted) {
+        try {
+          await request('storage.remove', { key });
+        } catch {
+          // Non-fatal.
+        }
+        return;
+      }
+      demoStorage.delete(key);
+      try {
+        localStorage.removeItem('xopc_demo_' + key);
+      } catch {
+        // Ignore.
+      }
     },
     on(event, handler) {
       if (!listeners.has(event)) listeners.set(event, new Set());
@@ -158,6 +306,8 @@ function createBridge() {
 function createRecordApp(collections, render) {
   const bridge = createBridge();
   const data = new Map(collections.map((collection) => [collection, new Map()]));
+  const pendingInbox = new Map(collections.map((collection) => [collection, []]));
+  let pendingDecisions = [];
   const loading = document.getElementById('app-loading');
   const error = document.getElementById('app-error');
   const errorMessage = document.getElementById('app-error-message');
@@ -171,7 +321,7 @@ function createRecordApp(collections, render) {
     document.querySelectorAll('[data-write]').forEach((button) => {
       button.disabled = busy || !loaded;
     });
-    retry.disabled = busy;
+    if (retry) retry.disabled = busy;
   }
 
   async function run(action, message = '保存失败', clearError = true) {
@@ -182,16 +332,23 @@ function createRecordApp(collections, render) {
     try {
       await action();
       if (clearError || errorKind === message) {
-        error.hidden = true;
+        if (error) error.hidden = true;
         errorKind = undefined;
       }
     } catch (cause) {
+      const detail = cause instanceof Error ? cause.message : String(cause);
+      const isConflict = /conflict|version|版本冲突/i.test(detail);
       errorKind = message;
-      errorMessage.textContent = message + ' · ' + (cause instanceof Error ? cause.message : String(cause));
-      error.hidden = false;
+      if (errorMessage) {
+        errorMessage.textContent = isConflict
+          ? '记录已在其他设备更新，已保留你的当前输入并刷新最新内容，确认后可再次保存。'
+          : message + ' · ' + detail;
+      }
+      if (error) error.hidden = false;
+      if (isConflict) refreshQueued = true;
     } finally {
       busy = false;
-      loading.hidden = true;
+      if (loading) loading.hidden = true;
       setControls();
       restoreFocus(focused);
       if (refreshQueued) {
@@ -211,6 +368,20 @@ function createRecordApp(collections, render) {
       collections.forEach((collection, index) => {
         data.set(collection, new Map(lists[index].map((record) => [record.recordId, record])));
       });
+      if (bridge.hosted) {
+        const pendingLists = await Promise.all(collections.map(async (collection) => {
+          try {
+            return await bridge.list(collection, { reviewState: 'pending' });
+          } catch {
+            return [];
+          }
+        }));
+        collections.forEach((collection, index) => {
+          pendingInbox.set(collection, pendingLists[index].filter((r) => !r.deletedAtMs));
+        });
+        const decisionRes = await bridge.listDecisions('pending');
+        pendingDecisions = Array.isArray(decisionRes?.packs) ? decisionRes.packs : [];
+      }
       loaded = true;
       redraw();
     }, '读取记录失败', clearError);
@@ -231,8 +402,9 @@ function createRecordApp(collections, render) {
   }
 
   function start() {
-    document.getElementById('app-demo').hidden = bridge.hosted;
-    retry.addEventListener('click', () => refresh(true));
+    const demoEl = document.getElementById('app-demo');
+    if (demoEl) demoEl.hidden = bridge.hosted;
+    retry?.addEventListener('click', () => refresh(true));
     for (const collection of collections) bridge.on('records.delta.' + collection, () => refresh());
     bridge.on('connectivity.changed', (state) => { if (state?.state === 'online' && loaded) refresh(); });
     document.addEventListener('visibilitychange', () => {
@@ -242,24 +414,51 @@ function createRecordApp(collections, render) {
   }
 
   return {
+    bridge,
     start,
     redraw,
+    refresh,
     run,
     records(collection) {
-      return [...data.get(collection).values()]
+      return [...(data.get(collection)?.values() ?? [])]
         .filter((record) => !record.deletedAtMs)
         .sort((first, second) => second.updatedAtMs - first.updatedAtMs);
+    },
+    pending(collection) {
+      return [...(pendingInbox.get(collection) ?? [])];
+    },
+    decisions() {
+      return [...pendingDecisions];
     },
     async upsert(collection, input) {
       const record = await bridge.upsert(collection, input);
       if (!record) throw new Error('xopc 未返回已保存的记录');
       data.get(collection).set(record.recordId, record);
       redraw();
+      return record;
     },
     async remove(collection, record) {
       await bridge.remove(collection, record.recordId, record.version);
       data.get(collection).delete(record.recordId);
       redraw();
+    },
+    async review(collection, record, decision, patchData) {
+      const res = await bridge.review(collection, record.recordId, decision, {
+        patchData,
+        expectedVersion: record.version,
+      });
+      pendingInbox.set(
+        collection,
+        (pendingInbox.get(collection) ?? []).filter((item) => item.recordId !== record.recordId),
+      );
+      if (decision === 'accept' && res?.record) {
+        data.get(collection).set(res.record.recordId, res.record);
+      }
+      redraw();
+      return res;
+    },
+    async openDecisionReview(packId) {
+      await bridge.openDecisionReview(packId);
     },
   };
 }
@@ -285,11 +484,145 @@ function watchLocalDay(redraw) {
   }, 15000);
 }
 
+function safeHttpUrl(raw) {
+  const text = typeof raw === 'string' ? raw.trim() : '';
+  if (!text) return null;
+  try {
+    const parsed = new URL(text);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.toString();
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function copyText(text, triggerButton) {
+  if (!text) return;
+  const finish = () => {
+    if (!triggerButton) return;
+    const prev = triggerButton.textContent;
+    triggerButton.textContent = '已复制';
+    setTimeout(() => { triggerButton.textContent = prev; }, 1400);
+  };
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text).then(finish, () => {});
+  }
+}
+
+function renderInboxBanner(container, app, collection, titleKey = 'title') {
+  if (!container) return;
+  const items = app.pending(collection);
+  container.replaceChildren();
+  container.hidden = items.length === 0;
+  if (!items.length) return;
+  const head = document.createElement('div');
+  head.className = 'row section-head';
+  const heading = document.createElement('h2');
+  heading.textContent = '待确认收件箱';
+  const badge = document.createElement('span');
+  badge.className = 'badge accent';
+  badge.textContent = items.length + ' 条待审';
+  head.append(heading, badge);
+  container.append(head);
+
+  const listEl = document.createElement('div');
+  listEl.className = 'list';
+  for (const record of items.slice(0, 6)) {
+    const row = document.createElement('div');
+    row.className = 'inbox-item';
+    const top = document.createElement('div');
+    top.className = 'row';
+    const title = document.createElement('strong');
+    title.className = 'title';
+    title.textContent = String(record.data[titleKey] || record.data.name || record.recordId);
+    const source = document.createElement('span');
+    source.className = 'caption';
+    source.textContent = record.sourceOrigin?.guestName
+      ? '访客 · ' + record.sourceOrigin.guestName
+      : record.sourceOrigin?.sourceKind || '自动捕获';
+    top.append(title, source);
+
+    const actions = document.createElement('div');
+    actions.className = 'seg';
+    const acceptBtn = document.createElement('button');
+    acceptBtn.type = 'button';
+    acceptBtn.className = 'seg-btn primary';
+    acceptBtn.dataset.write = '';
+    acceptBtn.dataset.xopcTestId = 'inbox-accept-' + record.recordId;
+    acceptBtn.textContent = '接纳';
+    acceptBtn.addEventListener('click', () => app.run(() => app.review(collection, record, 'accept'), '确认失败'));
+
+    const dismissBtn = document.createElement('button');
+    dismissBtn.type = 'button';
+    dismissBtn.className = 'seg-btn';
+    dismissBtn.dataset.write = '';
+    dismissBtn.dataset.xopcTestId = 'inbox-dismiss-' + record.recordId;
+    dismissBtn.textContent = '忽略';
+    dismissBtn.addEventListener('click', () => app.run(() => app.review(collection, record, 'dismiss'), '忽略失败'));
+
+    actions.append(acceptBtn, dismissBtn);
+    row.append(top);
+    if (record.sourceOrigin?.excerpt) {
+      const excerpt = document.createElement('p');
+      excerpt.className = 'caption';
+      excerpt.textContent = record.sourceOrigin.excerpt;
+      row.append(excerpt);
+    }
+    row.append(actions);
+    listEl.append(row);
+  }
+  container.append(listEl);
+}
+
+function renderDecisionsBanner(container, app) {
+  if (!container) return;
+  const packs = app.decisions();
+  container.replaceChildren();
+  container.hidden = packs.length === 0;
+  if (!packs.length) return;
+  const head = document.createElement('div');
+  head.className = 'row section-head';
+  const title = document.createElement('h2');
+  title.textContent = '待审批行动提案';
+  const badge = document.createElement('span');
+  badge.className = 'badge warning';
+  badge.textContent = packs.length + ' 项待确认';
+  head.append(title, badge);
+  container.append(head);
+
+  const listEl = document.createElement('div');
+  listEl.className = 'list';
+  for (const pack of packs.slice(0, 4)) {
+    const row = document.createElement('div');
+    row.className = 'item item-col';
+    const top = document.createElement('div');
+    top.className = 'row';
+    const name = document.createElement('strong');
+    name.className = 'title';
+    name.textContent = pack.title;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'seg-btn primary';
+    btn.textContent = '去宿主审批';
+    btn.addEventListener('click', () => app.run(() => app.openDecisionReview(pack.id), '打开审批失败'));
+    top.append(name, btn);
+    row.append(top);
+    if (pack.summary) {
+      const summary = document.createElement('p');
+      summary.className = 'caption';
+      summary.textContent = pack.summary;
+      row.append(summary);
+    }
+    listEl.append(row);
+  }
+  container.append(listEl);
+}
+
 function bindFields(button, fields, submit) {
   function save() {
     if (button.disabled) return;
     for (const field of fields) {
-      if (field.required && field.type === 'text') field.value = field.value.trim();
+      if (field.required && (field.type === 'text' || field.type === 'url')) field.value = field.value.trim();
       if (!field.reportValidity()) return;
     }
     submit();
@@ -361,9 +694,17 @@ function showEmpty(list, message) {
   list.append(empty);
 }
 
-const currency = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' });
-function money(amountInCents) {
-  return currency.format(amountInCents / 100);
+const currencyFormatters = new Map();
+function money(amountInCents, code = 'CNY') {
+  const key = code || 'CNY';
+  if (!currencyFormatters.has(key)) {
+    try {
+      currencyFormatters.set(key, new Intl.NumberFormat('zh-CN', { style: 'currency', currency: key }));
+    } catch {
+      currencyFormatters.set(key, new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' }));
+    }
+  }
+  return currencyFormatters.get(key).format(amountInCents / 100);
 }
 function cents(amount) {
   return Number.isFinite(amount) && amount >= 0 ? Math.round(amount * 100) : 0;

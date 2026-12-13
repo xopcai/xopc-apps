@@ -1,43 +1,55 @@
 {
   "id": "habit-streak",
   "name": "微习惯连续打卡",
-  "description": "每日核心微习惯一键离线打卡，实时计算连续天数与本周 7 天热力点。",
-  "version": "1.0.2",
+  "description": "支持每日或每周目标频率、14 天打卡热力图、昨日补卡防断签，轻松养成可持续微习惯。",
+  "version": "2.0.0",
   "kind": "utility",
   "branding": { "icon": "assets/icon.png" },
-  "categories": ["life"],
-  "tags": ["habits", "streak", "daily", "offline"],
+  "categories": ["health", "daily"],
+  "tags": ["habits", "streak", "daily", "living-space"],
   "localizations": {
     "zh-CN": {
       "displayName": "微习惯连续打卡",
-      "description": "每日核心微习惯一键离线打卡，实时计算连续天数与本周 7 天热力点。"
+      "description": "支持每日或每周目标频率、14 天打卡热力图、昨日补卡防断签，轻松养成可持续微习惯。"
     },
     "en": {
-      "displayName": "Habit Streak",
-      "description": "Minimalist daily micro-habit tracker with one-tap check-ins, streaks, and 7-day heatmap dots."
+      "displayName": "Micro-Habit Streaks",
+      "description": "Build sustainable habits with flexible weekly goals, 14-day heatmaps, and yesterday backfill."
     }
   },
   "ui": {
     "main": "ui/index.html",
     "permissions": ["theme", "storage"],
-    "recommendedMobilePin": true,
+    "recommendedMobilePin": false,
     "collections": [
       {
         "name": "habits",
-        "title": "习惯列表",
+        "title": "习惯清单",
         "fields": [
-          { "key": "name", "type": "string", "required": true }
+          { "key": "name", "label": "习惯名称", "type": "string", "required": true },
+          { "key": "targetPerWeek", "label": "每周目标天数", "type": "number", "default": 7 }
         ]
       },
       {
         "name": "checkins",
         "title": "打卡记录",
         "fields": [
-          { "key": "habitId", "type": "string", "required": true },
-          { "key": "date", "type": "date", "required": true }
+          { "key": "habitId", "label": "习惯 ID", "type": "string", "required": true },
+          { "key": "date", "label": "打卡日期", "type": "date", "required": true }
         ]
       }
-    ]
+    ],
+    "surfacing": [
+      { "kind": "pending_inbox_gte", "minCount": 1 }
+    ],
+    "widget": {
+      "collection": "habits",
+      "variant": "checklist",
+      "titleField": "name",
+      "metricLabel": "今日微习惯",
+      "maxItems": 4,
+      "showOnHome": true
+    }
   },
-  "engines": { "xopc": ">=0.0.106 <1.0.0" }
+  "engines": { "xopc": ">=0.0.570 <1.0.0" }
 }

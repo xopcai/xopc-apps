@@ -1,8 +1,8 @@
 # 储蓄目标 / Savings Goals
 
-为多个储蓄目标记录目标金额和当前已存，查看剩余金额和进度。
+卡片一键 +100 / +500 / +1000 存入累加，自动计算达成百分比、剩余金额与月均需存速度。
 
-Track saved amounts, remaining balances, and progress for each savings goal.
+Track savings goals with 1-tap deposit buttons, progress bars, and monthly pace targets.
 
 ## Icon attribution
 

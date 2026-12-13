@@ -1,9 +1,9 @@
 {
   "id": "countdown-days",
   "name": "倒数日",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "查看重要日期的剩余天数，也能回看已经过去多少天。",
+  "description": "追踪重要考试、假期、发布日与纪念日的剩余或已过天数，临近 7 天自动浮现首页。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "倒数日",
-      "description": "查看重要日期的剩余天数，也能回看已经过去多少天。"
+      "description": "追踪重要考试、假期、发布日与纪念日的剩余或已过天数，临近 7 天自动浮现首页。"
     },
     "en": {
       "displayName": "Countdown Days",
-      "description": "Count days until an event or see how long ago it happened."
+      "description": "Count days until or since key milestones with automatic 7-day home surfacing."
     }
   },
   "ui": {
@@ -38,23 +38,46 @@
         "fields": [
           {
             "key": "title",
+            "label": "事件",
             "type": "string",
             "required": true
           },
           {
             "key": "date",
+            "label": "目标日期",
             "type": "date",
             "required": true
           },
           {
+            "key": "category",
+            "label": "分类",
+            "type": "enum",
+            "values": [
+              "重要节点",
+              "假期",
+              "考试",
+              "项目",
+              "纪念"
+            ]
+          },
+          {
             "key": "note",
+            "label": "备注",
             "type": "string"
           }
         ]
       }
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "countdowns",
+        "dateField": "date",
+        "withinDays": 7
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

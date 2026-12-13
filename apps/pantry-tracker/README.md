@@ -1,8 +1,8 @@
 # 食材保质期 / Pantry Tracker
 
-记录库存和保质期，优先用掉快到期的食材。
+记录冰箱和橱柜库存与保质期，提前 3 天预警临期食材并支持 AI 推荐消耗菜谱。
 
-Track pantry stock and use ingredients with the closest expiry first.
+Track pantry expiry with 3-day advance surfacing and AI recipe suggestions to avoid waste.
 
 ## Icon attribution
 

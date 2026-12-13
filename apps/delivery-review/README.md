@@ -1,8 +1,8 @@
 # 交付验收台 / Delivery Review
 
-跟踪交付物、评审反馈和验收进度。
+跟踪交付物、版本、交付链接与评审反馈，支持独立的「验收通过」与「退回修改」双路径。
 
-Track deliverables, reviewer feedback, and sign-off.
+Track deliverables with explicit Approve vs Request Changes paths, version tags, and artifact links.
 
 ## Icon attribution
 

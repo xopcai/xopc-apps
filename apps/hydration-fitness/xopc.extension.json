@@ -1,45 +1,54 @@
 {
   "id": "hydration-fitness",
   "name": "饮水与运动打卡",
-  "description": "一键记录饮水量与运动时长，实时看今日目标进度与最近 7 天趋势，支持离线打卡。",
-  "version": "1.0.2",
+  "description": "1 秒轻量每日健康打卡：自定义每日饮水目标、快捷记录饮水与活动分钟、误触撤销及 7 天趋势柱状图。",
+  "version": "2.0.0",
   "kind": "utility",
   "branding": { "icon": "assets/icon.png" },
-  "categories": ["life"],
-  "tags": ["hydration", "fitness", "health", "offline"],
+  "categories": ["health", "daily"],
+  "tags": ["hydration", "water", "workout", "daily", "living-space"],
   "localizations": {
     "zh-CN": {
       "displayName": "饮水与运动打卡",
-      "description": "一键记录饮水量与运动时长，实时看今日目标进度与最近 7 天趋势，支持离线打卡。"
+      "description": "1 秒轻量每日健康打卡：自定义每日饮水目标、快捷记录饮水与活动分钟、误触撤销及 7 天趋势柱状图。"
     },
     "en": {
-      "displayName": "Hydration & Fitness",
-      "description": "One-tap water & workout logging with live daily goals and 7-day history, offline-ready."
+      "displayName": "Hydration & Daily Movement",
+      "description": "1-tap water and movement check-ins with customizable water goal, instant undo, and 7-day trend bars."
     }
   },
   "ui": {
     "main": "ui/index.html",
     "permissions": ["theme", "storage"],
-    "recommendedMobilePin": true,
+    "recommendedMobilePin": false,
     "collections": [
       {
         "name": "hydration_logs",
         "title": "饮水记录",
         "fields": [
-          { "key": "ml", "type": "number", "required": true },
-          { "key": "date", "type": "date", "required": true }
+          { "key": "ml", "label": "饮水量(ml)", "type": "number", "required": true },
+          { "key": "date", "label": "日期", "type": "date", "required": true }
         ]
       },
       {
         "name": "workout_logs",
-        "title": "运动记录",
+        "title": "活动记录",
         "fields": [
-          { "key": "minutes", "type": "number", "required": true },
-          { "key": "kind", "type": "string", "default": "有氧" },
-          { "key": "date", "type": "date", "required": true }
+          { "key": "minutes", "label": "时长(分钟)", "type": "number", "required": true },
+          { "key": "kind", "label": "活动类型", "type": "string", "default": "运动" },
+          { "key": "date", "label": "日期", "type": "date", "required": true }
         ]
       }
-    ]
+    ],
+    "widget": {
+      "collection": "hydration_logs",
+      "variant": "kpi",
+      "titleField": "date",
+      "metricField": "ml",
+      "metricLabel": "今日饮水",
+      "maxItems": 3,
+      "showOnHome": true
+    }
   },
-  "engines": { "xopc": ">=0.0.106 <1.0.0" }
+  "engines": { "xopc": ">=0.0.570 <1.0.0" }
 }

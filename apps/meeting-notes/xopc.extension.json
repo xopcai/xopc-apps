@@ -1,9 +1,9 @@
 {
   "id": "meeting-notes",
   "name": "会议跟进簿",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "记录会议结论、下一步、负责人和复查日期。",
+  "description": "双集合管理会议结论与逐条行动项，支持自动拆解、负责人与到期追踪、待审收件箱及决策包联动。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -12,17 +12,19 @@
     "productivity"
   ],
   "tags": [
-    "business",
-    "productivity"
+    "meetings",
+    "actions",
+    "followups",
+    "living-space"
   ],
   "localizations": {
     "zh-CN": {
       "displayName": "会议跟进簿",
-      "description": "记录会议结论、下一步、负责人和复查日期。"
+      "description": "双集合管理会议结论与逐条行动项，支持自动拆解、负责人与到期追踪、待审收件箱及决策包联动。"
     },
     "en": {
       "displayName": "Meeting Follow-up Notes",
-      "description": "Keep decisions, next actions, owners, and follow-up dates for meetings."
+      "description": "Track meetings and individual action items with owners, due dates, pending inbox review, and AI extraction recipes."
     }
   },
   "ui": {
@@ -31,53 +33,89 @@
       "theme",
       "storage"
     ],
+    "recommendedMobilePin": true,
     "collections": [
       {
-        "name": "meeting_followups",
-        "title": "会议跟进簿",
+        "name": "meetings",
+        "title": "会议记录",
         "fields": [
-          {
-            "key": "title",
-            "type": "string",
-            "required": true
-          },
-          {
-            "key": "date",
-            "type": "date",
-            "required": true
-          },
-          {
-            "key": "decisions",
-            "type": "string",
-            "required": true
-          },
-          {
-            "key": "actions",
-            "type": "string"
-          },
-          {
-            "key": "owner",
-            "type": "string"
-          },
-          {
-            "key": "due",
-            "type": "date"
-          },
+          { "key": "title", "label": "会议主题", "type": "string", "required": true },
+          { "key": "date", "label": "会议日期", "type": "date", "required": true },
+          { "key": "participants", "label": "参会人", "type": "string" },
+          { "key": "decisions", "label": "会议结论", "type": "string", "required": true },
+          { "key": "sourceNote", "label": "来源笔记或纪要", "type": "string" }
+        ]
+      },
+      {
+        "name": "action_items",
+        "title": "行动项",
+        "fields": [
+          { "key": "meetingId", "label": "关联会议", "type": "string" },
+          { "key": "meetingTitle", "label": "会议名称", "type": "string" },
+          { "key": "title", "label": "承诺与行动", "type": "string", "required": true },
+          { "key": "owner", "label": "负责人", "type": "string" },
+          { "key": "dueDate", "label": "截止日期", "type": "date" },
+          { "key": "nextCheckDate", "label": "下次跟进日", "type": "date" },
           {
             "key": "status",
+            "label": "状态",
             "type": "enum",
-            "values": [
-              "待跟进",
-              "跟进中",
-              "已完成"
-            ],
+            "values": ["待跟进", "等对方回复", "已完成"],
             "default": "待跟进"
-          }
+          },
+          { "key": "note", "label": "进展备注", "type": "string" }
         ]
       }
-    ]
+    ],
+    "feeds": [
+      {
+        "id": "meeting_capture_inbox",
+        "title": "会议纪要快捷捕获",
+        "sourceKind": "quick_capture",
+        "targetCollection": "action_items",
+        "matchHint": "从对话、听记或笔记捕获的会后行动项",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 40
+      }
+    ],
+    "recipes": [
+      {
+        "id": "extract_meeting_actions",
+        "title": "AI 拆解待办行动",
+        "kind": "records_analysis",
+        "description": "从最近会议结论中提炼遗漏的行动项并送入待审收件箱",
+        "targetCollection": "action_items",
+        "triggers": ["manual"],
+        "allowedWriteActions": [],
+        "maxCostMicroUsd": 200000
+      },
+      {
+        "id": "draft_followup_pack",
+        "title": "生成催办/建任务提案",
+        "kind": "decision_pack_draft",
+        "description": "针对临近或逾期行动项生成可审批的任务同步与跟进提案",
+        "targetCollection": "action_items",
+        "triggers": ["manual"],
+        "allowedWriteActions": ["xopc.tasks.create"],
+        "maxCostMicroUsd": 200000
+      }
+    ],
+    "surfacing": [
+      { "kind": "pending_inbox_gte", "minCount": 1 },
+      { "kind": "pending_decisions_gte", "minCount": 1 },
+      { "kind": "date_within_days", "collection": "action_items", "dateField": "dueDate", "withinDays": 3 }
+    ],
+    "widget": {
+      "collection": "action_items",
+      "variant": "checklist",
+      "titleField": "title",
+      "dateField": "dueDate",
+      "metricLabel": "待跟进行动",
+      "maxItems": 4,
+      "showOnHome": true
+    }
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

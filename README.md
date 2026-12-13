@@ -3,10 +3,12 @@
 Official local apps for [xopc](https://github.com/xopcai/xopc). Every package runs from its own
 `apps/<slug>/ui` directory in the xopc sandbox, with local assets and host-managed records.
 
-The catalog contains 50 apps across 14 categories, including home, food, shopping, health, travel,
-learning, leisure, relationships, and business. The six original apps retain their independent
-source trees. The 44 additional apps are defined in
-`src/apps.mjs` and share the record editor and theme in `src/`. Each published archive is self-contained.
+The catalog contains 50 Living Spaces apps across 14 categories, including home, food, shopping, health, travel,
+learning, leisure, relationships, and business. Seven flagship/standalone apps (`meeting-notes`, `morning-brief`,
+`subscription-tracker`, `reading-list`, `travel-budget`, `habit-streak`, `hydration-fitness`) maintain dedicated
+multi-view UIs while sharing `src/bridge.js` and `src/styles.css`. The 43 additional apps are defined in
+`src/apps.mjs` and share the upgraded Living Spaces record runtime, inbox banner, and insights engine in `src/`.
+Each published archive is self-contained.
 
 ## Build and validate
 

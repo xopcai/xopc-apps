@@ -11,44 +11,73 @@
 <body>
   <main class="page">
     <header class="hero">
-      <h1>饮水与运动打卡</h1>
+      <div class="row">
+        <div>
+          <h1>饮水与运动打卡</h1>
+          <p id="water-total" class="metric">0 / 2,000 ml</p>
+          <p id="workout-total" class="muted"></p>
+        </div>
+        <div class="seg">
+          <span id="water-pct" class="badge">0%</span>
+          <span id="today-date" class="badge"></span>
+        </div>
+      </div>
+      <div id="water-progress" class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="water-bar" class="progress-fill"></div>
+      </div>
     </header>
     <p id="app-demo" class="caption" hidden>独立预览 · 记录仅在本页保留</p>
     <section id="app-error" class="card status error" hidden>
       <p id="app-error-message" role="alert"></p>
       <button id="app-retry" type="button" class="seg-btn">重新读取</button>
     </section>
-    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
-    <section class="card" aria-label="今日饮水与运动">
+    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取打卡记录"></div>
+
+    <section class="card form-stack" aria-label="快捷打卡">
       <div class="row">
-        <div>
-          <h2 class="metric" id="water-total">0 / 2,000 ml</h2>
-          <p class="muted summary" id="workout-total" aria-live="polite">今日运动 0 分钟</p>
+        <h2>一键打卡</h2>
+        <div class="seg">
+          <label class="caption" for="goal-select">目标</label>
+          <select id="goal-select" aria-label="每日饮水目标" style="width:auto;min-height:34px;padding:4px 8px;">
+            <option value="1500">1500 ml</option>
+            <option value="2000" selected>2000 ml</option>
+            <option value="2500">2500 ml</option>
+            <option value="3000">3000 ml</option>
+          </select>
+          <button id="undo-last-btn" type="button" class="seg-btn" data-write disabled hidden>撤销上一笔</button>
         </div>
-        <span class="badge" id="water-pct">0%</span>
       </div>
-      <div id="water-progress" class="progress-track" role="progressbar" aria-label="今日饮水目标进度" aria-valuenow="0">
-        <div class="progress-fill" id="water-bar"></div>
+      <div class="input-row">
+        <label class="field">
+          <span>活动类型</span>
+          <select id="workout-kind">
+            <option value="运动" selected>运动</option>
+            <option value="快走">快走</option>
+            <option value="跑步">跑步</option>
+            <option value="力量">力量</option>
+            <option value="瑜伽">瑜伽</option>
+            <option value="拉伸">拉伸</option>
+          </select>
+        </label>
       </div>
       <div class="grid-actions">
-        <button id="add-water-250" data-xopc-test-id="add-water-250" data-water="250" type="button" class="btn" data-write disabled>+250 ml</button>
-        <button data-xopc-test-id="add-water-500" data-water="500" type="button" class="btn btn-soft" data-write disabled>+500 ml</button>
-        <button data-xopc-test-id="add-workout-15" data-workout="15" type="button" class="btn btn-soft" data-write disabled>+15 分钟运动</button>
-        <button data-xopc-test-id="add-workout-30" data-workout="30" type="button" class="btn btn-soft" data-write disabled>+30 分钟运动</button>
+        <button type="button" class="btn" data-water="250" data-xopc-test-id="add-water-250" data-write disabled>喝水 +250 ml</button>
+        <button type="button" class="btn" data-water="500" data-xopc-test-id="add-water-500" data-write disabled>喝水 +500 ml</button>
+        <button type="button" class="btn btn-soft" data-workout="15" data-xopc-test-id="add-workout-15" data-write disabled>活动 +15 分钟</button>
+        <button type="button" class="btn btn-soft" data-workout="30" data-xopc-test-id="add-workout-30" data-write disabled>活动 +30 分钟</button>
       </div>
     </section>
-    <section class="card">
+
+    <section class="card" aria-label="近 7 天饮水趋势">
       <div class="row section-head">
-        <h2>最近 7 天饮水</h2>
-        <span class="caption">毫升</span>
+        <h2>近 7 天饮水趋势</h2>
+        <span id="week-workout-total" class="caption"></span>
       </div>
       <div id="week-bars" class="week-bars"></div>
     </section>
-    <section class="card">
-      <div class="row section-head">
-        <h2>今日明细</h2>
-        <time class="caption" id="today-date"></time>
-      </div>
+
+    <section class="card" aria-label="今日打卡明细">
+      <h2 class="section-head">今日明细</h2>
       <div id="logs" class="list"></div>
     </section>
   </main>

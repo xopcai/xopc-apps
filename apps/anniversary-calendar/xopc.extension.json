@@ -1,9 +1,9 @@
 {
   "id": "anniversary-calendar",
   "name": "纪念日日历",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "记录生日和纪念日，按下一次周年日期查看。",
+  "description": "记录亲友生日与周年日，自动计算满几岁/第几周年（兼容闰日）并提前 14 天首页浮现。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "纪念日日历",
-      "description": "记录生日和纪念日，按下一次周年日期查看。"
+      "description": "记录亲友生日与周年日，自动计算满几岁/第几周年（兼容闰日）并提前 14 天首页浮现。"
     },
     "en": {
       "displayName": "Anniversary Calendar",
-      "description": "Track birthdays and anniversaries by their next annual occurrence."
+      "description": "Track birthdays and anniversaries with year counts, leap-day handling, and 14-day home alerts."
     }
   },
   "ui": {
@@ -38,16 +38,19 @@
         "fields": [
           {
             "key": "title",
+            "label": "日期名称",
             "type": "string",
             "required": true
           },
           {
             "key": "date",
+            "label": "原始日期",
             "type": "date",
             "required": true
           },
           {
             "key": "kind",
+            "label": "类型",
             "type": "enum",
             "values": [
               "生日",
@@ -58,13 +61,22 @@
           },
           {
             "key": "note",
+            "label": "庆祝或送礼计划",
             "type": "string"
           }
         ]
       }
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "anniversaries",
+        "dateField": "date",
+        "withinDays": 14
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

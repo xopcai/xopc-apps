@@ -1,9 +1,9 @@
 {
   "id": "pantry-tracker",
   "name": "食材保质期",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "记录库存和保质期，优先用掉快到期的食材。",
+  "description": "记录冰箱和橱柜库存与保质期，提前 3 天预警临期食材并支持 AI 推荐消耗菜谱。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "食材保质期",
-      "description": "记录库存和保质期，优先用掉快到期的食材。"
+      "description": "记录冰箱和橱柜库存与保质期，提前 3 天预警临期食材并支持 AI 推荐消耗菜谱。"
     },
     "en": {
       "displayName": "Pantry Tracker",
-      "description": "Track pantry stock and use ingredients with the closest expiry first."
+      "description": "Track pantry expiry with 3-day advance surfacing and AI recipe suggestions to avoid waste."
     }
   },
   "ui": {
@@ -38,19 +38,23 @@
         "fields": [
           {
             "key": "title",
+            "label": "食材",
             "type": "string",
             "required": true
           },
           {
             "key": "quantity",
+            "label": "剩余数量",
             "type": "string"
           },
           {
             "key": "expiry",
+            "label": "到期日",
             "type": "date"
           },
           {
             "key": "location",
+            "label": "存放位置",
             "type": "enum",
             "values": [
               "冷藏",
@@ -60,10 +64,12 @@
           },
           {
             "key": "note",
+            "label": "备注",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "库存状态",
             "type": "enum",
             "values": [
               "在库",
@@ -73,9 +79,34 @@
           }
         ]
       }
+    ],
+    "recipes": [
+      {
+        "id": "pantry_use_soon",
+        "title": "AI 推荐临期消耗菜谱",
+        "kind": "records_analysis",
+        "targetCollection": "pantry_items",
+        "description": "根据 3 天内临期食材推荐今晚可做的菜",
+        "triggers": [
+          "manual"
+        ],
+        "allowedWriteActions": [],
+        "maxCostMicroUsd": 200000
+      }
+    ],
+    "memorySlices": [
+      "preferences.diet"
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "pantry_items",
+        "dateField": "expiry",
+        "withinDays": 3
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

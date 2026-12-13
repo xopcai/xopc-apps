@@ -1,20 +1,20 @@
 {
   "id": "reading-list",
   "name": "阅读清单与摘录",
-  "description": "收藏文章与书籍，按待读/在读/已读管理进度，随时记下灵感摘录。",
-  "version": "1.0.2",
+  "description": "收藏文章与书籍，支持原文直达链接、全文检索、多条摘录编辑、浏览器一键剪藏收件箱与 AI 归档笔记。",
+  "version": "2.0.0",
   "kind": "utility",
   "branding": { "icon": "assets/icon.png" },
-  "categories": ["productivity"],
-  "tags": ["reading", "bookmarks", "notes", "offline"],
+  "categories": ["learning", "productivity"],
+  "tags": ["reading", "bookmarks", "notes", "living-space"],
   "localizations": {
     "zh-CN": {
       "displayName": "阅读清单与摘录",
-      "description": "收藏文章与书籍，按待读/在读/已读管理进度，随时记下灵感摘录。"
+      "description": "收藏文章与书籍，支持原文直达链接、全文检索、多条摘录编辑、浏览器一键剪藏收件箱与 AI 归档笔记。"
     },
     "en": {
       "displayName": "Reading List & Highlights",
-      "description": "Save articles and books, track To Read / Reading / Done progress, and capture quick notes."
+      "description": "Save articles and books with clickable links, full editing, search, browser clip inbox, and AI note archiving."
     }
   },
   "ui": {
@@ -26,14 +26,50 @@
         "name": "articles",
         "title": "阅读条目",
         "fields": [
-          { "key": "title", "type": "string", "required": true },
-          { "key": "url", "type": "string" },
-          { "key": "status", "type": "enum", "values": ["todo", "reading", "done"], "default": "todo" },
-          { "key": "tag", "type": "string" },
-          { "key": "note", "type": "string" }
+          { "key": "title", "label": "标题", "type": "string", "required": true },
+          { "key": "url", "label": "原文链接", "type": "string" },
+          { "key": "status", "label": "阅读状态", "type": "enum", "values": ["todo", "reading", "done"], "default": "todo" },
+          { "key": "tag", "label": "标签", "type": "string" },
+          { "key": "note", "label": "摘录与思考", "type": "string" }
         ]
       }
-    ]
+    ],
+    "feeds": [
+      {
+        "id": "reading_clip_inbox",
+        "title": "浏览器剪藏与订阅收件箱",
+        "sourceKind": "quick_capture",
+        "targetCollection": "articles",
+        "matchHint": "Chrome 扩展或分享入口剪藏的文章进入待审收件箱",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 40
+      }
+    ],
+    "recipes": [
+      {
+        "id": "archive_reading_digest",
+        "title": "AI 汇总已读摘录",
+        "kind": "decision_pack_draft",
+        "description": "把近期已读条目和摘录汇总为可归档到 xopc 笔记的提案",
+        "targetCollection": "articles",
+        "triggers": ["manual"],
+        "allowedWriteActions": ["xopc.notes.create"],
+        "maxCostMicroUsd": 200000
+      }
+    ],
+    "memorySlices": ["interests.topics"],
+    "surfacing": [
+      { "kind": "pending_inbox_gte", "minCount": 1 },
+      { "kind": "pending_decisions_gte", "minCount": 1 }
+    ],
+    "widget": {
+      "collection": "articles",
+      "variant": "checklist",
+      "titleField": "title",
+      "metricLabel": "待读清单",
+      "maxItems": 3,
+      "showOnHome": true
+    }
   },
-  "engines": { "xopc": ">=0.0.106 <1.0.0" }
+  "engines": { "xopc": ">=0.0.570 <1.0.0" }
 }

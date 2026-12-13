@@ -1,8 +1,8 @@
 # 家庭物品清册 / Home Inventory
 
-登记物品、数量和存放位置，需要时用关键词找回。
+登记物品、别名关键词、保修期与位置，支持 1 秒库存 +/- 微调与全文秒搜。
 
-Find belongings by name, quantity, and storage location.
+Catalog household belongings with search aliases, warranty dates, and 1-tap quantity adjustments.
 
 ## Icon attribution
 

@@ -1,8 +1,8 @@
 # 餐厅收藏 / Dining List
 
-记录想去和去过的餐厅、所在区域与想点的菜。
+收藏想去与去过的餐厅，记录区域、人均、适合场合与地图链接，支持浏览器一键剪藏。
 
-Save restaurants to try, where they are, and what to order.
+Collect restaurants by neighborhood, occasion, price per person, and clickable map links.
 
 ## Icon attribution
 

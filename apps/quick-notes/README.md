@@ -1,8 +1,8 @@
 # 随手记 / Quick Notes
 
-随手记下想法和备忘，用标签与全文搜索快速找回。
+零摩擦灵感收件箱：无需强制标题即可极速记下想法，支持快捷捕获与 AI 整理归档提案。
 
-Capture quick notes and retrieve them by tag or full-text search.
+Zero-friction scratchpad inbox with optional titles, quick capture, and AI triage into Notes/Tasks.
 
 ## Icon attribution
 

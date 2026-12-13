@@ -1,9 +1,9 @@
 {
   "id": "recipe-box",
   "name": "私房菜谱",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "保存自己的菜谱、份量、食材和做法，按关键词找菜。",
+  "description": "保存菜谱、耗时、份数、原视频链接与做法，支持浏览器一键剪藏菜谱进收件箱。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "私房菜谱",
-      "description": "保存自己的菜谱、份量、食材和做法，按关键词找菜。"
+      "description": "保存菜谱、耗时、份数、原视频链接与做法，支持浏览器一键剪藏菜谱进收件箱。"
     },
     "en": {
       "displayName": "Recipe Box",
-      "description": "Save personal recipes, servings, ingredients, and steps in a searchable box."
+      "description": "Keep personal recipes with prep times, clickable source links, and browser clip inbox."
     }
   },
   "ui": {
@@ -38,11 +38,13 @@
         "fields": [
           {
             "key": "title",
+            "label": "菜名",
             "type": "string",
             "required": true
           },
           {
             "key": "kind",
+            "label": "类别",
             "type": "enum",
             "values": [
               "家常菜",
@@ -54,23 +56,53 @@
           },
           {
             "key": "servings",
+            "label": "份数",
             "type": "number"
           },
           {
+            "key": "prepMinutes",
+            "label": "耗时（分钟）",
+            "type": "number"
+          },
+          {
+            "key": "url",
+            "label": "参考菜谱或视频链接",
+            "type": "string"
+          },
+          {
             "key": "ingredients",
+            "label": "食材清单",
             "type": "string",
             "required": true
           },
           {
             "key": "steps",
+            "label": "烹调步骤",
             "type": "string",
             "required": true
           }
         ]
       }
+    ],
+    "feeds": [
+      {
+        "id": "recipe_clip_inbox",
+        "title": "菜谱网页剪藏",
+        "sourceKind": "quick_capture",
+        "targetCollection": "recipes",
+        "matchHint": "从下厨房或视频页一键收藏的菜谱",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 30
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "pending_inbox_gte",
+        "minCount": 1
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

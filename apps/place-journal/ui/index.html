@@ -20,16 +20,19 @@
       <p id="app-error-message" role="alert"></p>
       <button id="app-retry" type="button" class="seg-btn">重新读取</button>
     </section>
+    <section id="app-decisions" class="card decision-card" hidden></section>
+    <section id="app-inbox" class="card inbox-card" hidden></section>
     <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
 
     <section class="card form-stack" aria-labelledby="form-heading">
       <h2 id="form-heading">收藏地点</h2>
       <div class="record-fields">
-        <label class="field wide"><span>地点名称</span><input id="field-title" data-xopc-test-id="field-title" required type="text" maxlength="160" /></label>
-        <label class="field"><span>城市</span><input id="field-city" data-xopc-test-id="field-city" type="text" maxlength="160" /></label>
-        <label class="field"><span>地址</span><input id="field-address" data-xopc-test-id="field-address" type="text" maxlength="160" /></label>
-        <label class="field"><span>地点类型</span><select id="field-kind" data-xopc-test-id="field-kind"><option>公园</option><option>展馆</option><option>店铺</option><option>景点</option><option>其他</option></select></label>
-        <label class="field wide"><span>理由或到访感想</span><textarea id="field-note" data-xopc-test-id="field-note" rows="2" maxlength="1000"></textarea></label>
+        <label class="field wide"><span>地点名称</span><input id="field-title" data-xopc-test-id="field-title" required type="text" maxlength="200" /></label>
+        <label class="field"><span>城市</span><input id="field-city" data-xopc-test-id="field-city" type="text" maxlength="200" /></label>
+        <label class="field"><span>地址</span><input id="field-address" data-xopc-test-id="field-address" type="text" maxlength="200" /></label>
+        <label class="field"><span>地点类型</span><select id="field-kind" data-xopc-test-id="field-kind"><option>公园</option><option>展馆</option><option>店铺</option><option>景点</option><option>咖啡馆</option><option>其他</option></select></label>
+        <label class="field wide"><span>地图或攻略链接</span><input id="field-url" data-xopc-test-id="field-url" type="url" maxlength="2000" /></label>
+        <label class="field wide"><span>理由或到访感想</span><textarea id="field-note" data-xopc-test-id="field-note" rows="2" maxlength="2000"></textarea></label>
       </div>
       <div class="form-actions">
         <button id="cancel-edit" type="button" class="seg-btn" data-write disabled hidden>取消编辑</button>
@@ -38,7 +41,8 @@
     </section>
     <section class="card" aria-label="记录">
       <div class="row section-head"><h2>记录</h2><div class="seg" role="group" aria-label="筛选"><button type="button" class="seg-btn" data-filter="all" aria-pressed="true">全部</button><button type="button" class="seg-btn" data-filter="open" aria-pressed="false">进行中</button><button type="button" class="seg-btn" data-filter="done" aria-pressed="false">已完成</button></div></div>
-<label class="field record-search"><span>搜索记录</span><input id="record-search" type="search" /></label>
+      <div id="list-extras" class="seg section-head" hidden></div>
+<label class="field record-search"><span>搜索记录</span><input id="record-search" type="search" placeholder="输入关键词搜索…" /></label>
       <div id="record-list" class="list"></div>
     </section>
   </main>

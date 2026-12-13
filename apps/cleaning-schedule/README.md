@@ -1,8 +1,8 @@
 # 家务清洁表 / Cleaning Schedule
 
-按房间安排清洁事项，完成后按设定间隔排下次。
+按房间安排周期清洁，点「完成并排下次」保留历史完成日期与次数并自动推进下次计划。
 
-Plan chores by room and schedule the next date at the chosen interval.
+Plan room chores with non-destructive completion history and automatic interval rescheduling.
 
 ## Icon attribution
 

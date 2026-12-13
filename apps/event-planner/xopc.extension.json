@@ -1,9 +1,9 @@
 {
   "id": "event-planner",
   "name": "聚会筹备",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "为聚会整理要办的事、负责人和完成时间。",
+  "description": "按聚会集中安排负责人、预算、地点与截止日，支持通过协同链接邀请朋友一起认领。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "聚会筹备",
-      "description": "为聚会整理要办的事、负责人和完成时间。"
+      "description": "按聚会集中安排负责人、预算、地点与截止日，支持通过协同链接邀请朋友一起认领。"
     },
     "en": {
       "displayName": "Event Planner",
-      "description": "Plan gatherings with tasks, owners, and dates."
+      "description": "Coordinate gatherings with owners, locations, budgets, and shareable contributor links."
     }
   },
   "ui": {
@@ -38,28 +38,39 @@
         "fields": [
           {
             "key": "title",
+            "label": "事项",
             "type": "string",
             "required": true
           },
           {
             "key": "event",
+            "label": "聚会名称",
             "type": "string",
             "required": true
           },
           {
             "key": "owner",
+            "label": "负责人",
             "type": "string"
           },
           {
             "key": "due",
+            "label": "完成日期",
             "type": "date"
           },
           {
+            "key": "location",
+            "label": "地点（可选）",
+            "type": "string"
+          },
+          {
             "key": "note",
+            "label": "备注",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "筹备状态",
             "type": "enum",
             "values": [
               "待安排",
@@ -70,9 +81,32 @@
           }
         ]
       }
+    ],
+    "feeds": [
+      {
+        "id": "event_guest_inbox",
+        "title": "聚会协同认领收件箱",
+        "sourceKind": "quick_capture",
+        "targetCollection": "event_tasks",
+        "matchHint": "朋友通过分享链接提交的筹备建议",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 30
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "event_tasks",
+        "dateField": "due",
+        "withinDays": 3
+      },
+      {
+        "kind": "pending_inbox_gte",
+        "minCount": 1
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

@@ -11,51 +11,92 @@
 <body>
   <main class="page">
     <header class="hero">
-      <h1>订阅与账单管家</h1>
+      <div class="row">
+        <div>
+          <h1>订阅与账单管家</h1>
+          <p id="monthly-total" class="metric">¥0.00 / 月</p>
+          <p id="yearly-total" class="muted"></p>
+        </div>
+        <span id="soon-badge" class="badge">无近期续费</span>
+      </div>
+      <div id="recipe-bar" class="recipe-bar" hidden></div>
     </header>
     <p id="app-demo" class="caption" hidden>独立预览 · 记录仅在本页保留</p>
     <section id="app-error" class="card status error" hidden>
       <p id="app-error-message" role="alert"></p>
       <button id="app-retry" type="button" class="seg-btn">重新读取</button>
     </section>
-    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
-    <section class="card">
-      <div class="row">
-        <div>
-          <h2 class="metric" id="monthly-total">¥0.00 / 月</h2>
-          <p class="muted summary" id="yearly-total" aria-live="polite"></p>
-        </div>
-        <span class="badge" id="soon-badge"></span>
-      </div>
-    </section>
-    <section class="card form-stack" aria-label="添加订阅">
-      <div class="input-row">
+    <section id="app-decisions" class="card decision-card" hidden></section>
+    <section id="app-inbox" class="card inbox-card" hidden></section>
+    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取订阅账单"></div>
+
+    <section class="card form-stack" aria-label="添加或编辑订阅">
+      <h2 id="sub-form-heading">添加订阅</h2>
+      <div class="record-fields">
         <label class="field">
           <span>服务名称</span>
-          <input id="sub-name" data-xopc-test-id="sub-name" type="text" placeholder="例如：iCloud" maxlength="80" required />
+          <input id="sub-name" data-xopc-test-id="sub-name" type="text" maxlength="100" placeholder="例如：iCloud+ / ChatGPT" required />
         </label>
-        <label class="field narrow">
-          <span>金额（元）</span>
-          <input id="sub-amount" data-xopc-test-id="sub-amount" type="number" inputmode="decimal" min="0" max="999999999.99" step="0.01" required />
+        <label class="field">
+          <span>金额</span>
+          <input id="sub-amount" data-xopc-test-id="sub-amount" type="number" inputmode="decimal" step="0.01" min="0" required />
         </label>
-      </div>
-      <div class="input-row">
-        <label class="field narrow">
-          <span>计费周期</span>
+        <label class="field">
+          <span>扣费周期</span>
           <select id="sub-cycle" data-xopc-test-id="sub-cycle">
             <option value="monthly">按月</option>
             <option value="yearly">按年</option>
+            <option value="quarterly">按季</option>
+            <option value="weekly">按周</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>币种</span>
+          <select id="sub-currency" data-xopc-test-id="sub-currency">
+            <option value="CNY">CNY ¥</option>
+            <option value="USD">USD $</option>
+            <option value="HKD">HKD HK$</option>
+            <option value="JPY">JPY ¥</option>
+            <option value="EUR">EUR €</option>
           </select>
         </label>
         <label class="field">
           <span>续费日期</span>
           <input id="sub-renew" data-xopc-test-id="sub-renew" type="date" max="9999-12-31" />
         </label>
-        <button id="add-sub-btn" data-xopc-test-id="add-sub-btn" type="button" class="btn" data-write disabled>添加</button>
+        <label class="field">
+          <span>续费决策</span>
+          <select id="sub-decision" data-xopc-test-id="sub-decision">
+            <option value="keep">继续续费</option>
+            <option value="review">扣费前评估</option>
+            <option value="cancel">计划取消</option>
+          </select>
+        </label>
+        <label class="field wide">
+          <span>管理/退订链接（可选）</span>
+          <input id="sub-url" data-xopc-test-id="sub-url" type="url" maxlength="1000" placeholder="https://..." />
+        </label>
+        <label class="field wide">
+          <span>扣费渠道与备注</span>
+          <input id="sub-note" data-xopc-test-id="sub-note" type="text" maxlength="240" placeholder="例如：支付宝自动扣款 / 招商信用卡" />
+        </label>
+      </div>
+      <div class="form-actions">
+        <button id="cancel-sub-edit" type="button" class="seg-btn" hidden>取消编辑</button>
+        <button id="add-sub-btn" data-xopc-test-id="add-sub-btn" class="btn" type="button" data-write disabled>添加订阅</button>
       </div>
     </section>
-    <section class="card">
-      <h2 class="section-head">我的订阅</h2>
+
+    <section class="card" aria-label="订阅列表">
+      <div class="row section-head">
+        <h2>订阅清单</h2>
+        <div class="seg" role="group" aria-label="筛选">
+          <button type="button" class="seg-btn" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" class="seg-btn" data-filter="soon7" aria-pressed="false">7天内</button>
+          <button type="button" class="seg-btn" data-filter="soon30" aria-pressed="false">30天内</button>
+          <button type="button" class="seg-btn" data-filter="cancel" aria-pressed="false">待取消/评估</button>
+        </div>
+      </div>
       <div id="list" class="list"></div>
     </section>
   </main>

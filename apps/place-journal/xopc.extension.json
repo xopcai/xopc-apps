@@ -1,9 +1,9 @@
 {
   "id": "place-journal",
   "name": "想去的地方",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "按城市收集想去的地方，记录地址和到访后的感想。",
+  "description": "按城市收集想去的地方与地图链接，支持浏览器一键剪藏攻略并记录到访感想。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "想去的地方",
-      "description": "按城市收集想去的地方，记录地址和到访后的感想。"
+      "description": "按城市收集想去的地方与地图链接，支持浏览器一键剪藏攻略并记录到访感想。"
     },
     "en": {
       "displayName": "Places to Go",
-      "description": "Save places to visit by city with addresses and notes from past visits."
+      "description": "Collect places to visit by city with clickable map links and browser clip inbox."
     }
   },
   "ui": {
@@ -38,34 +38,46 @@
         "fields": [
           {
             "key": "title",
+            "label": "地点名称",
             "type": "string",
             "required": true
           },
           {
             "key": "city",
+            "label": "城市",
             "type": "string"
           },
           {
             "key": "address",
+            "label": "地址",
             "type": "string"
           },
           {
             "key": "kind",
+            "label": "地点类型",
             "type": "enum",
             "values": [
               "公园",
               "展馆",
               "店铺",
               "景点",
+              "咖啡馆",
               "其他"
             ]
           },
           {
+            "key": "url",
+            "label": "地图或攻略链接",
+            "type": "string"
+          },
+          {
             "key": "note",
+            "label": "理由或到访感想",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "到访状态",
             "type": "enum",
             "values": [
               "想去",
@@ -75,9 +87,26 @@
           }
         ]
       }
+    ],
+    "feeds": [
+      {
+        "id": "place_clip_inbox",
+        "title": "地点攻略剪藏",
+        "sourceKind": "quick_capture",
+        "targetCollection": "places",
+        "matchHint": "从网页一键剪藏想去的地点",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 30
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "pending_inbox_gte",
+        "minCount": 1
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

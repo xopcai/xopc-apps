@@ -1,9 +1,9 @@
 {
   "id": "price-compare",
   "name": "同类商品比价",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "按相同计量单位比较两个规格的价格，并保存比价结果。",
+  "description": "支持克↔千克、毫升↔升跨单位自动换算单价与省钱比例，直观选出更划算的规格。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "同类商品比价",
-      "description": "按相同计量单位比较两个规格的价格，并保存比价结果。"
+      "description": "支持克↔千克、毫升↔升跨单位自动换算单价与省钱比例，直观选出更划算的规格。"
     },
     "en": {
       "displayName": "Unit Price Compare",
-      "description": "Compare two package sizes in the same unit and save the result."
+      "description": "Compare two package sizes across g/kg or ml/L with automatic unit normalization and savings %."
     }
   },
   "ui": {
@@ -38,45 +38,70 @@
         "fields": [
           {
             "key": "title",
+            "label": "商品",
             "type": "string",
             "required": true
           },
           {
-            "key": "unit",
-            "type": "enum",
-            "values": [
-              "千克",
-              "克",
-              "升",
-              "毫升",
-              "件"
-            ]
-          },
-          {
             "key": "priceA",
+            "label": "方案 A 价格（元）",
             "type": "number",
             "required": true
           },
           {
             "key": "sizeA",
+            "label": "方案 A 数量",
             "type": "number",
             "required": true
           },
           {
+            "key": "unitA",
+            "label": "方案 A 单位",
+            "type": "enum",
+            "values": [
+              "克",
+              "千克",
+              "毫升",
+              "升",
+              "件",
+              "抽"
+            ]
+          },
+          {
             "key": "priceB",
+            "label": "方案 B 价格（元）",
             "type": "number",
             "required": true
           },
           {
             "key": "sizeB",
+            "label": "方案 B 数量",
             "type": "number",
             "required": true
+          },
+          {
+            "key": "unitB",
+            "label": "方案 B 单位",
+            "type": "enum",
+            "values": [
+              "克",
+              "千克",
+              "毫升",
+              "升",
+              "件",
+              "抽"
+            ]
+          },
+          {
+            "key": "url",
+            "label": "商品链接（可选）",
+            "type": "string"
           }
         ]
       }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

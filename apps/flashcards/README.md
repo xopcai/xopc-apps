@@ -1,8 +1,8 @@
 # 记忆卡片 / Flip Cards
 
-先看题面自行回忆，翻卡后查看答案并标记是否掌握。
+内置间隔重复（SRS）算法，翻卡后按「忘了/模糊/记住了」自动排下次复习日并聚焦今日到期队列。
 
-Recall from the prompt, flip to reveal the answer, and track mastery.
+Spaced-repetition flashcards with Forgot/Hard/Good scheduling and a daily due review queue.
 
 ## Icon attribution
 

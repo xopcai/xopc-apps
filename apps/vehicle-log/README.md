@@ -1,8 +1,8 @@
 # 用车账本 / Vehicle Log
 
-记录加油、停车和保养，汇总本月用车开销。
+按车辆记录加油、充电、停车与保养，自动计算百公里油耗与每公里成本。
 
-Log fuel, parking, and maintenance and total this month’s vehicle costs.
+Track vehicle fuel, charging, and maintenance with automatic L/100km and cost-per-km calculations.
 
 ## Icon attribution
 

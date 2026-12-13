@@ -1,8 +1,8 @@
 # 日常记账 / Daily Expenses
 
-随手记账，按分类查看本月开支。
+幂等防重记账，按分类汇总本月开支，支持快捷捕获入收件箱与 AI 周度消费洞察。
 
-Log everyday expenses and see what each category costs this month.
+Log everyday expenses with idempotent writes, category totals, quick capture inbox, and AI insights.
 
 ## Icon attribution
 

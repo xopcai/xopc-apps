@@ -1,9 +1,9 @@
 {
   "id": "quick-notes",
   "name": "随手记",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "随手记下想法和备忘，用标签与全文搜索快速找回。",
+  "description": "零摩擦灵感收件箱：无需强制标题即可极速记下想法，支持快捷捕获与 AI 整理归档提案。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "随手记",
-      "description": "随手记下想法和备忘，用标签与全文搜索快速找回。"
+      "description": "零摩擦灵感收件箱：无需强制标题即可极速记下想法，支持快捷捕获与 AI 整理归档提案。"
     },
     "en": {
       "displayName": "Quick Notes",
-      "description": "Capture quick notes and retrieve them by tag or full-text search."
+      "description": "Zero-friction scratchpad inbox with optional titles, quick capture, and AI triage into Notes/Tasks."
     }
   },
   "ui": {
@@ -38,23 +38,63 @@
         "fields": [
           {
             "key": "title",
-            "type": "string",
-            "required": true
+            "label": "标题（可选，留空自动提取首行）",
+            "type": "string"
           },
           {
             "key": "tag",
+            "label": "标签",
             "type": "string"
           },
           {
             "key": "body",
+            "label": "内容",
             "type": "string",
             "required": true
           }
         ]
       }
+    ],
+    "feeds": [
+      {
+        "id": "quick_note_capture",
+        "title": "随手灵感快捷捕获",
+        "sourceKind": "quick_capture",
+        "targetCollection": "notes",
+        "matchHint": "浏览器或全局快捷键随手捕获的片段",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 30
+      }
+    ],
+    "recipes": [
+      {
+        "id": "triage_quick_notes",
+        "title": "AI 归档到正式笔记/任务",
+        "kind": "decision_pack_draft",
+        "targetCollection": "notes",
+        "description": "将零散便笺提炼为可审批的 Note 或 Task 提案",
+        "triggers": [
+          "manual"
+        ],
+        "allowedWriteActions": [
+          "xopc.notes.create",
+          "xopc.tasks.create"
+        ],
+        "maxCostMicroUsd": 200000
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "pending_inbox_gte",
+        "minCount": 1
+      },
+      {
+        "kind": "pending_decisions_gte",
+        "minCount": 1
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

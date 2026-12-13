@@ -1,8 +1,8 @@
 # 兴趣收藏册 / Collection Catalog
 
-记录模型、唱片或纪念物的来源、数量和存放位置。
+按系列与编号登记藏品（自动防买重）、入手价汇总与存放位置，支持展示分享。
 
-Catalog models, records, and keepsakes with origins and storage details.
+Catalog collectibles with series+code duplicate detection, total spend tracking, and locations.
 
 ## Icon attribution
 

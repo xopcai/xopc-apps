@@ -1,9 +1,9 @@
 {
   "id": "watchlist",
   "name": "观影与演出清单",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "收藏想看的影视和演出，记录已看作品和感想。",
+  "description": "管理想看与在追的影视和演出，支持集数进度、评分、链接剪藏与演出开场前提醒。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "观影与演出清单",
-      "description": "收藏想看的影视和演出，记录已看作品和感想。"
+      "description": "管理想看与在追的影视和演出，支持集数进度、评分、链接剪藏与演出开场前提醒。"
     },
     "en": {
       "displayName": "Watchlist",
-      "description": "Keep films and live shows to see, then save your impressions."
+      "description": "Save films, shows, and live events with progress, ratings, links, and pre-show surfacing."
     }
   },
   "ui": {
@@ -38,11 +38,13 @@
         "fields": [
           {
             "key": "title",
+            "label": "作品或演出名称",
             "type": "string",
             "required": true
           },
           {
             "key": "kind",
+            "label": "类型",
             "type": "enum",
             "values": [
               "电影",
@@ -53,14 +55,38 @@
           },
           {
             "key": "date",
+            "label": "计划或开场日期",
             "type": "date"
           },
           {
+            "key": "progress",
+            "label": "进度（如 S2E4）",
+            "type": "string"
+          },
+          {
+            "key": "rating",
+            "label": "评价",
+            "type": "enum",
+            "values": [
+              "未评价",
+              "力荐",
+              "不错",
+              "一般"
+            ]
+          },
+          {
+            "key": "url",
+            "label": "豆瓣或票务链接",
+            "type": "string"
+          },
+          {
             "key": "note",
+            "label": "观后感或场馆信息",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "观看状态",
             "type": "enum",
             "values": [
               "想看",
@@ -71,9 +97,32 @@
           }
         ]
       }
+    ],
+    "feeds": [
+      {
+        "id": "watchlist_clip",
+        "title": "影视/演出网页剪藏",
+        "sourceKind": "quick_capture",
+        "targetCollection": "watch_items",
+        "matchHint": "从浏览器剪藏想看的电影或演出",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 30
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "watch_items",
+        "dateField": "date",
+        "withinDays": 2
+      },
+      {
+        "kind": "pending_inbox_gte",
+        "minCount": 1
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

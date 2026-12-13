@@ -1,8 +1,8 @@
 # 出行预订夹 / Trip Bookings
 
-集中记录车票、住宿和预订信息，按日期查找。
+按旅程与日期集中管理机酒车票预订，预订号一键复制、原订单直达，出行前 48 小时自动浮现。
 
-Keep transport, stays, and reservation details together by date.
+Store trip reservations with copyable confirmation codes, order links, and 48-hour pre-trip surfacing.
 
 ## Icon attribution
 

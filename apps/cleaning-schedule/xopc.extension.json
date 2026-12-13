@@ -1,9 +1,9 @@
 {
   "id": "cleaning-schedule",
   "name": "家务清洁表",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "按房间安排清洁事项，完成后按设定间隔排下次。",
+  "description": "按房间安排周期清洁，点「完成并排下次」保留历史完成日期与次数并自动推进下次计划。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "家务清洁表",
-      "description": "按房间安排清洁事项，完成后按设定间隔排下次。"
+      "description": "按房间安排周期清洁，点「完成并排下次」保留历史完成日期与次数并自动推进下次计划。"
     },
     "en": {
       "displayName": "Cleaning Schedule",
-      "description": "Plan chores by room and schedule the next date at the chosen interval."
+      "description": "Plan room chores with non-destructive completion history and automatic interval rescheduling."
     }
   },
   "ui": {
@@ -38,40 +38,64 @@
         "fields": [
           {
             "key": "title",
+            "label": "家务",
             "type": "string",
             "required": true
           },
           {
             "key": "room",
+            "label": "房间",
             "type": "string",
             "required": true
           },
           {
             "key": "due",
+            "label": "计划日期",
             "type": "date"
           },
           {
             "key": "repeatDays",
+            "label": "重复间隔（天）",
             "type": "number"
           },
           {
             "key": "note",
+            "label": "备注",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "清洁状态",
             "type": "enum",
             "values": [
               "待清洁",
               "已清洁"
             ],
             "default": "待清洁"
+          },
+          {
+            "key": "lastCompletedDate",
+            "label": "上次完成日期",
+            "type": "date"
+          },
+          {
+            "key": "completedCount",
+            "label": "累计完成次数",
+            "type": "number"
           }
         ]
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "chores",
+        "dateField": "due",
+        "withinDays": 2
       }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

@@ -1,9 +1,9 @@
 {
   "id": "vehicle-log",
   "name": "用车账本",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "记录加油、停车和保养，汇总本月用车开销。",
+  "description": "按车辆记录加油、充电、停车与保养，自动计算百公里油耗与每公里成本。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "用车账本",
-      "description": "记录加油、停车和保养，汇总本月用车开销。"
+      "description": "按车辆记录加油、充电、停车与保养，自动计算百公里油耗与每公里成本。"
     },
     "en": {
       "displayName": "Vehicle Log",
-      "description": "Log fuel, parking, and maintenance and total this month’s vehicle costs."
+      "description": "Track vehicle fuel, charging, and maintenance with automatic L/100km and cost-per-km calculations."
     }
   },
   "ui": {
@@ -38,21 +38,30 @@
         "fields": [
           {
             "key": "title",
+            "label": "项目",
             "type": "string",
             "required": true
           },
           {
+            "key": "vehicle",
+            "label": "车辆名称（可选）",
+            "type": "string"
+          },
+          {
             "key": "amount",
+            "label": "金额（元）",
             "type": "number",
             "required": true
           },
           {
             "key": "date",
+            "label": "日期",
             "type": "date",
             "required": true
           },
           {
             "key": "kind",
+            "label": "类型",
             "type": "enum",
             "values": [
               "加油",
@@ -60,19 +69,23 @@
               "停车",
               "过路",
               "保养",
+              "保险",
               "其他"
             ]
           },
           {
             "key": "odometer",
+            "label": "里程表（公里）",
             "type": "number"
           },
           {
             "key": "litres",
+            "label": "加油量（升）",
             "type": "number"
           },
           {
             "key": "note",
+            "label": "备注",
             "type": "string"
           }
         ]
@@ -80,6 +93,6 @@
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

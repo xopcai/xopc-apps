@@ -1,8 +1,8 @@
 # 纪念日日历 / Anniversary Calendar
 
-记录生日和纪念日，按下一次周年日期查看。
+记录亲友生日与周年日，自动计算满几岁/第几周年（兼容闰日）并提前 14 天首页浮现。
 
-Track birthdays and anniversaries by their next annual occurrence.
+Track birthdays and anniversaries with year counts, leap-day handling, and 14-day home alerts.
 
 ## Icon attribution
 

@@ -1,9 +1,9 @@
 {
   "id": "game-backlog",
   "name": "游戏游玩清单",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "管理想玩、进行中和已通关的游戏，随时找到上次进度。",
+  "description": "区分想玩、进行中、搁置与已通关，直接点选状态并随时找回上次存档关卡。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "游戏游玩清单",
-      "description": "管理想玩、进行中和已通关的游戏，随时找到上次进度。"
+      "description": "区分想玩、进行中、搁置与已通关，直接点选状态并随时找回上次存档关卡。"
     },
     "en": {
       "displayName": "Game Backlog",
-      "description": "Organize games to play, in progress, and finished, with personal progress notes."
+      "description": "Manage games across Backlog, Playing, Shelved, and Finished with progress notes."
     }
   },
   "ui": {
@@ -38,15 +38,19 @@
         "fields": [
           {
             "key": "title",
+            "label": "游戏名",
             "type": "string",
             "required": true
           },
           {
             "key": "platform",
+            "label": "平台",
             "type": "enum",
             "values": [
               "PC",
-              "主机",
+              "Switch",
+              "PlayStation",
+              "Xbox",
               "手机",
               "桌游",
               "其他"
@@ -54,19 +58,23 @@
           },
           {
             "key": "hours",
+            "label": "已玩时长（小时）",
             "type": "number"
           },
           {
             "key": "note",
+            "label": "当前存档、关卡或心得",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "游玩状态",
             "type": "enum",
             "values": [
               "想玩",
               "进行中",
-              "已完成"
+              "搁置",
+              "已通关"
             ],
             "default": "想玩"
           }
@@ -75,6 +83,6 @@
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

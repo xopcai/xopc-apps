@@ -1,9 +1,9 @@
 {
   "id": "pet-care",
   "name": "宠物照料",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "记录喂养、清洁和照料计划，按宠物查看安排。",
+  "description": "按宠物管理驱虫、疫苗、洗护与体重记录，支持周期照料留痕与提前 3 天预警。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "宠物照料",
-      "description": "记录喂养、清洁和照料计划，按宠物查看安排。"
+      "description": "按宠物管理驱虫、疫苗、洗护与体重记录，支持周期照料留痕与提前 3 天预警。"
     },
     "en": {
       "displayName": "Pet Care",
-      "description": "Plan feeding, grooming, and care routines for each pet."
+      "description": "Track pet feeding, deworming, vaccines, and care cycles with completion history."
     }
   },
   "ui": {
@@ -38,36 +38,82 @@
         "fields": [
           {
             "key": "title",
+            "label": "事项",
             "type": "string",
             "required": true
           },
           {
             "key": "pet",
+            "label": "宠物名字",
             "type": "string",
             "required": true
           },
           {
+            "key": "category",
+            "label": "照料类型",
+            "type": "enum",
+            "values": [
+              "驱虫",
+              "疫苗",
+              "洗护",
+              "喂养",
+              "体检",
+              "其他"
+            ]
+          },
+          {
             "key": "due",
+            "label": "计划日期",
             "type": "date"
           },
           {
+            "key": "repeatDays",
+            "label": "重复周期（天）",
+            "type": "number"
+          },
+          {
+            "key": "weightKg",
+            "label": "体重（kg）",
+            "type": "number"
+          },
+          {
             "key": "note",
+            "label": "照料说明",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "照料状态",
             "type": "enum",
             "values": [
               "待完成",
               "已完成"
             ],
             "default": "待完成"
+          },
+          {
+            "key": "lastCompletedDate",
+            "label": "上次完成日期",
+            "type": "date"
+          },
+          {
+            "key": "completedCount",
+            "label": "累计完成次数",
+            "type": "number"
           }
         ]
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "pet_tasks",
+        "dateField": "due",
+        "withinDays": 3
       }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

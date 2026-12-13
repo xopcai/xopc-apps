@@ -1,8 +1,8 @@
 # 倒数日 / Countdown Days
 
-查看重要日期的剩余天数，也能回看已经过去多少天。
+追踪重要考试、假期、发布日与纪念日的剩余或已过天数，临近 7 天自动浮现首页。
 
-Count days until an event or see how long ago it happened.
+Count days until or since key milestones with automatic 7-day home surfacing.
 
 ## Icon attribution
 

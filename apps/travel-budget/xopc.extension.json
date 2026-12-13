@@ -1,20 +1,20 @@
 {
   "id": "travel-budget",
   "name": "旅行行程与预算",
-  "description": "按天数管理旅行行程与预订状态，同步记账汇总总预算与分类花费，离线随时查看。",
-  "version": "1.0.2",
+  "description": "多旅程隔离管理行程、预算上限、每日花销与预订状态，支持预算进度预警、浏览器多标签剪藏与旅伴协同分享。",
+  "version": "2.0.0",
   "kind": "utility",
   "branding": { "icon": "assets/icon.png" },
-  "categories": ["life"],
-  "tags": ["travel", "budget", "itinerary", "offline"],
+  "categories": ["travel", "finance"],
+  "tags": ["travel", "budget", "itinerary", "living-space"],
   "localizations": {
     "zh-CN": {
       "displayName": "旅行行程与预算",
-      "description": "按天数管理旅行行程与预订状态，同步记账汇总总预算与分类花费，离线随时查看。"
+      "description": "多旅程隔离管理行程、预算上限、每日花销与预订状态，支持预算进度预警、浏览器多标签剪藏与旅伴协同分享。"
     },
     "en": {
       "displayName": "Travel & Budget",
-      "description": "Organize day-by-day trip itinerary, booking check-offs, and travel expenses offline."
+      "description": "Manage multiple trips with dedicated budgets, day-by-day itineraries, categorized expenses, and shared companion links."
     }
   },
   "ui": {
@@ -23,24 +23,79 @@
     "recommendedMobilePin": false,
     "collections": [
       {
+        "name": "trips",
+        "title": "旅程",
+        "fields": [
+          { "key": "name", "label": "旅程名称", "type": "string", "required": true },
+          { "key": "destination", "label": "目的地", "type": "string" },
+          { "key": "startDate", "label": "出发日期", "type": "date" },
+          { "key": "budget", "label": "总预算", "type": "number" },
+          { "key": "currency", "label": "币种", "type": "enum", "values": ["CNY", "JPY", "USD", "EUR", "HKD", "GBP"], "default": "CNY" }
+        ]
+      },
+      {
         "name": "itinerary",
         "title": "旅行行程",
         "fields": [
-          { "key": "day", "type": "string", "required": true },
-          { "key": "title", "type": "string", "required": true },
-          { "key": "booked", "type": "boolean", "default": false }
+          { "key": "tripId", "label": "所属旅程", "type": "string" },
+          { "key": "day", "label": "行程日", "type": "string", "required": true },
+          { "key": "time", "label": "时间", "type": "string" },
+          { "key": "title", "label": "行程安排", "type": "string", "required": true },
+          { "key": "url", "label": "预订或攻略链接", "type": "string" },
+          { "key": "booked", "label": "已预订", "type": "boolean", "default": false },
+          { "key": "note", "label": "备注", "type": "string" }
         ]
       },
       {
         "name": "expenses",
         "title": "旅行支出",
         "fields": [
-          { "key": "title", "type": "string", "required": true },
-          { "key": "amount", "type": "number", "required": true },
-          { "key": "category", "type": "enum", "values": ["交通", "住宿", "餐饮", "门票", "购物"], "default": "餐饮" }
+          { "key": "tripId", "label": "所属旅程", "type": "string" },
+          { "key": "day", "label": "行程日", "type": "string" },
+          { "key": "title", "label": "支出项目", "type": "string", "required": true },
+          { "key": "amount", "label": "金额", "type": "number", "required": true },
+          { "key": "category", "label": "分类", "type": "enum", "values": ["交通", "住宿", "餐饮", "门票", "购物", "其他"], "default": "餐饮" },
+          { "key": "note", "label": "备注", "type": "string" }
         ]
       }
-    ]
+    ],
+    "feeds": [
+      {
+        "id": "travel_clip_inbox",
+        "title": "攻略与机酒网页剪藏",
+        "sourceKind": "quick_capture",
+        "targetCollection": "itinerary",
+        "matchHint": "从 Chrome 扩展多标签或单页剪藏的景点与酒店信息",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 40
+      }
+    ],
+    "recipes": [
+      {
+        "id": "trip_plan_synthesis",
+        "title": "AI 梳理行程缺口",
+        "kind": "records_analysis",
+        "description": "核对当前旅程每日行程、未预订项与预算剩余，输出行前检查建议",
+        "targetCollection": "itinerary",
+        "triggers": ["manual"],
+        "allowedWriteActions": [],
+        "maxCostMicroUsd": 200000
+      }
+    ],
+    "memorySlices": ["profile.locale_city", "finance.currency"],
+    "surfacing": [
+      { "kind": "pending_inbox_gte", "minCount": 1 },
+      { "kind": "date_within_days", "collection": "trips", "dateField": "startDate", "withinDays": 7 }
+    ],
+    "widget": {
+      "collection": "itinerary",
+      "variant": "checklist",
+      "titleField": "title",
+      "doneField": "booked",
+      "metricLabel": "旅行行程",
+      "maxItems": 3,
+      "showOnHome": true
+    }
   },
-  "engines": { "xopc": ">=0.0.106 <1.0.0" }
+  "engines": { "xopc": ">=0.0.570 <1.0.0" }
 }

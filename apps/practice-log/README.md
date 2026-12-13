@@ -1,8 +1,8 @@
 # 兴趣练习日志 / Practice Log
 
-记录乐器、绘画等练习的内容和时长，查看本月各项目的练习量。
+记录乐器、绘画等技能练习时长、观察与下次目标，按项目回顾本月练习量。
 
-Log creative practice and review monthly minutes by skill.
+Log creative skill practice with next-session goals and monthly volume by skill.
 
 ## Icon attribution
 

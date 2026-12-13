@@ -20,15 +20,19 @@
       <p id="app-error-message" role="alert"></p>
       <button id="app-retry" type="button" class="seg-btn">重新读取</button>
     </section>
+    <section id="app-decisions" class="card decision-card" hidden></section>
+    <section id="app-inbox" class="card inbox-card" hidden></section>
     <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
 
     <section class="card form-stack" aria-labelledby="form-heading">
       <h2 id="form-heading">添加交付物</h2>
       <div class="record-fields">
-        <label class="field wide"><span>交付物</span><input id="field-title" data-xopc-test-id="field-title" required type="text" maxlength="160" /></label>
-        <label class="field"><span>项目</span><input id="field-project" data-xopc-test-id="field-project" type="text" maxlength="160" /></label>
+        <label class="field wide"><span>交付物</span><input id="field-title" data-xopc-test-id="field-title" required type="text" maxlength="200" /></label>
+        <label class="field"><span>项目</span><input id="field-project" data-xopc-test-id="field-project" type="text" maxlength="200" /></label>
+        <label class="field"><span>版本（如 v1.2）</span><input id="field-revision" data-xopc-test-id="field-revision" type="text" maxlength="200" /></label>
         <label class="field"><span>交付日期</span><input id="field-due" data-xopc-test-id="field-due" type="date" max="9999-12-31" /></label>
-        <label class="field wide"><span>评审反馈与待改事项</span><textarea id="field-note" data-xopc-test-id="field-note" rows="2" maxlength="1000"></textarea></label>
+        <label class="field wide"><span>交付物链接</span><input id="field-artifactUrl" data-xopc-test-id="field-artifactUrl" type="url" maxlength="2000" /></label>
+        <label class="field wide"><span>评审反馈与待改事项</span><textarea id="field-note" data-xopc-test-id="field-note" rows="2" maxlength="2000"></textarea></label>
       </div>
       <div class="form-actions">
         <button id="cancel-edit" type="button" class="seg-btn" data-write disabled hidden>取消编辑</button>
@@ -36,8 +40,9 @@
       </div>
     </section>
     <section class="card" aria-label="记录">
-      <div class="row section-head"><h2>记录</h2><div class="seg" role="group" aria-label="筛选"><button type="button" class="seg-btn" data-filter="all" aria-pressed="true">全部</button><button type="button" class="seg-btn" data-filter="open" aria-pressed="false">进行中</button><button type="button" class="seg-btn" data-filter="due" aria-pressed="false">到期待处理</button><button type="button" class="seg-btn" data-filter="done" aria-pressed="false">已完成</button></div></div>
-
+      <div class="row section-head"><h2>记录</h2><div class="seg" role="group" aria-label="筛选"><button type="button" class="seg-btn" data-filter="all" aria-pressed="true">全部</button><button type="button" class="seg-btn" data-filter="open" aria-pressed="false">进行中</button><button type="button" class="seg-btn" data-filter="due" aria-pressed="false">即将到期</button><button type="button" class="seg-btn" data-filter="done" aria-pressed="false">已完成</button></div></div>
+      <div id="list-extras" class="seg section-head" hidden></div>
+<label class="field record-search"><span>搜索记录</span><input id="record-search" type="search" placeholder="输入关键词搜索…" /></label>
       <div id="record-list" class="list"></div>
     </section>
   </main>

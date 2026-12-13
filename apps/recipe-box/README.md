@@ -1,8 +1,8 @@
 # 私房菜谱 / Recipe Box
 
-保存自己的菜谱、份量、食材和做法，按关键词找菜。
+保存菜谱、耗时、份数、原视频链接与做法，支持浏览器一键剪藏菜谱进收件箱。
 
-Save personal recipes, servings, ingredients, and steps in a searchable box.
+Keep personal recipes with prep times, clickable source links, and browser clip inbox.
 
 ## Icon attribution
 

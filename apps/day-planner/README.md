@@ -1,8 +1,8 @@
 # 一日时间表 / Day Planner
 
-按日期和开始时间排好日程，随手标记已完成。
+按日期、时段与预计时长编排时间块，清晰推进每一天的重要安排。
 
-Arrange daily plans by date and time, then check them off.
+Timebox your day with start times, durations, locations, and schedule memory context.
 
 ## Icon attribution
 

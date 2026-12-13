@@ -1,9 +1,9 @@
 {
   "id": "home-maintenance",
   "name": "家庭维护",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "安排家务保养、保修检查和缴费等定期事务。",
+  "description": "安排滤芯更换、保养与保修检查，完成后保留历史并按周期自动推进下次维护日。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "家庭维护",
-      "description": "安排家务保养、保修检查和缴费等定期事务。"
+      "description": "安排滤芯更换、保养与保修检查，完成后保留历史并按周期自动推进下次维护日。"
     },
     "en": {
       "displayName": "Home Maintenance",
-      "description": "Track home maintenance, warranty checks, and recurring household errands."
+      "description": "Schedule recurring home maintenance with non-destructive completion history and 7-day alerts."
     }
   },
   "ui": {
@@ -38,11 +38,13 @@
         "fields": [
           {
             "key": "title",
+            "label": "事项",
             "type": "string",
             "required": true
           },
           {
             "key": "category",
+            "label": "类型",
             "type": "enum",
             "values": [
               "保养",
@@ -54,14 +56,32 @@
           },
           {
             "key": "due",
+            "label": "计划日期",
             "type": "date"
           },
           {
+            "key": "repeatDays",
+            "label": "周期（天，可选）",
+            "type": "number"
+          },
+          {
+            "key": "amount",
+            "label": "预估费用（元）",
+            "type": "number"
+          },
+          {
+            "key": "vendor",
+            "label": "售后或服务商",
+            "type": "string"
+          },
+          {
             "key": "note",
+            "label": "处理说明",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "处理状态",
             "type": "enum",
             "values": [
               "待处理",
@@ -69,12 +89,30 @@
               "已完成"
             ],
             "default": "待处理"
+          },
+          {
+            "key": "lastCompletedDate",
+            "label": "上次完成日期",
+            "type": "date"
+          },
+          {
+            "key": "completedCount",
+            "label": "累计完成次数",
+            "type": "number"
           }
         ]
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "home_tasks",
+        "dateField": "due",
+        "withinDays": 7
       }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

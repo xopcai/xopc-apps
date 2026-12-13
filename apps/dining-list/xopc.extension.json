@@ -1,9 +1,9 @@
 {
   "id": "dining-list",
   "name": "餐厅收藏",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "记录想去和去过的餐厅、所在区域与想点的菜。",
+  "description": "收藏想去与去过的餐厅，记录区域、人均、适合场合与地图链接，支持浏览器一键剪藏。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "餐厅收藏",
-      "description": "记录想去和去过的餐厅、所在区域与想点的菜。"
+      "description": "收藏想去与去过的餐厅，记录区域、人均、适合场合与地图链接，支持浏览器一键剪藏。"
     },
     "en": {
       "displayName": "Dining List",
-      "description": "Save restaurants to try, where they are, and what to order."
+      "description": "Collect restaurants by neighborhood, occasion, price per person, and clickable map links."
     }
   },
   "ui": {
@@ -38,19 +38,40 @@
         "fields": [
           {
             "key": "title",
+            "label": "餐厅",
             "type": "string",
             "required": true
           },
           {
             "key": "neighborhood",
+            "label": "所在区域",
             "type": "string"
           },
           {
+            "key": "occasion",
+            "label": "适合场合",
+            "type": "enum",
+            "values": [
+              "日常",
+              "朋友聚餐",
+              "约会",
+              "家庭",
+              "一人食"
+            ]
+          },
+          {
+            "key": "pricePerPerson",
+            "label": "人均（元）",
+            "type": "number"
+          },
+          {
             "key": "dish",
+            "label": "想点的菜",
             "type": "string"
           },
           {
             "key": "rating",
+            "label": "体验",
             "type": "enum",
             "values": [
               "未评价",
@@ -60,11 +81,18 @@
             ]
           },
           {
+            "key": "url",
+            "label": "地图或点评链接",
+            "type": "string"
+          },
+          {
             "key": "note",
+            "label": "订位和到店信息",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "探店状态",
             "type": "enum",
             "values": [
               "想去",
@@ -74,9 +102,26 @@
           }
         ]
       }
+    ],
+    "feeds": [
+      {
+        "id": "dining_clip_inbox",
+        "title": "探店攻略剪藏",
+        "sourceKind": "quick_capture",
+        "targetCollection": "restaurants",
+        "matchHint": "浏览攻略时一键收藏的餐厅",
+        "defaultMode": "inbox",
+        "maxItemsPerDay": 30
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "pending_inbox_gte",
+        "minCount": 1
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

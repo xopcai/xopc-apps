@@ -1,9 +1,9 @@
 {
   "id": "decision-log",
   "name": "决策日志",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "记录决定、考虑过的方案和复查日期。",
+  "description": "记录关键决策、备选方案、预期假设与复查结论，到复查日自动浮现提醒回看。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "决策日志",
-      "description": "记录决定、考虑过的方案和复查日期。"
+      "description": "记录关键决策、备选方案、预期假设与复查结论，到复查日自动浮现提醒回看。"
     },
     "en": {
       "displayName": "Decision Log",
-      "description": "Record decisions, their rationale, and a date to review the outcome."
+      "description": "Log key decisions, expected outcomes, and post-review learnings with due-date surfacing."
     }
   },
   "ui": {
@@ -38,23 +38,38 @@
         "fields": [
           {
             "key": "title",
+            "label": "决定",
             "type": "string",
             "required": true
           },
           {
+            "key": "project",
+            "label": "所属项目或领域",
+            "type": "string"
+          },
+          {
             "key": "date",
+            "label": "决定日期",
             "type": "date"
           },
           {
             "key": "due",
+            "label": "复查日期",
             "type": "date"
           },
           {
-            "key": "note",
+            "key": "expectation",
+            "label": "依据与预期假设",
+            "type": "string"
+          },
+          {
+            "key": "outcome",
+            "label": "实际复查结论",
             "type": "string"
           },
           {
             "key": "status",
+            "label": "复查状态",
             "type": "enum",
             "values": [
               "待复查",
@@ -64,9 +79,31 @@
           }
         ]
       }
+    ],
+    "recipes": [
+      {
+        "id": "decision_review_prompts",
+        "title": "AI 生成复盘提问卡",
+        "kind": "records_analysis",
+        "targetCollection": "decisions",
+        "description": "针对到期复查的决策生成客观检验问题",
+        "triggers": [
+          "manual"
+        ],
+        "allowedWriteActions": [],
+        "maxCostMicroUsd": 200000
+      }
+    ],
+    "surfacing": [
+      {
+        "kind": "date_within_days",
+        "collection": "decisions",
+        "dateField": "due",
+        "withinDays": 3
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

@@ -1,9 +1,9 @@
 {
   "id": "focus-timer",
   "name": "专注计时",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "为一段工作设定倒计时，暂停再继续，完成后记录专注时长。",
+  "description": "持久化番茄与深度工作倒计时（15/25/50 分钟预设），刷新切走自动续计且不重复记账。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "专注计时",
-      "description": "为一段工作设定倒计时，暂停再继续，完成后记录专注时长。"
+      "description": "持久化番茄与深度工作倒计时（15/25/50 分钟预设），刷新切走自动续计且不重复记账。"
     },
     "en": {
       "displayName": "Focus Timer",
-      "description": "Start a focus countdown, pause and resume, and track completed minutes."
+      "description": "Persistent Pomodoro & deep-work countdown with 15/25/50-min presets and reload recovery."
     }
   },
   "ui": {
@@ -38,21 +38,25 @@
         "fields": [
           {
             "key": "title",
+            "label": "专注事项",
             "type": "string",
             "required": true
           },
           {
             "key": "date",
+            "label": "日期",
             "type": "date",
             "required": true
           },
           {
             "key": "minutes",
+            "label": "时长（分钟）",
             "type": "number",
             "required": true
           },
           {
             "key": "note",
+            "label": "备注",
             "type": "string"
           }
         ]
@@ -60,6 +64,6 @@
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

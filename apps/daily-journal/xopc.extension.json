@@ -1,9 +1,9 @@
 {
   "id": "daily-journal",
   "name": "生活日记",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "按天写下心情和生活片段，可用关键词找回日记。",
+  "description": "舒展书写心情与生活片段，支持长文、全文关键词检索与按需发起的私有周度回顾。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "生活日记",
-      "description": "按天写下心情和生活片段，可用关键词找回日记。"
+      "description": "舒展书写心情与生活片段，支持长文、全文关键词检索与按需发起的私有周度回顾。"
     },
     "en": {
       "displayName": "Daily Journal",
-      "description": "Write down moods and everyday moments, then find entries by keyword."
+      "description": "Capture long-form journal entries with mood tracking, full-text search, and opt-in weekly reflection."
     }
   },
   "ui": {
@@ -38,16 +38,19 @@
         "fields": [
           {
             "key": "title",
+            "label": "标题",
             "type": "string",
             "required": true
           },
           {
             "key": "date",
+            "label": "日期",
             "type": "date",
             "required": true
           },
           {
             "key": "mood",
+            "label": "心情",
             "type": "enum",
             "values": [
               "平静",
@@ -59,14 +62,29 @@
           },
           {
             "key": "body",
+            "label": "日记正文",
             "type": "string",
             "required": true
           }
         ]
       }
+    ],
+    "recipes": [
+      {
+        "id": "journal_weekly_reflection",
+        "title": "AI 生成本周私有回顾",
+        "kind": "records_analysis",
+        "targetCollection": "journal_entries",
+        "description": "仅在手动点击时总结本周情绪与高光时刻",
+        "triggers": [
+          "manual"
+        ],
+        "allowedWriteActions": [],
+        "maxCostMicroUsd": 200000
+      }
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

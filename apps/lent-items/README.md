@@ -1,8 +1,8 @@
 # 借出归还 / Lent Items
 
-登记借出去的物品，按约定归还日期跟踪。
+双向登记「我借出」和「我借入」的物品，临近归还日期自动在首页温和提醒。
 
-Track things you lend and when you expect to get them back.
+Track both lent and borrowed items with due-date surfacing alerts.
 
 ## Icon attribution
 

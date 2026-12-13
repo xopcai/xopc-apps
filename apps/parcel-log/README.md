@@ -1,8 +1,8 @@
 # 包裹清单 / Parcel Log
 
-手动更新包裹进度，记录单号、预计送达和取件信息。
+高亮展示取件码与单号（一键复制），预计送达与待取件包裹自动浮现首页。
 
-Manually track parcels, delivery dates, and pickup details.
+Track parcels with copyable pickup codes and tracking numbers plus delivery surfacing.
 
 ## Icon attribution
 

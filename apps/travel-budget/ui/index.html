@@ -11,65 +11,140 @@
 <body>
   <main class="page">
     <header class="hero">
-      <h1>旅行行程与预算</h1>
-      <p class="muted summary" id="trip-summary" aria-live="polite"></p>
+      <div class="row">
+        <div>
+          <h1>旅行行程与预算</h1>
+          <p id="total-spend" class="metric">总支出 ¥0.00</p>
+          <p id="trip-summary" class="muted"></p>
+        </div>
+        <button id="toggle-trip-form" type="button" class="seg-btn" data-write disabled>+ 新建旅程</button>
+      </div>
+      <div id="budget-progress-wrap" hidden>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budget-progress-track">
+          <div id="budget-progress-fill" class="progress-fill"></div>
+        </div>
+        <p id="budget-caption" class="caption summary"></p>
+      </div>
+      <div id="trip-pills" class="pill-tabs summary" role="tablist" aria-label="切换旅程"></div>
+      <div id="recipe-bar" class="recipe-bar" hidden></div>
     </header>
     <p id="app-demo" class="caption" hidden>独立预览 · 记录仅在本页保留</p>
     <section id="app-error" class="card status error" hidden>
       <p id="app-error-message" role="alert"></p>
       <button id="app-retry" type="button" class="seg-btn">重新读取</button>
     </section>
-    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
-    <section class="card">
+    <section id="app-decisions" class="card decision-card" hidden></section>
+    <section id="app-inbox" class="card inbox-card" hidden></section>
+    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取旅行数据"></div>
+
+    <section id="trip-form-card" class="card form-stack" hidden aria-label="新建旅程">
+      <h2>新建旅程</h2>
+      <div class="record-fields">
+        <label class="field">
+          <span>旅程名称</span>
+          <input id="trip-name" data-xopc-test-id="trip-name" type="text" maxlength="80" placeholder="例如：关西红叶 5 日游" required />
+        </label>
+        <label class="field">
+          <span>目的地</span>
+          <input id="trip-dest" data-xopc-test-id="trip-dest" type="text" maxlength="80" placeholder="京都 / 大阪" />
+        </label>
+        <label class="field">
+          <span>出发日期</span>
+          <input id="trip-start" data-xopc-test-id="trip-start" type="date" />
+        </label>
+        <label class="field">
+          <span>预算上限</span>
+          <input id="trip-budget" data-xopc-test-id="trip-budget" type="number" inputmode="decimal" step="0.01" min="0" placeholder="8000" />
+        </label>
+        <label class="field">
+          <span>币种</span>
+          <select id="trip-currency" data-xopc-test-id="trip-currency">
+            <option value="CNY">CNY ¥</option>
+            <option value="JPY">JPY ¥</option>
+            <option value="USD">USD $</option>
+            <option value="EUR">EUR €</option>
+            <option value="HKD">HKD HK$</option>
+            <option value="GBP">GBP £</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button id="cancel-trip-form" type="button" class="seg-btn">取消</button>
+        <button id="save-trip-btn" data-xopc-test-id="save-trip-btn" type="button" class="btn" data-write disabled>创建旅程</button>
+      </div>
+    </section>
+
+    <section class="card form-stack" aria-label="添加行程或支出">
       <div class="row section-head">
-        <h2 class="metric" id="total-spend">总支出 ¥0.00</h2>
-        <div class="seg" role="group" aria-label="旅行视图">
+        <h2 id="list-heading">行程安排</h2>
+        <div class="seg" role="tablist" aria-label="视图切换">
           <button type="button" class="seg-btn" data-tab="itinerary" data-xopc-test-id="tab-itinerary" aria-pressed="true">行程</button>
           <button type="button" class="seg-btn" data-tab="expenses" data-xopc-test-id="tab-expenses" aria-pressed="false">支出</button>
         </div>
       </div>
-      <section id="category-totals" class="list" aria-label="分类支出" hidden>
-        <div class="list caption" id="category-list"></div>
-      </section>
-    </section>
-    <section class="card input-row" id="itinerary-form" aria-label="添加行程">
-      <label class="field narrow">
-        <span>天数</span>
-        <input id="day-input" data-xopc-test-id="day-input" type="text" value="Day 1" maxlength="32" />
-      </label>
-      <label class="field">
-        <span>行程</span>
-        <input id="plan-input" data-xopc-test-id="plan-input" type="text" maxlength="120" required />
-      </label>
-      <button id="add-trip-btn" data-xopc-test-id="add-trip-btn" type="button" class="btn" data-write disabled>添加</button>
-    </section>
-    <section class="card form-stack" id="expense-form" aria-label="记一笔支出" hidden>
-      <div class="input-row">
-        <label class="field">
-          <span>支出项目</span>
-          <input id="exp-title" data-xopc-test-id="exp-title" type="text" maxlength="100" required />
-        </label>
-        <label class="field narrow">
-          <span>金额（元）</span>
-          <input id="exp-amount" data-xopc-test-id="exp-amount" type="number" inputmode="decimal" min="0" max="999999999.99" step="0.01" required />
-        </label>
+
+      <div id="itinerary-form" class="form-stack">
+        <div class="record-fields">
+          <label class="field">
+            <span>行程日</span>
+            <input id="day-input" data-xopc-test-id="day-input" type="text" maxlength="40" value="Day 1" placeholder="Day 1" required />
+          </label>
+          <label class="field">
+            <span>时间（可选）</span>
+            <input id="time-input" data-xopc-test-id="time-input" type="time" />
+          </label>
+          <label class="field wide">
+            <span>行程内容</span>
+            <input id="plan-input" data-xopc-test-id="plan-input" type="text" maxlength="160" placeholder="景点、交通或酒店入住" required />
+          </label>
+          <label class="field wide">
+            <span>预订或攻略链接（可选）</span>
+            <input id="plan-url" data-xopc-test-id="plan-url" type="url" maxlength="1000" placeholder="https://..." />
+          </label>
+        </div>
+        <div class="form-actions">
+          <button id="add-trip-btn" data-xopc-test-id="add-trip-btn" class="btn" type="button" data-write disabled>添加行程</button>
+        </div>
       </div>
-      <div class="input-row">
-        <label class="field">
-          <span>类别</span>
-          <select id="exp-cat" data-xopc-test-id="exp-cat">
-            <option value="交通">交通</option>
-            <option value="住宿">住宿</option>
-            <option value="餐饮" selected>餐饮</option>
-            <option value="门票">门票</option>
-            <option value="购物">购物</option>
-          </select>
-        </label>
-        <button id="add-exp-btn" data-xopc-test-id="add-exp-btn" type="button" class="btn" data-write disabled>记一笔</button>
+
+      <div id="expense-form" class="form-stack" hidden>
+        <div class="record-fields">
+          <label class="field">
+            <span>支出项目</span>
+            <input id="exp-title" data-xopc-test-id="exp-title" type="text" maxlength="120" placeholder="机票 / 酒店 / 晚餐" required />
+          </label>
+          <label class="field">
+            <span>金额</span>
+            <input id="exp-amount" data-xopc-test-id="exp-amount" type="number" inputmode="decimal" step="0.01" min="0" required />
+          </label>
+          <label class="field">
+            <span>分类</span>
+            <select id="exp-cat" data-xopc-test-id="exp-cat">
+              <option value="餐饮">餐饮</option>
+              <option value="交通">交通</option>
+              <option value="住宿">住宿</option>
+              <option value="门票">门票</option>
+              <option value="购物">购物</option>
+              <option value="其他">其他</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>所属行程日（可选）</span>
+            <input id="exp-day" data-xopc-test-id="exp-day" type="text" maxlength="40" placeholder="Day 1" />
+          </label>
+        </div>
+        <div class="form-actions">
+          <button id="add-exp-btn" data-xopc-test-id="add-exp-btn" class="btn" type="button" data-write disabled>记一笔支出</button>
+        </div>
       </div>
     </section>
-    <section class="card">
-      <h2 class="section-head" id="list-heading">行程安排</h2>
+
+    <section id="category-totals" class="card" hidden>
+      <h2 class="section-head">分类花费</h2>
+      <div id="category-list" class="list"></div>
+    </section>
+
+    <section class="card" aria-label="列表内容">
       <div id="list" class="list"></div>
     </section>
   </main>

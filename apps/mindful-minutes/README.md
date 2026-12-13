@@ -1,8 +1,8 @@
 # 静心计时 / Quiet Minutes
 
-选择一段静心时间，暂停或继续，结束后保存练习记录。
+持久化静心倒计时，内置 3/5/10/15 分钟预设与吸呼节拍引导圈，切走页面不断档。
 
-Set a quiet timer, pause or resume it, and retain completed sessions.
+Persistent mindfulness timer with quick presets and visual breathing guide ring.
 
 ## Icon attribution
 

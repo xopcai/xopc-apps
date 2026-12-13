@@ -12,47 +12,58 @@
   <main class="page">
     <header class="hero">
       <h1>阅读清单与摘录</h1>
-      <p class="muted summary" id="stats" aria-live="polite"></p>
+      <p id="stats" class="muted summary" aria-live="polite"></p>
+      <div id="recipe-bar" class="recipe-bar" hidden></div>
     </header>
     <p id="app-demo" class="caption" hidden>独立预览 · 记录仅在本页保留</p>
     <section id="app-error" class="card status error" hidden>
       <p id="app-error-message" role="alert"></p>
       <button id="app-retry" type="button" class="seg-btn">重新读取</button>
     </section>
-    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
-    <section class="card form-stack" aria-label="添加阅读条目">
-      <label class="field">
-        <span>标题</span>
-        <input id="title-input" data-xopc-test-id="title-input" type="text" placeholder="文章或书籍标题" maxlength="160" required />
-      </label>
-      <div class="input-row">
-        <label class="field">
-          <span>链接</span>
-          <input id="url-input" data-xopc-test-id="url-input" type="url" placeholder="https://" maxlength="2048" />
+    <section id="app-decisions" class="card decision-card" hidden></section>
+    <section id="app-inbox" class="card inbox-card" hidden></section>
+    <div id="app-loading" class="skeleton" role="status" aria-label="正在读取阅读清单"></div>
+
+    <section class="card form-stack" aria-label="收藏文章或编辑摘录">
+      <h2 id="article-form-heading">收藏文章或书籍</h2>
+      <div class="record-fields">
+        <label class="field wide">
+          <span>标题</span>
+          <input id="title-input" data-xopc-test-id="title-input" type="text" maxlength="200" placeholder="文章标题或书名" required />
         </label>
-        <label class="field narrow">
+        <label class="field">
+          <span>原文链接</span>
+          <input id="url-input" data-xopc-test-id="url-input" type="url" maxlength="2000" placeholder="https://..." />
+        </label>
+        <label class="field">
           <span>标签</span>
-          <input id="tag-input" data-xopc-test-id="tag-input" type="text" maxlength="32" />
+          <input id="tag-input" data-xopc-test-id="tag-input" type="text" maxlength="80" placeholder="AI / 产品 / 传记" />
+        </label>
+        <label class="field wide">
+          <span>摘录与思考</span>
+          <textarea id="note-input" data-xopc-test-id="note-input" rows="3" maxlength="6000" placeholder="记下触动你的句子或启发…"></textarea>
         </label>
       </div>
-      <label class="field">
-        <span>摘录</span>
-        <textarea id="note-input" data-xopc-test-id="note-input" rows="2" maxlength="300"></textarea>
-      </label>
       <div class="form-actions">
-        <button id="add-article-btn" data-xopc-test-id="add-article-btn" type="button" class="btn" data-write disabled>加入清单</button>
+        <button id="cancel-article-edit" type="button" class="seg-btn" hidden>取消编辑</button>
+        <button id="add-article-btn" data-xopc-test-id="add-article-btn" class="btn" type="button" data-write disabled>加入清单</button>
       </div>
     </section>
-    <section class="card">
+
+    <section class="card" aria-label="阅读条目">
       <div class="row section-head">
-        <h2>清单</h2>
-        <div class="seg" role="group" aria-label="筛选阅读状态">
-          <button type="button" class="seg-btn" data-filter="all" aria-pressed="true">全部</button>
+        <h2>我的书架</h2>
+        <div class="seg" role="group" aria-label="状态筛选">
+          <button type="button" class="seg-btn" data-filter="all" data-xopc-test-id="filter-all" aria-pressed="true">全部</button>
           <button type="button" class="seg-btn" data-filter="todo" data-xopc-test-id="filter-todo" aria-pressed="false">待读</button>
-          <button type="button" class="seg-btn" data-filter="reading" aria-pressed="false">在读</button>
-          <button type="button" class="seg-btn" data-filter="done" aria-pressed="false">已读</button>
+          <button type="button" class="seg-btn" data-filter="reading" data-xopc-test-id="filter-reading" aria-pressed="false">在读</button>
+          <button type="button" class="seg-btn" data-filter="done" data-xopc-test-id="filter-done" aria-pressed="false">已读</button>
         </div>
       </div>
+      <label class="field record-search">
+        <span>搜索标题、标签或摘录</span>
+        <input id="search-input" type="search" placeholder="输入关键词搜索…" />
+      </label>
       <div id="list" class="list"></div>
     </section>
   </main>

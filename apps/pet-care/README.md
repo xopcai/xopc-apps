@@ -1,8 +1,8 @@
 # 宠物照料 / Pet Care
 
-记录喂养、清洁和照料计划，按宠物查看安排。
+按宠物管理驱虫、疫苗、洗护与体重记录，支持周期照料留痕与提前 3 天预警。
 
-Plan feeding, grooming, and care routines for each pet.
+Track pet feeding, deworming, vaccines, and care cycles with completion history.
 
 ## Icon attribution
 

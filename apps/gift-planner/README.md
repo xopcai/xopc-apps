@@ -1,8 +1,8 @@
 # 礼物计划 / Gift Planner
 
-为亲友记录纪念日、礼物想法、预算和准备进度。
+记录亲友礼物灵感、商品链接、预算与实际花费，临近需要日期前 7 天自动提醒。
 
-Track gift ideas, budgets, and preparation for important dates.
+Collect gift ideas with clickable links, budgets, actual spend, and 7-day alerts.
 
 ## Icon attribution
 

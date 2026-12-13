@@ -8,18 +8,6 @@ const definition = {
       "required": true
     },
     {
-      "key": "unit",
-      "label": "统一单位",
-      "type": "enum",
-      "values": [
-        "千克",
-        "克",
-        "升",
-        "毫升",
-        "件"
-      ]
-    },
-    {
       "key": "priceA",
       "label": "方案 A 价格（元）",
       "type": "number",
@@ -35,6 +23,19 @@ const definition = {
       "required": true
     },
     {
+      "key": "unitA",
+      "label": "方案 A 单位",
+      "type": "enum",
+      "values": [
+        "克",
+        "千克",
+        "毫升",
+        "升",
+        "件",
+        "抽"
+      ]
+    },
+    {
       "key": "priceB",
       "label": "方案 B 价格（元）",
       "type": "number",
@@ -48,6 +49,26 @@ const definition = {
       "min": 0.01,
       "step": "0.01",
       "required": true
+    },
+    {
+      "key": "unitB",
+      "label": "方案 B 单位",
+      "type": "enum",
+      "values": [
+        "克",
+        "千克",
+        "毫升",
+        "升",
+        "件",
+        "抽"
+      ]
+    },
+    {
+      "key": "url",
+      "label": "商品链接（可选）",
+      "type": "string",
+      "input": "url",
+      "wide": true
     }
   ],
   "action": "记录比价",
@@ -62,18 +83,54 @@ function calendarDays(from, to) {
 function nextAnniversary(date, today) {
   const [, month, day] = date.split('-').map(Number);
   const year = Number(today.slice(0, 4));
-  function occurrence(year) {
-    const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
-    return [year, String(month).padStart(2, '0'), String(Math.min(day, lastDay)).padStart(2, '0')].join('-');
+  function occurrence(y) {
+    const lastDay = new Date(Date.UTC(y, month, 0)).getUTCDate();
+    return [y, String(month).padStart(2, '0'), String(Math.min(day, lastDay)).padStart(2, '0')].join('-');
   }
   const current = occurrence(year);
   return current < today ? occurrence(year + 1) : current;
 }
 
+const UNIT_FAMILY = {
+  '克': { family: 'mass', factor: 1, baseLabel: '500克', baseScale: 500 },
+  '千克': { family: 'mass', factor: 1000, baseLabel: '千克', baseScale: 1000 },
+  '毫升': { family: 'volume', factor: 1, baseLabel: '500毫升', baseScale: 500 },
+  '升': { family: 'volume', factor: 1000, baseLabel: '升', baseScale: 1000 },
+  '件': { family: 'count', factor: 1, baseLabel: '件', baseScale: 1 },
+  '抽': { family: 'sheet', factor: 1, baseLabel: '100抽', baseScale: 100 },
+};
+
+const SRS_STEPS_DAYS = [1, 3, 7, 14, 30, 60];
+
+function nextSrsSchedule(currentStep, rating, today) {
+  const step = Number.isInteger(currentStep) && currentStep >= 0 ? currentStep : 0;
+  let nextStep = step;
+  if (rating === 'forgot') nextStep = 0;
+  else if (rating === 'hard') nextStep = Math.max(0, step);
+  else nextStep = Math.min(SRS_STEPS_DAYS.length - 1, step + 1);
+  const days = rating === 'forgot' ? 1 : SRS_STEPS_DAYS[nextStep];
+  const base = new Date(today + 'T00:00:00Z');
+  base.setUTCDate(base.getUTCDate() + days);
+  return {
+    srsStep: nextStep,
+    nextReview: base.toISOString().slice(0, 10),
+    intervalDays: days,
+  };
+}
+
+function computeSleepHours(bedtime, wakeTime) {
+  if (!/^\d{2}:\d{2}$/.test(bedtime ?? '') || !/^\d{2}:\d{2}$/.test(wakeTime ?? '')) return null;
+  const [bh, bm] = bedtime.split(':').map(Number);
+  const [wh, wm] = wakeTime.split(':').map(Number);
+  let mins = (wh * 60 + wm) - (bh * 60 + bm);
+  if (mins <= 0) mins += 24 * 60;
+  return Math.round((mins / 60) * 10) / 10;
+}
+
 const unitPriceFormat = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
 const percentFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 });
 
-function recordInsight(kind, data, today) {
+function recordInsight(kind, data, today, allRecords = []) {
   switch (kind) {
     case 'countdown': {
       if (!data.date) return;
@@ -86,22 +143,51 @@ function recordInsight(kind, data, today) {
       const occurrence = nextAnniversary(data.date, today);
       const days = calendarDays(today, occurrence);
       if (!Number.isFinite(days)) return;
-      return { text: days > 0 ? '下次 ' + occurrence + '，还有 ' + days + ' 天' : '今天是纪念日' };
+      const startYear = Number(data.date.slice(0, 4));
+      const nextYear = Number(occurrence.slice(0, 4));
+      const years = Number.isFinite(startYear) && nextYear > startYear ? nextYear - startYear : 0;
+      const yearLabel = years > 0 ? (data.kind === '生日' ? '满 ' + years + ' 岁' : '第 ' + years + ' 周年') : undefined;
+      return {
+        text: days > 0 ? '下次 ' + occurrence + '，还有 ' + days + ' 天' : '今天是纪念日',
+        ...(yearLabel ? { detail: yearLabel } : {}),
+      };
     }
     case 'unit-price': {
       if (!(data.sizeA > 0 && data.sizeB > 0) || !Number.isFinite(data.priceA) || !Number.isFinite(data.priceB)) return;
-      // Choose using the unrounded unit prices.
-      const first = data.priceA / data.sizeA;
-      const second = data.priceB / data.sizeB;
-      const order = Math.abs(first - second) < 1e-10 ? '两个方案单价相同' : '方案 ' + (first < second ? 'A' : 'B') + ' 单价更低';
+      const unitA = data.unitA || data.unit || '件';
+      const unitB = data.unitB || data.unit || unitA;
+      const famA = UNIT_FAMILY[unitA];
+      const famB = UNIT_FAMILY[unitB];
+      let first;
+      let second;
+      let displayUnit = unitA;
+      if (famA && famB && famA.family === famB.family) {
+        const useBase = unitA !== unitB ? famA.baseScale : famA.factor;
+        displayUnit = unitA !== unitB ? famA.baseLabel : unitA;
+        first = data.priceA / ((data.sizeA * famA.factor) / useBase);
+        second = data.priceB / ((data.sizeB * famB.factor) / useBase);
+      } else {
+        if (unitA !== unitB) return { text: '两个方案计量单位不可换算', detail: unitA + ' 与 ' + unitB + ' 属于不同计量维度' };
+        first = data.priceA / data.sizeA;
+        second = data.priceB / data.sizeB;
+      }
+      const same = Math.abs(first - second) < 1e-10;
+      const cheaper = first < second ? 'A' : 'B';
+      const savePct = same ? 0 : Math.abs(first - second) / Math.max(first, second) * 100;
+      const order = same ? '两个方案单价相同' : '方案 ' + cheaper + ' 单价更低';
       return {
         text: order,
-        detail: 'A ¥' + unitPriceFormat.format(first) + ' · B ¥' + unitPriceFormat.format(second) + ' / ' + data.unit,
+        detail: 'A ¥' + unitPriceFormat.format(first) + ' · B ¥' + unitPriceFormat.format(second) + ' / ' + displayUnit
+          + (same ? '' : '（省 ' + percentFormat.format(savePct) + '%）'),
       };
     }
     case 'timesheet': {
       if (!Number.isFinite(data.rate) || !Number.isFinite(data.minutes)) return;
-      return { text: '预估金额 ' + money(Math.round(cents(data.rate) * data.minutes / 60)) };
+      const est = money(Math.round(cents(data.rate) * data.minutes / 60));
+      return {
+        text: '预估金额 ' + est,
+        ...(data.billed === '已结算' ? { detail: '已计入结算' } : {}),
+      };
     }
     case 'split': {
       if (!Number.isInteger(data.people) || data.people < 2 || !Number.isFinite(data.amount)) return;
@@ -118,11 +204,57 @@ function recordInsight(kind, data, today) {
       if (!(data.target > 0) || !Number.isFinite(data.saved)) return;
       const saved = cents(data.saved);
       const target = cents(data.target);
+      const remaining = Math.max(0, target - saved);
       const progress = Math.min(100, saved / target * 100);
+      let detail = '剩余 ' + money(remaining);
+      if (remaining > 0 && data.date && today) {
+        const days = calendarDays(today, data.date);
+        if (Number.isFinite(days) && days > 0) {
+          const months = Math.max(1, Math.ceil(days / 30));
+          detail += ' · 约需 ' + money(Math.ceil(remaining / months)) + ' / 月';
+        }
+      }
       return {
         text: saved >= target ? '已达成储蓄目标' : '已存 ' + percentFormat.format(progress) + '%',
-        detail: '剩余 ' + money(Math.max(0, target - saved)),
+        detail,
         progress,
+      };
+    }
+    case 'invoice': {
+      if (!Number.isFinite(data.amount)) return;
+      const total = cents(data.amount);
+      const paid = Math.min(total, cents(data.paidAmount || 0));
+      const remaining = Math.max(0, total - paid);
+      const progress = total > 0 ? Math.min(100, paid / total * 100) : 0;
+      return {
+        text: remaining === 0 ? '已全额收齐' : '待收余额 ' + money(remaining),
+        detail: '已收 ' + money(paid) + ' / 总额 ' + money(total),
+        progress,
+      };
+    }
+    case 'vehicle-fuel': {
+      if (!(data.litres > 0) || !(data.odometer > 0)) return;
+      const vehicleKey = data.vehicle || '';
+      const earlier = (allRecords ?? [])
+        .map((r) => r.data ?? r)
+        .filter((item) => (item.vehicle || '') === vehicleKey && item.kind === '加油' && item.odometer > 0 && item.odometer < data.odometer)
+        .sort((a, b) => b.odometer - a.odometer)[0];
+      if (!earlier) return;
+      const km = data.odometer - earlier.odometer;
+      if (!(km > 0)) return;
+      const lPer100 = (data.litres / km) * 100;
+      const costPerKm = Number.isFinite(data.amount) ? data.amount / km : null;
+      return {
+        text: '百公里油耗 ' + percentFormat.format(lPer100) + ' L',
+        detail: '行驶 ' + km + ' 公里' + (costPerKm !== null ? ' · ¥' + unitPriceFormat.format(costPerKm) + ' / 公里' : ''),
+      };
+    }
+    case 'training-volume': {
+      if (!(data.sets > 0 && data.reps > 0 && data.weightKg > 0)) return;
+      const volume = Math.round(data.sets * data.reps * data.weightKg);
+      return {
+        text: '本次容量 ' + volume + ' kg',
+        detail: data.sets + ' 组 × ' + data.reps + ' 次 × ' + data.weightKg + ' kg',
       };
     }
   }
@@ -134,12 +266,17 @@ const fields = definition.fields.map(field => ({ ...field, input: document.getEl
 const list = document.getElementById('record-list');
 const summary = document.getElementById('record-summary');
 const summaryGroups = document.getElementById('summary-groups');
+const inboxBox = document.getElementById('app-inbox');
+const decisionsBox = document.getElementById('app-decisions');
+const recipeBar = document.getElementById('recipe-bar');
+const toolbarExtras = document.getElementById('list-extras');
 const heading = document.getElementById('form-heading');
 const save = document.getElementById('save-record');
 const cancel = document.getElementById('cancel-edit');
 const search = document.getElementById('record-search');
 const revealed = new Set();
 let editing = null;
+let pendingCreateDraft = null;
 let filter = 'all';
 
 function statusOf(record) {
@@ -149,7 +286,15 @@ function statusOf(record) {
 }
 
 function isDone(record) {
-  return definition.status && statusOf(record) === definition.status.values.length - 1;
+  if (!definition.status) return false;
+  const doneValues = definition.status.doneValues ?? [definition.status.values[definition.status.values.length - 1]];
+  return doneValues.includes(record.data.status);
+}
+
+function isUpcomingDue(record, today, soonDate) {
+  if (!definition.due || isDone(record)) return false;
+  const val = record.data[definition.due];
+  return Boolean(val && val <= soonDate);
 }
 
 function format(value) {
@@ -157,18 +302,42 @@ function format(value) {
   return spec.unit ? new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 }).format(value) + ' ' + spec.unit : money(value);
 }
 
-function renderSummary(records, today) {
+function renderRecipesBar() {
+  if (!recipeBar || !Array.isArray(definition.recipes) || !definition.recipes.length) return;
+  recipeBar.replaceChildren();
+  recipeBar.hidden = !app.bridge.hosted;
+  if (!app.bridge.hosted) return;
+  for (const recipe of definition.recipes) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'seg-btn';
+    btn.dataset.write = '';
+    btn.textContent = '✦ ' + recipe.title;
+    btn.addEventListener('click', () => app.run(async () => {
+      await app.bridge.runRecipe(recipe.id, { collection: definition.collection });
+      app.refresh();
+    }, '执行 AI 动作失败'));
+    recipeBar.append(btn);
+  }
+}
+
+function renderSummary(records, today, soonDate) {
   const spec = definition.summary;
   const done = records.filter(isDone).length;
-  const due = definition.due
-    ? records.filter(record => !isDone(record) && record.data[definition.due] && record.data[definition.due] <= today).length
+  const upcoming = definition.due ? records.filter(r => isUpcomingDue(r, today, soonDate)).length : 0;
+  const dueReview = definition.flashcards
+    ? records.filter(r => !r.data.nextReview || r.data.nextReview <= today).length
     : 0;
   summaryGroups.replaceChildren();
   summaryGroups.hidden = true;
   if (!spec) {
-    summary.textContent = definition.status
-      ? '共 ' + records.length + ' 项 · 已完成 ' + done + ' 项' + (due ? ' · ' + due + ' 项待处理' : '')
-      : '共 ' + records.length + ' 条记录';
+    if (definition.flashcards) {
+      summary.textContent = '共 ' + records.length + ' 张卡片 · 今日待复习 ' + dueReview + ' 张 · 已掌握 ' + done + ' 张';
+    } else {
+      summary.textContent = definition.status
+        ? '共 ' + records.length + ' 项 · 已完成 ' + done + ' 项' + (upcoming ? ' · ' + upcoming + ' 项近期到期' : '')
+        : '共 ' + records.length + ' 条记录';
+    }
     return;
   }
   const scoped = records.filter(record => (!spec.outstanding || !isDone(record))
@@ -178,7 +347,9 @@ function renderSummary(records, today) {
   for (const record of scoped) {
     const amount = Number(record.data[spec.field]);
     if (!Number.isFinite(amount)) continue;
-    const value = spec.unit ? amount : cents(amount);
+    const paidOffset = spec.subtractField ? Math.min(amount, Math.max(0, Number(record.data[spec.subtractField]) || 0)) : 0;
+    const net = Math.max(0, amount - paidOffset);
+    const value = spec.unit ? net : cents(net);
     sum += value;
     if (spec.group) {
       const key = record.data[spec.group] || '其他';
@@ -186,7 +357,8 @@ function renderSummary(records, today) {
     }
   }
   if (spec.average && scoped.length) sum /= scoped.length;
-  summary.textContent = spec.label + ' ' + format(sum) + ' · ' + scoped.length + ' 条记录';
+  summary.textContent = spec.label + ' ' + format(sum) + ' · ' + scoped.length + ' 条记录'
+    + (upcoming ? ' · ' + upcoming + ' 项近期到期' : '');
   summaryGroups.hidden = !totals.size;
   for (const [label, value] of [...totals].sort((first, second) => second[1] - first[1])) {
     const item = document.createElement('li');
@@ -200,23 +372,64 @@ function renderSummary(records, today) {
   }
 }
 
+function renderToolbarExtras(records) {
+  if (!toolbarExtras) return;
+  toolbarExtras.replaceChildren();
+  if (definition.clearDone) {
+    const doneItems = records.filter(isDone);
+    if (doneItems.length) {
+      const btn = action('清除已完成 (' + doneItems.length + ')', '清除已完成记录', 'clear-done', () => app.run(async () => {
+        for (const rec of doneItems) await app.remove(definition.collection, rec);
+      }));
+      toolbarExtras.append(btn);
+    }
+  }
+  if (definition.resetAllStatus && definition.status) {
+    const doneItems = records.filter(isDone);
+    if (doneItems.length) {
+      const firstStatus = definition.status.values[0];
+      const btn = action('一键重置全部为' + firstStatus, '重置全部状态', 'reset-all-status', () => app.run(async () => {
+        for (const rec of doneItems) {
+          await app.upsert(definition.collection, {
+            recordId: rec.recordId,
+            expectedVersion: rec.version,
+            data: { ...rec.data, status: firstStatus },
+          });
+        }
+      }));
+      toolbarExtras.append(btn);
+    }
+  }
+  toolbarExtras.hidden = toolbarExtras.childElementCount === 0;
+}
+
 function render() {
   const today = localDate();
+  const soonDate = localDate(definition.dueWindowDays ?? 7);
   const records = app.records(definition.collection);
-  renderSummary(records, today);
+  renderInboxBanner(inboxBox, app, definition.collection, 'title');
+  renderDecisionsBanner(decisionsBox, app);
+  renderRecipesBar();
+  renderSummary(records, today, soonDate);
+  renderToolbarExtras(records);
+
   const query = search?.value.trim().toLocaleLowerCase();
   const visible = records.filter(record => {
     if (query && !fields.some(field => !(definition.flashcards && field.key === 'answer')
       && String(record.data[field.key] ?? '').toLocaleLowerCase().includes(query))) return false;
     if (filter === 'open') return !isDone(record);
     if (filter === 'done') return isDone(record);
-    if (filter === 'due') return !isDone(record) && record.data[definition.due] && record.data[definition.due] <= today;
+    if (filter === 'due') return isUpcomingDue(record, today, soonDate);
+    if (filter === 'review') return !record.data.nextReview || record.data.nextReview <= today;
     return true;
   });
+
   const dateKey = definition.due || definition.dateSort;
   if (definition.insight === 'annual') {
     const next = record => record.data.date ? nextAnniversary(record.data.date, today) : '9999';
     visible.sort((first, second) => next(first).localeCompare(next(second)));
+  } else if (definition.flashcards) {
+    visible.sort((a, b) => (a.data.nextReview || '0000').localeCompare(b.data.nextReview || '0000'));
   } else if (dateKey) {
     const direction = definition.newestFirst ? -1 : 1;
     visible.sort((first, second) => Number(Boolean(isDone(first))) - Number(Boolean(isDone(second)))
@@ -224,6 +437,7 @@ function render() {
       || (definition.timeSort
         ? (first.data[definition.timeSort] || '24:00').localeCompare(second.data[definition.timeSort] || '24:00') : 0));
   }
+
   list.replaceChildren();
   if (!visible.length) {
     showEmpty(list, records.length ? '此筛选下暂无记录。' : definition.empty);
@@ -231,7 +445,7 @@ function render() {
   }
 
   if (!definition.group) {
-    for (const record of visible) list.append(renderRecord(record, today));
+    for (const record of visible) list.append(renderRecord(record, today, soonDate, records));
     return;
   }
   const groups = new Map();
@@ -246,14 +460,14 @@ function render() {
       groups.set(label, group);
       list.append(group);
     }
-    groups.get(label).append(renderRecord(record, today));
+    groups.get(label).append(renderRecord(record, today, soonDate, records));
   }
 }
 
-function action(label, title, id, handler) {
+function action(label, title, id, handler, extraClass = '') {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'seg-btn';
+  button.className = 'seg-btn' + (extraClass ? ' ' + extraClass : '');
   button.dataset.write = '';
   button.dataset.xopcTestId = id;
   button.textContent = label;
@@ -262,23 +476,24 @@ function action(label, title, id, handler) {
   return button;
 }
 
-function renderRecord(record, today) {
+function renderRecord(record, today, soonDate, allRecords) {
   const { recordId, data } = record;
   const card = document.createElement('article');
   card.className = 'item item-col';
   const top = document.createElement('div');
   top.className = 'row';
   const name = document.createElement('h3');
-  name.textContent = data.title;
+  name.textContent = data.title || data.date || '未命名记录';
   const controls = document.createElement('div');
   controls.className = 'seg';
-  controls.append(action('编辑', '编辑 ' + data.title, 'edit-' + recordId, () => {
+  controls.append(action('编辑', '编辑 ' + name.textContent, 'edit-' + recordId, () => {
     editing = record;
+    pendingCreateDraft = null;
     for (const field of fields) field.input.value = data[field.key] ?? '';
     syncEditor();
     fields[0].input.focus();
   }));
-  controls.append(removeButton('delete-' + recordId, '删除 ' + data.title, () => app.run(async () => {
+  controls.append(removeButton('delete-' + recordId, '删除 ' + name.textContent, () => app.run(async () => {
     await app.remove(definition.collection, record);
     if (editing?.recordId === recordId) resetEditor();
   })));
@@ -295,14 +510,59 @@ function renderRecord(record, today) {
     const label = document.createElement('dt');
     const content = document.createElement('dd');
     label.textContent = field.label;
-    content.textContent = field.key === 'amount' ? money(cents(value)) : String(value);
+    if (field.input === 'url') {
+      const safe = safeHttpUrl(String(value));
+      if (safe) {
+        const anchor = document.createElement('a');
+        anchor.href = safe;
+        anchor.target = '_blank';
+        anchor.rel = 'noopener noreferrer';
+        anchor.className = 'link-out';
+        anchor.textContent = safe.replace(/^https?:\/\//, '').slice(0, 64);
+        content.append(anchor);
+      } else {
+        content.textContent = String(value);
+      }
+    } else if (field.copyable) {
+      const chip = document.createElement('span');
+      chip.className = 'code-chip';
+      chip.textContent = String(value);
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'seg-btn';
+      copyBtn.textContent = '复制';
+      copyBtn.addEventListener('click', () => copyText(String(value), copyBtn));
+      content.append(chip, ' ', copyBtn);
+    } else if (field.money || field.key === 'amount' || field.key === 'paidAmount') {
+      content.textContent = money(cents(Number(value)));
+    } else {
+      content.textContent = String(value);
+    }
     fieldRow.append(label, content);
     detail.append(fieldRow);
+  }
+  if (data.lastCompletedDate) {
+    const histRow = document.createElement('div');
+    const dt = document.createElement('dt');
+    const dd = document.createElement('dd');
+    dt.textContent = '完成留痕';
+    dd.textContent = '上次 ' + data.lastCompletedDate + (data.completedCount ? ' · 累计 ' + data.completedCount + ' 次' : '');
+    histRow.append(dt, dd);
+    detail.append(histRow);
+  }
+  if (definition.flashcards && data.nextReview) {
+    const revRow = document.createElement('div');
+    const dt = document.createElement('dt');
+    const dd = document.createElement('dd');
+    dt.textContent = '下次复习';
+    dd.textContent = data.nextReview <= today ? '今日到期（' + data.nextReview + '）' : data.nextReview;
+    revRow.append(dt, dd);
+    detail.append(revRow);
   }
   if (detail.childElementCount) card.append(detail);
 
   if (definition.insight) {
-    const insight = recordInsight(definition.insight, data, today);
+    const insight = recordInsight(definition.insight, data, today, allRecords);
     if (insight) {
       const result = document.createElement('div');
       result.className = 'record-insight';
@@ -321,46 +581,144 @@ function renderRecord(record, today) {
         progress.className = 'record-progress';
         progress.max = 100;
         progress.value = insight.progress;
-        progress.setAttribute('aria-label', data.title + '的储蓄进度');
+        progress.setAttribute('aria-label', name.textContent + '的进度');
         result.append(progress);
       }
       card.append(result);
     }
   }
 
+  if (definition.quickDelta) {
+    const { field: deltaField, steps, min = 0 } = definition.quickDelta;
+    const bar = document.createElement('div');
+    bar.className = 'seg';
+    for (const step of steps) {
+      const sign = step > 0 ? '+' : '';
+      bar.append(action(sign + step, name.textContent + ' ' + sign + step, 'delta-' + recordId + '-' + step, () => app.run(async () => {
+        const current = Number(data[deltaField]) || 0;
+        const nextVal = Math.max(min, Math.round((current + step) * 100) / 100);
+        await app.upsert(definition.collection, {
+          recordId,
+          expectedVersion: record.version,
+          data: { ...data, [deltaField]: nextVal },
+        });
+      })));
+    }
+    card.append(bar);
+  }
+
   if (definition.status) {
     const footer = document.createElement('div');
     footer.className = 'row record-footer';
-    const status = statusOf(record);
-    const values = definition.status.values;
-    const next = values[(status + 1) % values.length];
-    const interval = Number(data[definition.repeat]);
-    const repeats = isDone(record) && Number.isInteger(interval) && interval >= 1 && interval <= 365;
+    const currentStatus = data.status || definition.status.values[0];
     const badge = document.createElement('span');
-    const date = definition.due && data[definition.due];
-    const warning = !isDone(record) && date && date <= today;
-    badge.className = 'badge' + (isDone(record) ? ' success' : warning ? ' warning' : '');
-    badge.textContent = values[status];
+    const dueVal = definition.due && data[definition.due];
+    const overdue = !isDone(record) && dueVal && dueVal < today;
+    const dueSoon = !isDone(record) && dueVal && dueVal >= today && dueVal <= soonDate;
+    badge.className = 'badge' + (isDone(record) ? ' success' : overdue ? ' danger' : dueSoon ? ' warning' : '');
+    badge.textContent = currentStatus + (overdue ? ' · 已逾期' : dueSoon ? ' · 即将到期' : '');
+
     const actions = document.createElement('div');
     actions.className = 'seg';
+
     if (definition.flashcards) {
-      const flip = action(revealed.has(recordId) ? '遮住答案' : '翻看答案', '翻转 ' + data.title, 'flip-' + recordId, () => {
+      const flip = action(revealed.has(recordId) ? '遮住答案' : '翻看答案', '翻转 ' + name.textContent, 'flip-' + recordId, () => {
         if (revealed.has(recordId)) revealed.delete(recordId);
         else revealed.add(recordId);
         app.redraw();
       });
       flip.setAttribute('aria-pressed', String(revealed.has(recordId)));
       actions.append(flip);
+      if (revealed.has(recordId)) {
+        for (const [rating, lbl, cls] of [['forgot', '忘了(1天)', 'danger'], ['hard', '模糊', ''], ['good', '记住了', 'success']]) {
+          actions.append(action(lbl, name.textContent + ' · ' + lbl, 'srs-' + rating + '-' + recordId, () => app.run(async () => {
+            const sched = nextSrsSchedule(data.srsStep, rating, today);
+            revealed.delete(recordId);
+            await app.upsert(definition.collection, {
+              recordId,
+              expectedVersion: record.version,
+              data: {
+                ...data,
+                status: rating === 'good' && sched.srsStep >= 2 ? '已掌握' : '待复习',
+                srsStep: sched.srsStep,
+                nextReview: sched.nextReview,
+                lastCompletedDate: today,
+                completedCount: (Number(data.completedCount) || 0) + 1,
+              },
+            });
+          }), cls));
+        }
+      }
+    } else if (definition.status.transitions && definition.status.transitions[currentStatus]) {
+      for (const tr of definition.status.transitions[currentStatus]) {
+        actions.append(action(tr.label, name.textContent + ' · ' + tr.label, 'status-' + recordId + '-' + tr.to, () => app.run(async () => {
+          await app.upsert(definition.collection, {
+            recordId,
+            expectedVersion: record.version,
+            data: { ...data, status: tr.to },
+          });
+          if (editing?.recordId === recordId) resetEditor();
+        }), tr.tone || ''));
+      }
+    } else if (definition.status.pick) {
+      for (const option of definition.status.values) {
+        if (option === currentStatus) continue;
+        actions.append(action(option, name.textContent + ' · ' + option, 'status-' + recordId + '-' + option, () => app.run(async () => {
+          await app.upsert(definition.collection, {
+            recordId,
+            expectedVersion: record.version,
+            data: { ...data, status: option },
+          });
+          if (editing?.recordId === recordId) resetEditor();
+        })));
+      }
+    } else {
+      const idx = statusOf(record);
+      const values = definition.status.values;
+      const interval = Number(data[definition.repeat]);
+      const hasRepeat = Boolean(definition.repeat && Number.isInteger(interval) && interval >= 1 && interval <= 365);
+      if (hasRepeat && !isDone(record)) {
+        actions.append(action('完成并排下次', name.textContent + ' · 完成并排下次', 'status-' + recordId, () => app.run(async () => {
+          await app.upsert(definition.collection, {
+            recordId,
+            expectedVersion: record.version,
+            data: {
+              ...data,
+              status: values[0],
+              [definition.due]: localDate(interval),
+              ...(definition.lastDoneField ? { [definition.lastDoneField]: today } : {}),
+              lastCompletedDate: today,
+              completedCount: (Number(data.completedCount) || 0) + 1,
+            },
+          });
+          if (editing?.recordId === recordId) resetEditor();
+        }), 'primary'));
+      } else if (isDone(record)) {
+        actions.append(action('重新打开', name.textContent + ' · 重新打开', 'status-' + recordId, () => app.run(async () => {
+          await app.upsert(definition.collection, {
+            recordId,
+            expectedVersion: record.version,
+            data: { ...data, status: values[0] },
+          });
+          if (editing?.recordId === recordId) resetEditor();
+        })));
+      } else {
+        const next = values[idx + 1];
+        actions.append(action('标为' + next, name.textContent + ' · 标为' + next, 'status-' + recordId, () => app.run(async () => {
+          await app.upsert(definition.collection, {
+            recordId,
+            expectedVersion: record.version,
+            data: {
+              ...data,
+              status: next,
+              ...(idx + 1 === values.length - 1 ? { lastCompletedDate: today, completedCount: (Number(data.completedCount) || 0) + 1 } : {}),
+            },
+          });
+          if (editing?.recordId === recordId) resetEditor();
+        }), idx + 1 === values.length - 1 ? 'success' : ''));
+      }
     }
-    const label = repeats ? '排下次' : '标为' + next;
-    actions.append(action(label, data.title + ' · ' + label, 'status-' + recordId, () => app.run(async () => {
-      await app.upsert(definition.collection, {
-        recordId,
-        expectedVersion: record.version,
-        data: { ...data, status: next, ...(repeats ? { [definition.due]: localDate(interval) } : {}) },
-      });
-      if (editing?.recordId === recordId) resetEditor();
-    })));
+
     footer.append(badge, actions);
     card.append(footer);
   }
@@ -375,6 +733,7 @@ function syncEditor() {
 
 function resetEditor() {
   editing = null;
+  pendingCreateDraft = null;
   for (const field of fields) {
     field.input.value = field.today ? localDate() : field.values?.[0] ?? '';
   }
@@ -389,13 +748,51 @@ bindFields(save, fields.map(field => field.input), () => app.run(async () => {
     const { value } = field.input;
     if (field.required && !value.trim()) throw new Error('请填写' + field.label);
     if (!value.trim()) delete data[field.key];
-    else data[field.key] = field.type === 'number' ? field.input.valueAsNumber : value.trim();
+    else if (field.input === 'url') {
+      const safe = safeHttpUrl(value);
+      if (!safe) throw new Error(field.label + '需为 http 或 https 链接');
+      data[field.key] = safe;
+    } else {
+      data[field.key] = field.type === 'number' ? field.input.valueAsNumber : value.trim();
+    }
+  }
+  if (!data.title && definition.autoTitleFrom) {
+    const parts = definition.autoTitleFrom.map(k => data[k]).filter(Boolean);
+    data.title = parts.length ? String(parts.join(' · ')).slice(0, 60) : (data.date || localDate());
+  }
+  if (definition.autoSleepHours && !Number.isFinite(data.hours) && data.bedtime && data.wakeTime) {
+    const computed = computeSleepHours(data.bedtime, data.wakeTime);
+    if (computed !== null) data.hours = computed;
+  }
+  if (definition.uniqueBy && !record) {
+    const keyVals = definition.uniqueBy.map(k => String(data[k] ?? '').trim().toLowerCase());
+    if (keyVals.every(Boolean)) {
+      const dup = app.records(definition.collection).find(existing =>
+        definition.uniqueBy.every((k, i) => String(existing.data[k] ?? '').trim().toLowerCase() === keyVals[i]),
+      );
+      if (dup) throw new Error('已存在相同编号/系列的记录：' + dup.data.title);
+    }
   }
   if (!record && definition.status) data.status = definition.status.values[0];
+
+  const draftSignature = JSON.stringify(data);
+  if (!record) {
+    if (!pendingCreateDraft || pendingCreateDraft.signature !== draftSignature) {
+      pendingCreateDraft = {
+        signature: draftSignature,
+        recordId: newClientId('rec'),
+        clientMutationId: newClientId('mut'),
+      };
+    }
+  }
+
   await app.upsert(definition.collection, {
     data,
-    ...(record ? { recordId: record.recordId, expectedVersion: record.version } : {}),
+    ...(record
+      ? { recordId: record.recordId, expectedVersion: record.version }
+      : { recordId: pendingCreateDraft.recordId, clientMutationId: pendingCreateDraft.clientMutationId }),
   });
+
   const editsWhileSaving = fields.map((field, index) => field.input.value === submitted[index] ? null : field.input.value);
   resetEditor();
   fields.forEach((field, index) => {
@@ -409,6 +806,7 @@ bindFields(save, fields.map(field => field.input), () => app.run(async () => {
     app.redraw();
   }
 }));
+
 cancel.addEventListener('click', resetEditor);
 bindSegments('[data-filter]', button => {
   filter = button.dataset.filter;
@@ -416,7 +814,7 @@ bindSegments('[data-filter]', button => {
 });
 search?.addEventListener('input', app.redraw);
 resetEditor();
-if (definition.due || definition.summary?.date || definition.insight === 'annual' || definition.insight === 'countdown') {
+if (definition.due || definition.summary?.date || definition.insight === 'annual' || definition.insight === 'countdown' || definition.flashcards) {
   watchLocalDay(app.redraw);
 }
 if (definition.timer) initializeSessionTimer(definition.timer);

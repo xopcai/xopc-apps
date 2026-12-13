@@ -1,9 +1,9 @@
 {
   "id": "mindful-minutes",
   "name": "静心计时",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "选择一段静心时间，暂停或继续，结束后保存练习记录。",
+  "description": "持久化静心倒计时，内置 3/5/10/15 分钟预设与吸呼节拍引导圈，切走页面不断档。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "静心计时",
-      "description": "选择一段静心时间，暂停或继续，结束后保存练习记录。"
+      "description": "持久化静心倒计时，内置 3/5/10/15 分钟预设与吸呼节拍引导圈，切走页面不断档。"
     },
     "en": {
       "displayName": "Quiet Minutes",
-      "description": "Set a quiet timer, pause or resume it, and retain completed sessions."
+      "description": "Persistent mindfulness timer with quick presets and visual breathing guide ring."
     }
   },
   "ui": {
@@ -38,21 +38,25 @@
         "fields": [
           {
             "key": "title",
+            "label": "练习名称",
             "type": "string",
             "required": true
           },
           {
             "key": "date",
+            "label": "练习日期",
             "type": "date",
             "required": true
           },
           {
             "key": "minutes",
+            "label": "时长（分钟）",
             "type": "number",
             "required": true
           },
           {
             "key": "note",
+            "label": "练习感受",
             "type": "string"
           }
         ]
@@ -60,6 +64,6 @@
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

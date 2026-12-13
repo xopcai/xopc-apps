@@ -31,10 +31,11 @@ function emit(path, content) {
 
 function fieldMarkup(field) {
   const id = 'field-' + field.key;
-  const flags = 'id="' + id + '" data-xopc-test-id="' + id + '"' + (field.required ? ' required' : '');
+  const flags = 'id="' + id + '" data-xopc-test-id="' + id + '"' + (field.required ? ' required' : '')
+    + (field.placeholder ? ' placeholder="' + escape(field.placeholder) + '"' : '');
   let control;
   if (field.multiline) {
-    control = '<textarea ' + flags + ' rows="2" maxlength="1000"></textarea>';
+    control = '<textarea ' + flags + ' rows="' + (field.rows ?? 2) + '" maxlength="' + (field.maxlength ?? 2000) + '"></textarea>';
   } else if (field.type === 'enum') {
     control = '<select ' + flags + '>' + field.values.map(value => '<option>' + escape(value) + '</option>').join('') + '</select>';
   } else if (field.type === 'number') {
@@ -44,20 +45,28 @@ function fieldMarkup(field) {
     control = '<input ' + flags + ' type="date" max="9999-12-31" />';
   } else if (field.input === 'time') {
     control = '<input ' + flags + ' type="time" />';
+  } else if (field.input === 'url') {
+    control = '<input ' + flags + ' type="url" maxlength="2000" />';
   } else {
-    control = '<input ' + flags + ' type="text" maxlength="160" />';
+    control = '<input ' + flags + ' type="text" maxlength="' + (field.maxlength ?? 200) + '" />';
   }
-  return '        <label class="field' + (field.key === 'title' || field.multiline ? ' wide' : '') + '"><span>'
+  return '        <label class="field' + (field.key === 'title' || field.multiline || field.wide ? ' wide' : '') + '"><span>'
     + escape(field.label) + '</span>' + control + '</label>';
 }
 
 function timerMarkup(spec) {
   if (!spec) return '';
+  const breath = spec.breathing
+    ? '\n      <div id="timer-breath-ring" class="breath-ring" aria-hidden="true" hidden>吸气</div>'
+    : '';
+  const presets = Array.isArray(spec.presets) && spec.presets.length
+    ? '\n      <div id="timer-presets" class="seg" role="group" aria-label="快捷时长"></div>'
+    : '';
   return `    <section class="card form-stack" aria-label="${escape(spec.title)}">
       <div class="row">
         <p id="timer-display" class="timer-display" aria-label="剩余时间">00:00</p>
         <p id="timer-status" class="muted" role="status"></p>
-      </div>
+      </div>${breath}${presets}
       <div class="input-row">
         <label class="field wide">
           <span>本次主题</span>
@@ -80,14 +89,18 @@ function timerMarkup(spec) {
 function renderIndex(definition) {
   const [title] = definition.names;
   const search = definition.search
-    ? '<label class="field record-search"><span>搜索记录</span><input id="record-search" type="search" /></label>'
+    ? '<label class="field record-search"><span>搜索记录</span><input id="record-search" type="search" placeholder="输入关键词搜索…" /></label>'
     : '';
   const filters = [['all', '全部']];
+  if (definition.flashcards) filters.push(['review', '今日待复习']);
   if (definition.status) filters.push(['open', '进行中'], ['done', '已完成']);
-  if (definition.due) filters.splice(2, 0, ['due', '到期待处理']);
+  if (definition.due) filters.splice(2, 0, ['due', '即将到期']);
   const buttons = filters.length > 1 ? '<div class="seg" role="group" aria-label="筛选">'
     + filters.map(([key, label]) => '<button type="button" class="seg-btn" data-filter="' + key + '" aria-pressed="' + (key === 'all') + '">' + label + '</button>').join('')
     + '</div>' : '';
+  const recipesEl = Array.isArray(definition.recipes) && definition.recipes.length
+    ? '\n      <div id="recipe-bar" class="recipe-bar" hidden></div>'
+    : '';
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -103,13 +116,15 @@ function renderIndex(definition) {
     <header class="hero">
       <h1>${escape(title)}</h1>
       <p id="record-summary" class="muted summary" aria-live="polite"></p>
-      <ul id="summary-groups" class="record-summary-groups" hidden></ul>
+      <ul id="summary-groups" class="record-summary-groups" hidden></ul>${recipesEl}
     </header>
     <p id="app-demo" class="caption" hidden>独立预览 · 记录仅在本页保留</p>
     <section id="app-error" class="card status error" hidden>
       <p id="app-error-message" role="alert"></p>
       <button id="app-retry" type="button" class="seg-btn">重新读取</button>
     </section>
+    <section id="app-decisions" class="card decision-card" hidden></section>
+    <section id="app-inbox" class="card inbox-card" hidden></section>
     <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
 ${timerMarkup(definition.timer)}
     <section class="card form-stack" aria-labelledby="form-heading">
@@ -124,6 +139,7 @@ ${definition.fields.map(fieldMarkup).join('\n')}
     </section>
     <section class="card" aria-label="记录">
       <div class="row section-head"><h2>记录</h2>${buttons}</div>
+      <div id="list-extras" class="seg section-head" hidden></div>
 ${search}
       <div id="record-list" class="list"></div>
     </section>
@@ -143,37 +159,56 @@ for (const definition of apps) {
   const [title, englishTitle] = definition.names;
   const [description, englishDescription] = definition.description;
   const dir = 'apps/' + definition.id;
-  const dataFields = definition.fields.map(({ key, type, required, values }) => ({
-    key, type, ...(required ? { required } : {}), ...(values ? { values } : {}),
+  const dataFields = definition.fields.map(({ key, label, type, required, values }) => ({
+    key, label, type, ...(required ? { required } : {}), ...(values ? { values } : {}),
   }));
   if (definition.status) {
     const values = definition.status.values;
-    dataFields.push({ key: 'status', type: 'enum', values, default: values[0] });
+    dataFields.push({ key: 'status', label: definition.status.label, type: 'enum', values, default: values[0] });
   }
+  if (definition.repeat) {
+    dataFields.push({ key: 'lastCompletedDate', label: '上次完成日期', type: 'date' });
+    dataFields.push({ key: 'completedCount', label: '累计完成次数', type: 'number' });
+  }
+  if (definition.flashcards) {
+    dataFields.push({ key: 'srsStep', label: '复习阶段', type: 'number' });
+    dataFields.push({ key: 'nextReview', label: '下次复习日期', type: 'date' });
+  }
+
+  const uiManifest = {
+    main: 'ui/index.html',
+    permissions: definition.permissions ?? ['theme', 'storage'],
+    ...(definition.recommendedMobilePin ? { recommendedMobilePin: true } : {}),
+    collections: [{ name: definition.collection, title, fields: dataFields }],
+    ...(definition.feeds?.length ? { feeds: definition.feeds } : {}),
+    ...(definition.recipes?.length ? { recipes: definition.recipes } : {}),
+    ...(definition.memorySlices?.length ? { memorySlices: definition.memorySlices } : {}),
+    ...(definition.surfacing?.length ? { surfacing: definition.surfacing } : {}),
+    ...(definition.widget ? { widget: definition.widget } : {}),
+  };
+
   emit(dir + '/xopc.extension.json', json({
     id: definition.id,
     name: title,
-    version: definition.version ?? '1.0.0',
+    version: definition.version ?? '2.0.0',
     kind: 'utility',
     description,
     branding: { icon: 'assets/icon.png' },
     categories: definition.categories,
-    tags: definition.categories,
+    tags: definition.tags ?? definition.categories,
     localizations: {
       'zh-CN': { displayName: title, description },
       en: { displayName: englishTitle, description: englishDescription },
     },
-    ui: {
-      main: 'ui/index.html',
-      permissions: ['theme', 'storage'],
-      collections: [{ name: definition.collection, title, fields: dataFields }],
-    },
-    engines: { xopc: '>=0.0.106 <1.0.0' },
+    ui: uiManifest,
+    engines: { xopc: '>=0.0.570 <1.0.0' },
   }));
-  const fixture = { title: definition.sample, ...definition.fixture };
+
+  const fixture = { ...(definition.sample ? { title: definition.sample } : {}), ...definition.fixture };
   for (const field of definition.fields) {
     assert(!field.required || field.today || Object.hasOwn(fixture, field.key), 'Missing acceptance value for ' + definition.id + '/' + field.key);
   }
+  const expectedVisible = definition.expectVisible ?? fixture.title ?? Object.values(fixture)[0];
   emit(dir + '/.xopc/acceptance.json', json({
     schemaVersion: 1,
     scenarios: [{
@@ -182,9 +217,9 @@ for (const definition of apps) {
       steps: [
         ...Object.entries(fixture).map(([key, value]) => ({ action: 'fill', target: 'field-' + key, value })),
         { action: 'click', target: 'save-record' },
-        { assert: 'text_visible', text: fixture.title },
+        ...(expectedVisible ? [{ assert: 'text_visible', text: String(expectedVisible) }] : []),
         ...(definition.result ? [{ assert: 'text_visible', text: definition.result }] : []),
-        { assert: 'value_equals', target: 'field-title', value: '' },
+        ...(definition.fields[0]?.key === 'title' ? [{ assert: 'value_equals', target: 'field-title', value: '' }] : []),
       ],
     }, ...(definition.timer ? [{
       id: 'pause-timer',
@@ -206,12 +241,34 @@ for (const definition of apps) {
   emit(dir + '/ui/index.html', renderIndex(definition));
   emit(dir + '/ui/styles.css', styles);
   emit(dir + '/ui/bridge.js', bridge);
-  const { collection, fields, action, empty, status, dateSort, timeSort, newestFirst, due, group, summary,
-    insight, flashcards, repeat, search } = definition;
-  const config = { collection, fields, action, empty, status, dateSort, timeSort, newestFirst, due,
-    group, summary, insight, flashcards, repeat, search, timer: definition.timer };
-  const extras = (definition.insight ? insights + '\n' : '') + (definition.timer ? timer + '\n' : '');
+  const {
+    collection, fields, action, empty, status, dateSort, timeSort, newestFirst, due, dueWindowDays,
+    group, summary, insight, flashcards, repeat, lastDoneField, search, timer: timerSpec,
+    recipes, quickDelta, clearDone, resetAllStatus, uniqueBy, autoTitleFrom, autoSleepHours,
+  } = definition;
+  const config = {
+    collection, fields, action, empty, status, dateSort, timeSort, newestFirst, due, dueWindowDays,
+    group, summary, insight, flashcards, repeat, lastDoneField, search, timer: timerSpec,
+    recipes: recipes?.map(r => ({ id: r.id, title: r.title })),
+    quickDelta, clearDone, resetAllStatus, uniqueBy, autoTitleFrom, autoSleepHours,
+  };
+  const needsInsights = Boolean(definition.insight || definition.flashcards || definition.autoSleepHours);
+  const extras = (needsInsights ? insights + '\n' : '') + (definition.timer ? timer + '\n' : '');
   emit(dir + '/ui/app.js', 'const definition = ' + json(config).trimEnd() + ';\n\n' + extras + source);
+}
+
+const STANDALONE_APPS = [
+  'habit-streak',
+  'hydration-fitness',
+  'meeting-notes',
+  'morning-brief',
+  'reading-list',
+  'subscription-tracker',
+  'travel-budget',
+];
+for (const slug of STANDALONE_APPS) {
+  emit('apps/' + slug + '/ui/styles.css', styles);
+  emit('apps/' + slug + '/ui/bridge.js', bridge);
 }
 
 const iconHashes = new Set();

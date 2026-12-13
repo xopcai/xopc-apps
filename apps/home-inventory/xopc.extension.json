@@ -1,9 +1,9 @@
 {
   "id": "home-inventory",
   "name": "家庭物品清册",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "utility",
-  "description": "登记物品、数量和存放位置，需要时用关键词找回。",
+  "description": "登记物品、别名关键词、保修期与位置，支持 1 秒库存 +/- 微调与全文秒搜。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "家庭物品清册",
-      "description": "登记物品、数量和存放位置，需要时用关键词找回。"
+      "description": "登记物品、别名关键词、保修期与位置，支持 1 秒库存 +/- 微调与全文秒搜。"
     },
     "en": {
       "displayName": "Home Inventory",
-      "description": "Find belongings by name, quantity, and storage location."
+      "description": "Catalog household belongings with search aliases, warranty dates, and 1-tap quantity adjustments."
     }
   },
   "ui": {
@@ -38,24 +38,34 @@
         "fields": [
           {
             "key": "title",
+            "label": "物品",
             "type": "string",
             "required": true
           },
           {
             "key": "location",
+            "label": "存放位置",
             "type": "string",
             "required": true
           },
           {
+            "key": "aliases",
+            "label": "别名或关键词",
+            "type": "string"
+          },
+          {
             "key": "quantity",
+            "label": "数量",
             "type": "number"
           },
           {
-            "key": "bought",
+            "key": "warrantyUntil",
+            "label": "保修到期日",
             "type": "date"
           },
           {
             "key": "note",
+            "label": "备注",
             "type": "string"
           }
         ]
@@ -63,6 +73,6 @@
     ]
   },
   "engines": {
-    "xopc": ">=0.0.106 <1.0.0"
+    "xopc": ">=0.0.570 <1.0.0"
   }
 }

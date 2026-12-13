@@ -2,32 +2,17 @@
   "schemaVersion": 1,
   "scenarios": [
     {
-      "id": "save-record",
-      "name": "Save a Meeting Follow-up Notes record",
+      "id": "create-meeting-with-actions",
+      "name": "Save a meeting and split multiple action items",
       "steps": [
-        {
-          "action": "fill",
-          "target": "field-title",
-          "value": "项目开工会"
-        },
-        {
-          "action": "fill",
-          "target": "field-decisions",
-          "value": "先输出原型，再安排评审。"
-        },
-        {
-          "action": "click",
-          "target": "save-record"
-        },
-        {
-          "assert": "text_visible",
-          "text": "项目开工会"
-        },
-        {
-          "assert": "value_equals",
-          "target": "field-title",
-          "value": ""
-        }
+        { "action": "fill", "target": "meeting-title", "value": "验收：Q3 评审会" },
+        { "action": "fill", "target": "meeting-decisions", "value": "确认首版上线范围与排期" },
+        { "action": "fill", "target": "meeting-actions-bulk", "value": "输出最终原型 @小林 2030-06-20\n确认法务条款 @客户方" },
+        { "action": "click", "target": "save-meeting-btn" },
+        { "assert": "text_visible", "text": "验收：Q3 评审会" },
+        { "assert": "text_visible", "text": "输出最终原型" },
+        { "assert": "text_visible", "text": "确认法务条款" },
+        { "assert": "value_equals", "target": "meeting-title", "value": "" }
       ]
     }
   ]

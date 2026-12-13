@@ -1,8 +1,8 @@
 # 训练日志 / Training Log
 
-按次记录训练项目、组数、次数和时长，回顾本月训练量。
+记录专项训练动作、负重、组数与次数，自动计算单次训练容量并汇总本月训练量。
 
-Log sets, reps, and exercise duration and see your monthly training volume.
+Log sets, reps, and weight with automatic training volume calculations and monthly totals.
 
 ## Icon attribution
 
