@@ -1,7 +1,7 @@
 {
   "id": "parcel-log",
   "name": "包裹清单",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "高亮展示取件码与单号（一键复制），预计送达与待取件包裹自动浮现首页。",
   "branding": {
@@ -85,17 +85,6 @@
             "default": "待发货"
           }
         ]
-      }
-    ],
-    "feeds": [
-      {
-        "id": "parcel_capture",
-        "title": "快递通知快捷捕获",
-        "sourceKind": "quick_capture",
-        "targetCollection": "parcels",
-        "matchHint": "从短信或聊天捕获的取件码与运单",
-        "defaultMode": "inbox",
-        "maxItemsPerDay": 30
       }
     ],
     "surfacing": [

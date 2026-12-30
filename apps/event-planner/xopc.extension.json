@@ -1,7 +1,7 @@
 {
   "id": "event-planner",
   "name": "聚会筹备",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "按聚会集中安排负责人、预算、地点与截止日，支持通过协同链接邀请朋友一起认领。",
   "branding": {
@@ -80,17 +80,6 @@
             "default": "待安排"
           }
         ]
-      }
-    ],
-    "feeds": [
-      {
-        "id": "event_guest_inbox",
-        "title": "聚会协同认领收件箱",
-        "sourceKind": "quick_capture",
-        "targetCollection": "event_tasks",
-        "matchHint": "朋友通过分享链接提交的筹备建议",
-        "defaultMode": "inbox",
-        "maxItemsPerDay": 30
       }
     ],
     "surfacing": [

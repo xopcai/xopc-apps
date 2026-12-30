@@ -1,7 +1,7 @@
 {
   "id": "gift-planner",
   "name": "礼物计划",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "记录亲友礼物灵感、商品链接、预算与实际花费，临近需要日期前 7 天自动提醒。",
   "branding": {
@@ -84,17 +84,6 @@
             "default": "想法"
           }
         ]
-      }
-    ],
-    "feeds": [
-      {
-        "id": "gift_clip_inbox",
-        "title": "浏览器商品灵感剪藏",
-        "sourceKind": "quick_capture",
-        "targetCollection": "gifts",
-        "matchHint": "逛网页时一键剪藏的礼物备选",
-        "defaultMode": "inbox",
-        "maxItemsPerDay": 30
       }
     ],
     "surfacing": [

@@ -12,4 +12,6 @@ jobs:
           node-version: 26.12.1
       - run: node scripts/build-catalog.mjs --check
       - run: node --test scripts/record-insights.test.mjs
+      - run: npm install --no-save --ignore-scripts jsdom@29.1.1
+      - run: node --test scripts/workflows.test.cjs
       - run: find apps -path '*/ui/*.js' -print0 | xargs -0 -n1 node --check

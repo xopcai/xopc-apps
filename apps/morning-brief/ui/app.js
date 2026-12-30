@@ -8,28 +8,12 @@ const formLabel = document.getElementById('form-label');
 const list = document.getElementById('list');
 const carryoverCard = document.getElementById('carryover-card');
 const inboxBox = document.getElementById('app-inbox');
-const decisionsBox = document.getElementById('app-decisions');
-const recipeBar = document.getElementById('recipe-bar');
 
 const PRIORITY_RANK = { '高': 0, '中': 1, '低': 2 };
 let filter = 'all';
 let editing = null;
+let selectedTasks = [];
 
-function renderRecipes() {
-  recipeBar.replaceChildren();
-  recipeBar.hidden = !app.bridge.hosted;
-  if (!app.bridge.hosted) return;
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'seg-btn';
-  btn.dataset.write = '';
-  btn.textContent = '✦ AI 梳理今日三件事';
-  btn.addEventListener('click', () => app.run(async () => {
-    await app.bridge.runRecipe('daily_focus_synthesis', { date: localDate() });
-    app.refresh();
-  }, '执行聚焦分析失败'));
-  recipeBar.append(btn);
-}
 
 function renderCarryover(staleItems, today) {
   carryoverCard.replaceChildren();
@@ -96,8 +80,6 @@ function render() {
   document.getElementById('date-badge').textContent = today;
 
   renderInboxBanner(inboxBox, app, 'priorities', 'title');
-  renderDecisionsBanner(decisionsBox, app);
-  renderRecipes();
 
   const all = app.records('priorities');
   const stale = all.filter((r) => !r.data.done && r.data.date && r.data.date < today);
@@ -108,9 +90,10 @@ function render() {
     .sort((a, b) => Number(Boolean(a.data.done)) - Number(Boolean(b.data.done))
       || (PRIORITY_RANK[a.data.priority] ?? 1) - (PRIORITY_RANK[b.data.priority] ?? 1));
 
-  const complete = priorities.filter((record) => record.data.done).length;
-  document.getElementById('summary').textContent = '已完成 ' + complete + ' / ' + priorities.length + ' 项重点任务';
-  const progress = priorities.length ? Math.round(100 * complete / priorities.length) : 0;
+  const complete = priorities.filter((record) => record.data.done).length + selectedTasks.filter(task => task.status === 'completed').length;
+  const total = priorities.length + selectedTasks.length;
+  document.getElementById('summary').textContent = '已完成 ' + complete + ' / ' + total + ' 项重点任务';
+  const progress = total ? Math.round(100 * complete / total) : 0;
   const track = document.getElementById('progress-track');
   track.setAttribute('aria-valuenow', String(progress));
   const fill = document.getElementById('progress-fill');
@@ -120,7 +103,7 @@ function render() {
   const visible = priorities.filter((record) => filter === 'all' || (filter === 'done') === Boolean(record.data.done));
   list.replaceChildren();
   if (!visible.length) {
-    showEmpty(list, priorities.length ? '当前筛选下没有任务。' : '添加今天最重要的一件事。');
+    showEmpty(list, priorities.length ? '当前筛选下没有任务。' : '可在此补充手动重点。');
     return;
   }
   for (const record of visible) {
@@ -204,5 +187,57 @@ bindSegments('[data-filter]', (button) => {
   filter = button.dataset.filter;
   app.redraw();
 });
-watchLocalDay(app.redraw);
+watchLocalDay(() => app.refresh());
+let taskRefresh = 0;
+app.bridge.onRefresh = refreshTasks;
 app.start();
+
+async function refreshTasks() {
+  const seq = ++taskRefresh;
+  const panel = taskToolbar('今日与逾期任务', refreshTasks);
+  const today = localDate();
+  try {
+    const [models, saved] = await Promise.all([listAuthorized('xopc.tasks.list'), workflowValue('taskFocus')]);
+    if (seq !== taskRefresh) return;
+    const focus = new Set(saved?.date === today ? saved.ids : []);
+    const all = models.map(m => m.task);
+    selectedTasks = all.filter(t => focus.has(t.id) && (t.status === 'completed' ||
+      (t.status !== 'cancelled' && t.dueAt != null && localDate(0, new Date(t.dueAt)) <= today)));
+    app.redraw();
+    const tasks = all.filter(t => !['cancelled', 'completed'].includes(t.status) &&
+      t.dueAt != null && localDate(0, new Date(t.dueAt)) <= today);
+    const active = new Set(selectedTasks.map(t => t.id));
+    for (const id of focus) if (!active.has(id)) focus.delete(id);
+    tasks.sort((a, b) => Number(focus.has(b.id)) - Number(focus.has(a.id)) || a.dueAt - b.dueAt);
+    if (!tasks.length) panel.append('授权范围内没有到期任务。可在授权范围中选择会议任务所在的项目。');
+    for (const task of tasks) {
+      const row = document.createElement('div');
+      row.className = 'item item-col';
+      const due = localDate(0, new Date(task.dueAt));
+      const caption = document.createElement('p');
+      caption.className = 'caption';
+      caption.textContent = [(due < today ? '逾期 · ' : '今天 · ') + due,
+        task.body?.startsWith('来源会议：') ? task.body.split('\n')[0] : ''].filter(Boolean).join(' · ');
+      const actions = document.createElement('div');
+      actions.className = 'seg';
+      const selected = focus.has(task.id);
+      const toggle = taskButton(selected ? '已选为重点' : '选为今日重点', async () => {
+        const next = new Set(focus);
+        if (selected) next.delete(task.id);
+        else next.add(task.id);
+        await workflowValue('taskFocus', { date: today, ids: [...next] });
+        await refreshTasks();
+      });
+      toggle.setAttribute('aria-pressed', String(selected));
+      actions.append(toggle, taskButton('打开任务', () => openTask(task.id)));
+      row.append(task.title, caption, actions);
+      panel.append(row);
+    }
+  } catch {
+    if (seq === taskRefresh) {
+      selectedTasks = [];
+      app.redraw();
+      panel.append('无法同步任务，请检查连接和任务读取范围。仍可使用手动重点。');
+    }
+  }
+}

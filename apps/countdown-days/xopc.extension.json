@@ -1,7 +1,7 @@
 {
   "id": "countdown-days",
   "name": "倒数日",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "追踪重要考试、假期、发布日与纪念日的剩余或已过天数，临近 7 天自动浮现首页。",
   "branding": {

@@ -1,9 +1,9 @@
 {
   "id": "decision-log",
   "name": "决策日志",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
-  "description": "记录关键决策、备选方案、预期假设与复查结论，到复查日自动浮现提醒回看。",
+  "description": "记录决策、依据和复查日期。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "决策日志",
-      "description": "记录关键决策、备选方案、预期假设与复查结论，到复查日自动浮现提醒回看。"
+      "description": "记录决策、依据和复查日期。"
     },
     "en": {
       "displayName": "Decision Log",
-      "description": "Log key decisions, expected outcomes, and post-review learnings with due-date surfacing."
+      "description": "Log decisions and review dates."
     }
   },
   "ui": {
@@ -78,20 +78,6 @@
             "default": "待复查"
           }
         ]
-      }
-    ],
-    "recipes": [
-      {
-        "id": "decision_review_prompts",
-        "title": "AI 生成复盘提问卡",
-        "kind": "records_analysis",
-        "targetCollection": "decisions",
-        "description": "针对到期复查的决策生成客观检验问题",
-        "triggers": [
-          "manual"
-        ],
-        "allowedWriteActions": [],
-        "maxCostMicroUsd": 200000
       }
     ],
     "surfacing": [

@@ -1,9 +1,9 @@
 {
   "id": "personal-expenses",
   "name": "日常记账",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
-  "description": "幂等防重记账，按分类汇总本月开支，支持快捷捕获入收件箱与 AI 周度消费洞察。",
+  "description": "按分类汇总本月开支，支持防重保存。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "日常记账",
-      "description": "幂等防重记账，按分类汇总本月开支，支持快捷捕获入收件箱与 AI 周度消费洞察。"
+      "description": "按分类汇总本月开支，支持防重保存。"
     },
     "en": {
       "displayName": "Daily Expenses",
-      "description": "Log everyday expenses with idempotent writes, category totals, quick capture inbox, and AI insights."
+      "description": "Track monthly expenses by category."
     }
   },
   "ui": {
@@ -74,31 +74,6 @@
             "type": "string"
           }
         ]
-      }
-    ],
-    "feeds": [
-      {
-        "id": "expense_capture",
-        "title": "快捷语音/聊天记账",
-        "sourceKind": "quick_capture",
-        "targetCollection": "expenses",
-        "matchHint": "聊天或快捷捕获的一句话记账",
-        "defaultMode": "inbox",
-        "maxItemsPerDay": 30
-      }
-    ],
-    "recipes": [
-      {
-        "id": "expense_weekly_insight",
-        "title": "AI 分析本月开销",
-        "kind": "records_analysis",
-        "targetCollection": "expenses",
-        "description": "分析本月各类目支出占比与异常波动",
-        "triggers": [
-          "manual"
-        ],
-        "allowedWriteActions": [],
-        "maxCostMicroUsd": 200000
       }
     ],
     "memorySlices": [

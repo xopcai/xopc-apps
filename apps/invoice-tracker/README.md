@@ -1,8 +1,8 @@
 # 收款追踪 / Payment Tracker
 
-支持定金/尾款部分回款进度、净待收金额统计、逾期预警与 AI 催款函草稿提案。
+从验收单生成应收款，逐笔登记到账、催收与剩余款项。
 
-Track partial payments, net outstanding receivables, overdue alerts, and reminder drafts.
+Bill approved work and track receipts, reminders and balances.
 
 ## Icon attribution
 

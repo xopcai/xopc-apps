@@ -1,7 +1,7 @@
 {
   "id": "packing-list",
   "name": "出行打包清单",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "按行李分类与旅程整理必带物品，出行结束后可一键重置全部为待装以便下次复用。",
   "branding": {

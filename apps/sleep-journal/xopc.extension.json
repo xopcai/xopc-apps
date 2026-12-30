@@ -1,7 +1,7 @@
 {
   "id": "sleep-journal",
   "name": "睡眠记录",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "支持按入睡/起床时间自动计算睡眠小时数，无强制标题负担，回看本月平均睡眠时长。",
   "branding": {

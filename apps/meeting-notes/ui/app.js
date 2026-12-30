@@ -24,8 +24,6 @@ const actionList = document.getElementById('action-list');
 const meetingList = document.getElementById('meeting-list');
 const clearMeetingFilterBtn = document.getElementById('clear-meeting-filter');
 const inboxBox = document.getElementById('app-inbox');
-const decisionsBox = document.getElementById('app-decisions');
-const recipeBar = document.getElementById('recipe-bar');
 
 let mode = 'meeting';
 let filter = 'open';
@@ -34,7 +32,7 @@ let editingMeeting = null;
 let editingAction = null;
 
 function parseActionLine(rawLine) {
-  let text = rawLine.replace(/^[-*•\d.)\s]+/, '').trim();
+  let text = rawLine.replace(/^\s*(?:[-*•]|\d+[.)、])?\s*/, '').trim();
   if (!text) return null;
   let dueDate;
   const dateMatch = text.match(/\b(\d{4}-\d{2}-\d{2})\b/);
@@ -53,26 +51,32 @@ function parseActionLine(rawLine) {
   return { title: text, owner, dueDate, status };
 }
 
-function renderRecipes() {
-  recipeBar.replaceChildren();
-  recipeBar.hidden = !app.bridge.hosted;
-  if (!app.bridge.hosted) return;
-  for (const [id, label] of [
-    ['extract_meeting_actions', '✦ AI 拆解遗漏行动'],
-    ['draft_followup_pack', '✦ 生成建任务/催办提案'],
-  ]) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'seg-btn';
-    btn.dataset.write = '';
-    btn.textContent = label;
-    btn.addEventListener('click', () => app.run(async () => {
-      await app.bridge.runRecipe(id, { selectedMeetingId });
-      app.refresh();
-    }, '执行 AI 动作失败'));
-    recipeBar.append(btn);
+const actionPreview = document.createElement('div');
+actionPreview.className = 'form-stack';
+actionPreview.setAttribute('aria-live', 'polite');
+meetingActionsBulk.closest('label').after(actionPreview);
+function previewActions() {
+  const lines = meetingActionsBulk.value.split('\n');
+  actionPreview.replaceChildren();
+  actionPreview.hidden = !meetingActionsBulk.value.trim();
+  for (const [index, line] of lines.entries()) {
+    const item = parseActionLine(line);
+    if (!line.trim()) continue;
+    const row = document.createElement('div');
+    row.className = 'row caption';
+    const skip = document.createElement('button');
+    skip.type = 'button';
+    skip.className = 'seg-btn';
+    skip.textContent = '移除';
+    skip.addEventListener('click', () => {
+      meetingActionsBulk.value = lines.filter((_, i) => i !== index).join('\n');
+      previewActions();
+    });
+    row.append(item ? [item.title, item.owner || '待分配', item.dueDate || '日期待定', item.status].join(' · ') : '缺少行动内容，请修改或移除', skip);
+    actionPreview.append(row);
   }
 }
+meetingActionsBulk.addEventListener('input', previewActions);
 
 function syncMeetingOptions(meetings) {
   const current = actionMeeting.value;
@@ -94,21 +98,32 @@ function syncMeetingOptions(meetings) {
   }
 }
 
+function followDate(data) {
+  return data.status === '等对方回复' && data.nextCheckDate ? data.nextCheckDate : data.dueDate;
+}
+
 function render() {
   const today = localDate();
   const soonDate = localDate(3);
   const meetings = app.records('meetings').sort((a, b) => (b.data.date || '').localeCompare(a.data.date || ''));
-  const actions = app.records('action_items');
+  const actions = app.records('action_items').map(record => {
+    const d = record.data;
+    const task = taskState.get(d.taskId);
+    if (!task || task.status === 'unavailable') return record;
+    const field = d.taskKind === 'check' ? 'nextCheckDate' : 'dueDate';
+    return { ...record, data: { ...d,
+      [field]: task.dueAt == null ? undefined : localDate(0, new Date(task.dueAt)),
+      ...(d.taskKind === 'own' && task.status === 'completed' ? { status: '已完成' } : {}),
+    } };
+  });
   const query = searchInput.value.trim().toLowerCase();
 
   renderInboxBanner(inboxBox, app, 'action_items', 'title');
-  renderDecisionsBanner(decisionsBox, app);
-  renderRecipes();
   syncMeetingOptions(meetings);
 
   const openActions = actions.filter((a) => a.data.status !== '已完成');
   const waitingActions = actions.filter((a) => a.data.status === '等对方回复');
-  const overdueActions = openActions.filter((a) => a.data.dueDate && a.data.dueDate < today);
+  const overdueActions = openActions.filter((a) => followDate(a.data) && followDate(a.data) < today);
   document.getElementById('summary').textContent =
     meetings.length + ' 场会议 · ' + openActions.length + ' 项待跟进（含 ' + waitingActions.length + ' 项等对方）';
   const badge = document.getElementById('overdue-badge');
@@ -132,7 +147,7 @@ function render() {
     .sort((a, b) => {
       const doneDiff = Number(a.data.status === '已完成') - Number(b.data.status === '已完成');
       if (doneDiff) return doneDiff;
-      return (a.data.dueDate || '9999').localeCompare(b.data.dueDate || '9999');
+      return (followDate(a.data) || '9999').localeCompare(followDate(b.data) || '9999');
     });
 
   actionList.replaceChildren();
@@ -142,8 +157,9 @@ function render() {
   for (const record of visibleActions) {
     const d = record.data;
     const isDone = d.status === '已完成';
-    const isOverdue = !isDone && d.dueDate && d.dueDate < today;
-    const isSoon = !isDone && d.dueDate && d.dueDate >= today && d.dueDate <= soonDate;
+    const due = followDate(d);
+    const isOverdue = !isDone && due && due < today;
+    const isSoon = !isDone && due && due >= today && due <= soonDate;
     const card = document.createElement('article');
     card.className = 'item item-col' + (isDone ? ' completed' : '');
 
@@ -165,7 +181,10 @@ function render() {
       actionTitle.value = d.title || '';
       actionMeeting.value = d.meetingId || '';
       actionOwner.value = d.owner || '';
+      nextCheck.value = d.nextCheckDate || '';
       actionDue.value = d.dueDate || '';
+      actionStatus.disabled = actionDue.disabled = d.taskKind === 'own';
+      nextCheck.disabled = d.taskKind === 'check';
       actionStatus.value = d.status || '待跟进';
       cancelActionEdit.hidden = false;
       saveActionBtn.textContent = '保存修改';
@@ -178,6 +197,7 @@ function render() {
     const meta = document.createElement('p');
     meta.className = 'caption';
     meta.textContent = [
+      d.nextCheckDate ? '回访：' + d.nextCheckDate : null,
       d.meetingTitle ? '会议：' + d.meetingTitle : null,
       d.owner ? '负责人：' + d.owner : null,
       d.dueDate ? '截止：' + d.dueDate : null,
@@ -191,7 +211,7 @@ function render() {
 
     const stateActions = document.createElement('div');
     stateActions.className = 'seg';
-    const targets = isDone
+    const targets = d.taskKind === 'own' ? [] : isDone
       ? [['待跟进', '重新打开', '']]
       : d.status === '等对方回复'
         ? [['待跟进', '转回自己', ''], ['已完成', '确认完成', 'success']]
@@ -211,6 +231,7 @@ function render() {
     }
     footer.append(stBadge, stateActions);
     card.append(top, meta, footer);
+    if (app.bridge.hosted) addTaskControls(card, record);
     actionList.append(card);
   }
 
@@ -255,6 +276,7 @@ function render() {
       meetingParticipants.value = m.data.participants || '';
       meetingDecisions.value = m.data.decisions || '';
       meetingActionsBulk.value = '';
+      previewActions();
       meetingFormHeading.textContent = '编辑会议记录';
       saveMeetingBtn.textContent = '保存修改';
       cancelMeetingEdit.hidden = false;
@@ -293,6 +315,7 @@ function resetMeetingForm() {
   meetingParticipants.value = '';
   meetingDecisions.value = '';
   meetingActionsBulk.value = '';
+  previewActions();
   meetingFormHeading.textContent = '记录会议并拆解行动';
   saveMeetingBtn.textContent = '保存会议与行动项';
   cancelMeetingEdit.hidden = true;
@@ -302,7 +325,8 @@ function resetActionForm() {
   editingAction = null;
   actionTitle.value = '';
   actionOwner.value = '';
-  actionDue.value = '';
+  actionStatus.disabled = actionDue.disabled = nextCheck.disabled = false;
+  actionDue.value = nextCheck.value = '';
   actionStatus.value = '待跟进';
   saveActionBtn.textContent = '保存行动项';
   cancelActionEdit.hidden = true;
@@ -315,22 +339,23 @@ bindFields(saveMeetingBtn, [meetingTitle, meetingDate, meetingDecisions], () => 
     participants: meetingParticipants.value.trim() || undefined,
     decisions: meetingDecisions.value.trim(),
   };
-  const savedMeeting = await app.upsert('meetings', editingMeeting
-    ? { recordId: editingMeeting.recordId, expectedVersion: editingMeeting.version, data: payload }
-    : { data: payload });
-
-  const lines = meetingActionsBulk.value.split('\n').map(parseActionLine).filter(Boolean);
+  const raw = meetingActionsBulk.value;
+  const lines = raw.split('\n').map(parseActionLine).filter(Boolean);
+  if (lines.length !== raw.split('\n').filter(line => line.trim()).length) throw Error('请检查缺少内容的行动项');
   for (const item of lines) {
-    await app.upsert('action_items', {
-      data: {
-        meetingId: savedMeeting.recordId,
-        meetingTitle: savedMeeting.data.title,
-        title: item.title,
-        ...(item.owner ? { owner: item.owner } : {}),
-        ...(item.dueDate ? { dueDate: item.dueDate } : {}),
-        status: item.status,
-      },
-    });
+    if (item.dueDate && localDate(0, new Date(item.dueDate + 'T12:00:00')) !== item.dueDate) throw Error('日期无效：' + item.dueDate);
+  }
+  const signature = JSON.stringify([payload, raw, editingMeeting?.recordId]);
+  if (!batch && app.bridge.hosted) await recoverBatch();
+  if (batch && batch.signature !== signature) throw Error('请先继续未完成的保存，或放弃剩余行动项');
+  batch ??= { signature, payload, raw, meetingId: editingMeeting?.recordId || newClientId(),
+    version: editingMeeting?.version, mutation: newClientId('mut'), ids: lines.map(() => newClientId()) };
+  try {
+    await persistBatch();
+    await finishBatch();
+  } catch (error) {
+    await recoverBatch();
+    throw error;
   }
   resetMeetingForm();
 }));
@@ -339,6 +364,9 @@ bindFields(saveActionBtn, [actionTitle], () => app.run(async () => {
   const mId = actionMeeting.value || undefined;
   const matched = mId ? app.records('meetings').find((m) => m.recordId === mId) : undefined;
   const payload = {
+    ...(editingAction?.data || {}),
+    meetingId: undefined, meetingTitle: undefined, owner: undefined, dueDate: undefined,
+    nextCheckDate: nextCheck.value || undefined,
     title: actionTitle.value.trim(),
     ...(mId ? { meetingId: mId, meetingTitle: matched?.data.title } : {}),
     ...(actionOwner.value.trim() ? { owner: actionOwner.value.trim() } : {}),
@@ -358,7 +386,137 @@ bindSegments('[data-mode]', (btn) => switchMode(btn.dataset.mode));
 bindSegments('[data-filter]', (btn) => { filter = btn.dataset.filter; app.redraw(); });
 searchInput.addEventListener('input', app.redraw);
 
+const nextCheck = document.getElementById('next-check');
+let batch;
+let taskState = new Map();
+let taskRefresh = 0;
+let taskDraft = null;
+app.bridge.onRefresh = refreshTasks;
 resetMeetingForm();
 resetActionForm();
-watchLocalDay(app.redraw);
+watchLocalDay(() => app.refresh());
 app.start();
+
+function persistBatch() {
+  return workflowValue('meetingBatch', batch || false);
+}
+
+async function finishBatch() {
+  const { meetingId, payload, raw, version, mutation, ids } = batch;
+  const existing = app.records('meetings').find(r => r.recordId === meetingId);
+  if (!existing || version !== undefined) {
+    await app.upsert('meetings', { recordId: meetingId, expectedVersion: version,
+      clientMutationId: mutation, data: payload });
+  }
+  const lines = raw.split('\n').map(parseActionLine).filter(Boolean);
+  const saved = new Set(app.records('action_items').map(r => r.recordId));
+  for (const [index, item] of lines.entries()) {
+    const recordId = ids[index];
+    if (saved.has(recordId)) continue;
+    await app.upsert('action_items', { recordId, clientMutationId: recordId,
+      data: { meetingId, meetingTitle: payload.title, ...item } });
+  }
+  await workflowValue('meetingBatch', false);
+  batch = null;
+  document.getElementById('batch-recovery')?.remove();
+}
+
+async function recoverBatch() {
+  if (!batch) {
+    const pending = await workflowValue('meetingBatch');
+    batch ??= pending || null;
+  }
+  if (!batch || document.getElementById('batch-recovery')) return;
+  const panel = document.createElement('section');
+  panel.id = 'batch-recovery';
+  panel.className = 'card form-stack';
+  panel.append('上次保存中断 · ' + batch.payload.title,
+    taskButton('继续保存缺失项', async () => { await finishBatch(); resetMeetingForm(); }),
+    taskButton('放弃未保存部分', async () => {
+      await workflowValue('meetingBatch', false);
+      batch = null;
+      panel.remove();
+    }));
+  document.getElementById('task-panel').before(panel);
+}
+
+async function refreshTasks() {
+  const seq = ++taskRefresh;
+  const panel = taskToolbar('会议任务', refreshTasks);
+  const linked = app.records('action_items').filter(r => r.data.taskId);
+  const next = new Map();
+  try {
+    await recoverBatch();
+    for (const { data } of linked) {
+      if (seq !== taskRefresh) return;
+      try {
+        const result = await capability('xopc.tasks.get', { id: data.taskId });
+        next.set(data.taskId, { status: result.task.status, dueAt: result.task.dueAt });
+      } catch { next.set(data.taskId, { status: 'unavailable' }); }
+    }
+    if (seq !== taskRefresh) return;
+    panel.append(linked.length ? '已关联 ' + linked.length + ' 项 · 仅同步授权范围内的进度' : '在行动项下选择项目并确认建任务。');
+  } catch { panel.append('读取上次保存进度失败，请刷新后再提交。'); }
+  if (seq === taskRefresh) { taskState = next; app.redraw(); }
+}
+
+function addTaskControls(card, record) {
+  const d = record.data;
+  if (d.taskId) {
+    const state = taskState.get(d.taskId)?.status;
+    const label = { completed: '已完成', queued: '待处理', running: '进行中', waiting_user: '待确认',
+      failed: '失败', cancelled: '已取消', unavailable: '无法读取，请检查权限' }[state] || '待同步';
+    card.append(taskButton((d.taskKind === 'check' ? '回访任务 · ' : '任务 · ') + label, () => openTask(d.taskId)));
+    card.append('在原任务中调整日期，返回后刷新任务。');
+    if (d.taskKind === 'check' && state === 'completed' && d.status !== '已完成') {
+      card.append('回访已完成，请核实对方是否已交付。');
+    }
+    return;
+  }
+  if (d.status === '已完成') return;
+  // A host records.delta echo can redraw the card between choosing a project and confirming.
+  if (taskDraft?.recordId === record.recordId) {
+    if (taskDraft.version === record.version) {
+      card.append(taskDraft.controls);
+      return;
+    }
+    taskDraft = null;
+  }
+  const waiting = d.status === '等对方回复';
+  const date = waiting ? d.nextCheckDate : d.dueDate;
+  const title = (waiting ? '回访：' : '') + d.title;
+  const start = taskButton(waiting ? '安排回访任务' : '转为我的任务', async () => {
+    if (waiting && !date) throw Error('请先编辑行动项，设置下次回访日');
+    const controls = document.createElement('div');
+    controls.className = 'form-stack';
+    taskDraft = { recordId: record.recordId, version: record.version, controls };
+    start.replaceWith(controls);
+    const project = document.createElement('select');
+    project.setAttribute('aria-label', '任务项目');
+    project.append(new Option('不指定项目', ''));
+    try {
+      const projects = await listAuthorized('xopc.projects.list');
+      for (const item of projects) project.append(new Option(item.name, item.id));
+    } catch { controls.append('无法读取项目，请检查项目权限。'); }
+    if (project.options.length === 2) project.selectedIndex = 1;
+    const preview = document.createElement('p');
+    preview.className = 'caption';
+    preview.textContent = [title, date ? date + ' 18:00（本地时间）' : '未定日期', d.meetingTitle].filter(Boolean).join(' · ');
+    const confirm = taskButton('确认创建任务', async () => {
+      if (date && !Number.isFinite(new Date(date + 'T18:00:00').getTime())) throw Error('请先修正行动项日期');
+      const input = { title, activation: { mode: 'capture' },
+        contract: { objective: title, expectedOutputs: [], constraints: [], outputDestinations: [] },
+        ...(d.meetingTitle ? { body: '来源会议：' + d.meetingTitle } : {}),
+        ...(date ? { dueAt: new Date(date + 'T18:00:00').getTime() } : {}),
+        ...(project.value ? { projectId: project.value } : {}) };
+      const result = await capability('xopc.tasks.create', input, 'meeting-' + record.recordId);
+      const task = result.model.task;
+      taskState.set(task.id, { status: task.status, dueAt: task.dueAt });
+      await app.upsert('action_items', { recordId: record.recordId, expectedVersion: record.version,
+        data: { ...d, taskId: task.id, taskKind: waiting ? 'check' : 'own' } });
+      taskDraft = null;
+    });
+    controls.append(preview, project, confirm, taskButton('取消', () => { taskDraft = null; app.redraw(); }));
+  });
+  card.append(start);
+}

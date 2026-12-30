@@ -1,6 +1,6 @@
 # 采购清单 / Grocery List
 
-按货架分类整理待买商品，到店逐项勾选并一键清除已买，支持家人协同补菜。
+按货架分类整理待买商品，到店逐项勾选并一键清除已买。
 
 Group groceries by aisle, check off while shopping, and clear completed items in one tap.
 

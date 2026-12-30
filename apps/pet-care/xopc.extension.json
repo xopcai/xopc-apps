@@ -1,7 +1,7 @@
 {
   "id": "pet-care",
   "name": "宠物照料",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "按宠物管理驱虫、疫苗、洗护与体重记录，支持周期照料留痕与提前 3 天预警。",
   "branding": {

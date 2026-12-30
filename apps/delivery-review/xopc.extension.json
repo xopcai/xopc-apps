@@ -1,7 +1,7 @@
 {
   "id": "delivery-review",
   "name": "交付验收台",
-  "version": "2.0.0",
+  "version": "2.2.0",
   "kind": "utility",
   "description": "跟踪交付物、版本、交付链接与评审反馈，支持独立的「验收通过」与「退回修改」双路径。",
   "branding": {
@@ -48,6 +48,16 @@
             "type": "string"
           },
           {
+            "key": "client",
+            "label": "客户",
+            "type": "string"
+          },
+          {
+            "key": "amount",
+            "label": "验收金额（元）",
+            "type": "number"
+          },
+          {
             "key": "revision",
             "label": "版本（如 v1.2）",
             "type": "string"
@@ -78,6 +88,11 @@
               "已验收"
             ],
             "default": "准备中"
+          },
+          {
+            "key": "sourceRef",
+            "label": "来源记录",
+            "type": "string"
           }
         ]
       }

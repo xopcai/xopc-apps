@@ -1,9 +1,9 @@
 {
   "id": "content-calendar",
   "name": "内容排期",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
-  "description": "按发布渠道管理选题到发布全流程，支持原文链接点击、灵感剪藏收件箱与 AI 提纲生成。",
+  "description": "按渠道管理选题与发布进度，保留原文链接。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "内容排期",
-      "description": "按发布渠道管理选题到发布全流程，支持原文链接点击、灵感剪藏收件箱与 AI 提纲生成。"
+      "description": "按渠道管理选题与发布进度，保留原文链接。"
     },
     "en": {
       "displayName": "Content Calendar",
-      "description": "Schedule content by channel with clickable publish URLs, clip inbox, and AI outline drafts."
+      "description": "Track publication status and links by channel."
     }
   },
   "ui": {
@@ -84,31 +84,6 @@
             "default": "选题"
           }
         ]
-      }
-    ],
-    "feeds": [
-      {
-        "id": "content_idea_clip",
-        "title": "选题灵感剪藏",
-        "sourceKind": "quick_capture",
-        "targetCollection": "content_items",
-        "matchHint": "浏览网页时一键收藏的选题参考",
-        "defaultMode": "inbox",
-        "maxItemsPerDay": 30
-      }
-    ],
-    "recipes": [
-      {
-        "id": "draft_content_outline",
-        "title": "AI 生成选题提纲",
-        "kind": "records_analysis",
-        "targetCollection": "content_items",
-        "description": "根据待写选题与素材生成结构化提纲",
-        "triggers": [
-          "manual"
-        ],
-        "allowedWriteActions": [],
-        "maxCostMicroUsd": 200000
       }
     ],
     "surfacing": [

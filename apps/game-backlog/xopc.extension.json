@@ -1,7 +1,7 @@
 {
   "id": "game-backlog",
   "name": "游戏游玩清单",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "区分想玩、进行中、搁置与已通关，直接点选状态并随时找回上次存档关卡。",
   "branding": {

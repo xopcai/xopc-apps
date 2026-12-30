@@ -1,7 +1,7 @@
 {
   "id": "garden-log",
   "name": "植物养护",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "按单株记录浇水施肥周期，点完成自动更新上次养护日并推进下次检查日期。",
   "branding": {

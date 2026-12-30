@@ -10,11 +10,21 @@ multi-view UIs while sharing `src/bridge.js` and `src/styles.css`. The 43 additi
 `src/apps.mjs` and share the upgraded Living Spaces record runtime, inbox banner, and insights engine in `src/`.
 Each published archive is self-contained.
 
+## Workflows in 2.1 and 2.2
+
+- Meeting Follow-up Notes can capture a task for an action after confirmation. In the Web permission dialog select the project, apply the scopes and confirm. Morning Brief requires a separate task read grant for that project. This grants visibility to all its tasks. Task dates default to 18:00 local time. Open the original task to reschedule and refresh to read back changes. Capturing a task does not start execution.
+- In the updated Web host, install and enable the four official business apps. Start with a client follow-up, enter hours and rate, confirm the host preview and continue in Project Timesheet. Transfer unbilled time to Delivery Review. Only an approved delivery with a positive amount can generate a receivable. Repeating the same transfer opens the existing record. Transferring does not mark time billed or collect money.
+- Applications use the records inbox without relying on retired feeds, recipes or decisions methods. The [2.0 assessment](docs/catalog-depth-v2.md) describes the baseline before these changes.
+
+Run `node scripts/verify-catalog-flows.mjs` from the companion xopc checkout with Chrome installed to exercise both workflows. The script starts a temporary authenticated development Gateway and Web console. The default catalog is `../xopc-apps/apps`. Set `XOPC_APP_STORE_LOCAL_DIR` to test a different checkout.
+
 ## Build and validate
 
 ```sh
 node scripts/build-catalog.mjs
 node scripts/build-catalog.mjs --check
+npm install --no-save --ignore-scripts jsdom@29.1.1
+node --test scripts/record-insights.test.mjs scripts/workflows.test.cjs
 xopc app pack-catalog --dir apps --out dist/app-store-packages
 ```
 

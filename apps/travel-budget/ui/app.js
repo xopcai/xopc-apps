@@ -26,33 +26,13 @@ const budgetTrack = document.getElementById('budget-progress-track');
 const budgetFill = document.getElementById('budget-progress-fill');
 const budgetCaption = document.getElementById('budget-caption');
 const inboxBox = document.getElementById('app-inbox');
-const decisionsBox = document.getElementById('app-decisions');
-const recipeBar = document.getElementById('recipe-bar');
 
 const dayOrder = new Intl.Collator('zh-CN', { numeric: true });
 let tab = 'itinerary';
 let activeTripId = 'all';
 
-function renderRecipes() {
-  recipeBar.replaceChildren();
-  recipeBar.hidden = !app.bridge.hosted;
-  if (!app.bridge.hosted) return;
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'seg-btn';
-  btn.dataset.write = '';
-  btn.textContent = '✦ AI 梳理行程缺口';
-  btn.addEventListener('click', () => app.run(async () => {
-    await app.bridge.runRecipe('trip_plan_synthesis', { tripId: activeTripId });
-    app.refresh();
-  }, '梳理行程失败'));
-  recipeBar.append(btn);
-}
-
 function render() {
   renderInboxBanner(inboxBox, app, 'itinerary', 'title');
-  renderDecisionsBanner(decisionsBox, app);
-  renderRecipes();
 
   const trips = app.records('trips');
   if (activeTripId !== 'all' && !trips.some((t) => t.recordId === activeTripId)) {
@@ -87,13 +67,22 @@ function render() {
   const expenses = activeTripId === 'all' ? allExpenses : allExpenses.filter((e) => e.data.tripId === activeTripId);
 
   const booked = plans.filter(({ data }) => data.booked).length;
+  const codes = new Map(trips.map(t => [t.recordId, t.data.currency || 'CNY']));
+  const codeFor = data => codes.get(data.tripId) || '未归属';
+  const showAmount = (value, code) => code === '未归属' ? '未归属 ' + (value / 100).toFixed(2) : code + ' ' + money(value, code);
   const totals = new Map();
+  const byCode = new Map();
   for (const { data } of expenses) {
+    const code = codeFor(data);
     const category = data.category || '其他';
-    totals.set(category, (totals.get(category) ?? 0) + cents(data.amount));
+    if (!totals.has(code)) totals.set(code, new Map());
+    const group = totals.get(code);
+    group.set(category, (group.get(category) || 0) + cents(data.amount));
+    byCode.set(code, (byCode.get(code) || 0) + cents(data.amount));
   }
-  const total = [...totals.values()].reduce((sum, amount) => sum + amount, 0);
-  document.getElementById('total-spend').textContent = '总支出 ' + money(total, currency);
+  const total = byCode.get(currency) || 0;
+  document.getElementById('total-spend').textContent = '总支出 ' +
+    ([...byCode].map(([code, value]) => showAmount(value, code)).join(' · ') || '0.00');
   document.getElementById('trip-summary').textContent =
     (activeTrip ? activeTrip.data.name + ' · ' : '')
     + '行程 ' + plans.length + ' 项 · 已预订 ' + booked + ' 项 · 支出 ' + expenses.length + ' 笔';
@@ -118,7 +107,7 @@ function render() {
   document.getElementById('list-heading').textContent = isItinerary ? '行程安排' : '支出明细';
   list.replaceChildren();
   if (isItinerary) renderPlans(plans);
-  else renderExpenses(expenses, totals, currency);
+  else renderExpenses(expenses, totals, codeFor, showAmount, trips);
 }
 
 function renderPlans(plans) {
@@ -180,17 +169,17 @@ function renderPlans(plans) {
   }
 }
 
-function renderExpenses(expenses, totals, currency) {
+function renderExpenses(expenses, totals, codeFor, showAmount, trips) {
   const categories = document.getElementById('category-list');
   categories.replaceChildren();
   if (!expenses.length) showEmpty(list, '还没有旅行支出。');
-  for (const [category, amount] of [...totals].sort((first, second) => second[1] - first[1])) {
+  for (const [code, group] of totals) for (const [category, amount] of [...group].sort((first, second) => second[1] - first[1])) {
     const item = document.createElement('div');
     item.className = 'row';
     const label = document.createElement('span');
     const value = document.createElement('span');
     label.textContent = category;
-    value.textContent = money(amount, currency);
+    value.textContent = showAmount(amount, code);
     item.append(label, value);
     categories.append(item);
   }
@@ -209,7 +198,20 @@ function renderExpenses(expenses, totals, currency) {
     info.append(name, meta);
     const price = document.createElement('span');
     price.className = 'bill-amount';
-    price.textContent = money(cents(amount), currency);
+    price.textContent = showAmount(cents(amount), codeFor(record.data));
+    if (codeFor(record.data) === '未归属' && trips.length) {
+      const select = document.createElement('select');
+      select.append(new Option('选择所属旅程', ''), ...trips.map(t => new Option(t.data.name + ' · ' + t.data.currency, t.recordId)));
+      const assign = document.createElement('button');
+      assign.className = 'seg-btn';
+      assign.dataset.write = '';
+      assign.textContent = '确认归属';
+      assign.addEventListener('click', () => app.run(async () => {
+        if (!select.value) throw Error('请先选择旅程');
+        await app.upsert('expenses', { recordId: record.recordId, expectedVersion: record.version, data: { ...record.data, tripId: select.value } });
+      }));
+      info.append(select, assign);
+    }
     row.append(info, price, removeButton('expense-delete-' + record.recordId, '删除 ' + title,
       () => app.run(() => app.remove('expenses', record))));
     list.append(row);

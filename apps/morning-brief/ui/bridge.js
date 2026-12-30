@@ -204,42 +204,6 @@ function createBridge() {
       }
       return { record: item ?? null, deduplicated: false, pendingInboxCount: pendingMap.size };
     },
-    async listRecipes() {
-      if (!hosted) return { recipes: [], declaredOnly: [] };
-      try {
-        return await request('recipes.list');
-      } catch {
-        return { recipes: [], declaredOnly: [] };
-      }
-    },
-    async runRecipe(recipeId, input = {}) {
-      if (!hosted) throw new Error('独立预览模式暂不支持执行 AI Recipe');
-      return request('recipes.run', { recipeId, input, triggerKind: 'manual' });
-    },
-    async listDecisions(status = 'pending') {
-      if (!hosted) return { packs: [], pendingCount: 0 };
-      try {
-        return await request('decisions.list', { status });
-      } catch {
-        return { packs: [], pendingCount: 0 };
-      }
-    },
-    async openDecisionReview(packId) {
-      if (!hosted) return;
-      return request('decisions.openReview', { packId });
-    },
-    async listFeeds() {
-      if (!hosted) return { feeds: [], declaredOnly: [] };
-      try {
-        return await request('feeds.list');
-      } catch {
-        return { feeds: [], declaredOnly: [] };
-      }
-    },
-    async syncFeed(feedId) {
-      if (!hosted) throw new Error('独立预览模式暂不支持同步数据源');
-      return request('feeds.syncNow', { feedId });
-    },
     async getMemorySlice(slices) {
       if (!hosted) return { grantedSlices: [], slices: {} };
       try {
@@ -307,7 +271,6 @@ function createRecordApp(collections, render) {
   const bridge = createBridge();
   const data = new Map(collections.map((collection) => [collection, new Map()]));
   const pendingInbox = new Map(collections.map((collection) => [collection, []]));
-  let pendingDecisions = [];
   const loading = document.getElementById('app-loading');
   const error = document.getElementById('app-error');
   const errorMessage = document.getElementById('app-error-message');
@@ -379,10 +342,9 @@ function createRecordApp(collections, render) {
         collections.forEach((collection, index) => {
           pendingInbox.set(collection, pendingLists[index].filter((r) => !r.deletedAtMs));
         });
-        const decisionRes = await bridge.listDecisions('pending');
-        pendingDecisions = Array.isArray(decisionRes?.packs) ? decisionRes.packs : [];
       }
       loaded = true;
+      if (bridge.hosted && bridge.onRefresh) void bridge.onRefresh();
       redraw();
     }, '读取记录失败', clearError);
   }
@@ -427,9 +389,6 @@ function createRecordApp(collections, render) {
     pending(collection) {
       return [...(pendingInbox.get(collection) ?? [])];
     },
-    decisions() {
-      return [...pendingDecisions];
-    },
     async upsert(collection, input) {
       const record = await bridge.upsert(collection, input);
       if (!record) throw new Error('xopc 未返回已保存的记录');
@@ -456,9 +415,6 @@ function createRecordApp(collections, render) {
       }
       redraw();
       return res;
-    },
-    async openDecisionReview(packId) {
-      await bridge.openDecisionReview(packId);
     },
   };
 }
@@ -574,50 +530,6 @@ function renderInboxBanner(container, app, collection, titleKey = 'title') {
   container.append(listEl);
 }
 
-function renderDecisionsBanner(container, app) {
-  if (!container) return;
-  const packs = app.decisions();
-  container.replaceChildren();
-  container.hidden = packs.length === 0;
-  if (!packs.length) return;
-  const head = document.createElement('div');
-  head.className = 'row section-head';
-  const title = document.createElement('h2');
-  title.textContent = '待审批行动提案';
-  const badge = document.createElement('span');
-  badge.className = 'badge warning';
-  badge.textContent = packs.length + ' 项待确认';
-  head.append(title, badge);
-  container.append(head);
-
-  const listEl = document.createElement('div');
-  listEl.className = 'list';
-  for (const pack of packs.slice(0, 4)) {
-    const row = document.createElement('div');
-    row.className = 'item item-col';
-    const top = document.createElement('div');
-    top.className = 'row';
-    const name = document.createElement('strong');
-    name.className = 'title';
-    name.textContent = pack.title;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'seg-btn primary';
-    btn.textContent = '去宿主审批';
-    btn.addEventListener('click', () => app.run(() => app.openDecisionReview(pack.id), '打开审批失败'));
-    top.append(name, btn);
-    row.append(top);
-    if (pack.summary) {
-      const summary = document.createElement('p');
-      summary.className = 'caption';
-      summary.textContent = pack.summary;
-      row.append(summary);
-    }
-    listEl.append(row);
-  }
-  container.append(listEl);
-}
-
 function bindFields(button, fields, submit) {
   function save() {
     if (button.disabled) return;
@@ -708,4 +620,57 @@ function money(amountInCents, code = 'CNY') {
 }
 function cents(amount) {
   return Number.isFinite(amount) && amount >= 0 ? Math.round(amount * 100) : 0;
+}
+
+// Descriptors are fixed for the installed release. The host rechecks grants on every call.
+const descriptions = new Map();
+async function capability(id, input, idempotencyKey) {
+  if (!descriptions.has(id)) descriptions.set(id, await app.bridge.request('capability.describe', { id }));
+  const { majorVersion, descriptorDigest } = descriptions.get(id);
+  const result = await app.bridge.request('capability.call', {
+    id, call: { majorVersion, descriptorDigest, input, ...(idempotencyKey ? { idempotencyKey } : {}) },
+  });
+  if (result?.status !== 'succeeded' || result.data?.ok === false) throw Error('请核对任务权限后重试');
+  return result.data;
+}
+
+async function listAuthorized(id) {
+  const items = [];
+  do {
+    const page = await capability(id, { limit: 100, offset: items.length });
+    items.push(...page.items);
+    if (!page.items.length || items.length >= page.total) return items;
+  } while (true);
+}
+
+function taskButton(label, handler) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'seg-btn';
+  button.textContent = label;
+  button.dataset.write = '';
+  button.addEventListener('click', () => app.run(handler, '任务操作失败'));
+  return button;
+}
+
+function openTask(id) {
+  return app.bridge.request('ui.navigate', { path: '/tasks?task=' + encodeURIComponent(id) });
+}
+
+function taskToolbar(label, refresh) {
+  const panel = document.getElementById('task-panel');
+  panel.hidden = false;
+  const header = document.createElement('div');
+  header.className = 'row';
+  const title = document.createElement('strong');
+  title.textContent = label;
+  header.append(title, taskButton('刷新任务', refresh),
+    taskButton('授权范围', () => app.bridge.request('ui.reviewPermissions', {})));
+  panel.replaceChildren(header);
+  return panel;
+}
+
+async function workflowValue(key, value) {
+  if (!app.bridge.hosted) return value === undefined ? app.bridge.storageGet(key) : app.bridge.storageSet(key, value);
+  return value === undefined ? app.bridge.request('storage.get', { key }) : app.bridge.request('storage.set', { key, value });
 }

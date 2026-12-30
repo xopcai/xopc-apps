@@ -1,8 +1,8 @@
 # 内容排期 / Content Calendar
 
-按发布渠道管理选题到发布全流程，支持原文链接点击、灵感剪藏收件箱与 AI 提纲生成。
+按渠道管理选题与发布进度，保留原文链接。
 
-Schedule content by channel with clickable publish URLs, clip inbox, and AI outline drafts.
+Track publication status and links by channel.
 
 ## Icon attribution
 

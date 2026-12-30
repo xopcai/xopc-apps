@@ -1,8 +1,8 @@
 # 决策日志 / Decision Log
 
-记录关键决策、备选方案、预期假设与复查结论，到复查日自动浮现提醒回看。
+记录决策、依据和复查日期。
 
-Log key decisions, expected outcomes, and post-review learnings with due-date surfacing.
+Log decisions and review dates.
 
 ## Icon attribution
 

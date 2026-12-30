@@ -1,7 +1,7 @@
 {
   "id": "timesheet",
   "name": "项目工时",
-  "version": "2.0.0",
+  "version": "2.2.0",
   "kind": "utility",
   "description": "内置持久化项目计时器与费率结算标记，实时算出每笔可计费金额并按项目汇总。",
   "branding": {
@@ -43,6 +43,11 @@
             "required": true
           },
           {
+            "key": "client",
+            "label": "客户",
+            "type": "string"
+          },
+          {
             "key": "project",
             "label": "项目",
             "type": "string",
@@ -77,6 +82,11 @@
           {
             "key": "note",
             "label": "备注",
+            "type": "string"
+          },
+          {
+            "key": "sourceRef",
+            "label": "来源记录",
             "type": "string"
           }
         ]

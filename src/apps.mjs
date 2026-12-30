@@ -8,12 +8,6 @@ const number = (key, label, options = {}) => ({ key, label, type: 'number', ...o
 const select = (key, label, values) => ({ key, label, type: 'enum', values });
 const flow = (label, ...values) => ({ label, values });
 const amount = (label = '金额（元）', required = true) => number('amount', label, { required, step: '0.01', money: true });
-const quickFeed = (id, title, targetCollection, matchHint) => ({
-  id, title, sourceKind: 'quick_capture', targetCollection, matchHint, defaultMode: 'inbox', maxItemsPerDay: 30,
-});
-const recipe = (id, title, kind, targetCollection, description, allowedWriteActions = []) => ({
-  id, title, kind, targetCollection, description, triggers: ['manual'], allowedWriteActions, maxCostMicroUsd: 200000,
-});
 const dueSoonSurface = (collection, dateField, withinDays = 7) => ({
   kind: 'date_within_days', collection, dateField, withinDays,
 });
@@ -21,7 +15,7 @@ const dueSoonSurface = (collection, dateField, withinDays = 7) => ({
 export const apps = [
   {
     id: 'meal-planner', names: ['一周菜单', 'Meal Planner'],
-    description: ['按日期与餐次安排本周菜单，结合饮食偏好由 AI 辅助规划并汇总备餐食材。', 'Plan weekly meals by slot with dietary memory slices and AI meal suggestions.'],
+    description: ['按日期、餐次和份数安排本周菜单，记录备餐进度。', 'Plan meals by date, servings and preparation status.'],
     categories: ['food', 'home'], collection: 'meals', action: '添加餐食', empty: '安排这一周的第一餐。',
     fields: [
       text('title', '菜名', true),
@@ -31,15 +25,13 @@ export const apps = [
       note('食材和备餐步骤'),
     ],
     status: flow('用餐状态', '待准备', '已备餐', '已用餐'), dateSort: 'date', group: 'date',
-    feeds: [quickFeed('meal_capture', '菜谱与点子捕获', 'meals', '对话或网页剪藏的想做菜品')],
-    recipes: [recipe('weekly_meal_plan', 'AI 规划本周菜单', 'records_analysis', 'meals', '结合饮食偏好生成本周均衡菜单草案')],
     memorySlices: ['preferences.diet'],
     surfacing: [{ kind: 'pending_inbox_gte', minCount: 1 }],
     sample: '番茄鸡蛋面',
   },
   {
     id: 'grocery-list', names: ['采购清单', 'Grocery List'],
-    description: ['按货架分类整理待买商品，到店逐项勾选并一键清除已买，支持家人协同补菜。', 'Group groceries by aisle, check off while shopping, and clear completed items in one tap.'],
+    description: ['按货架分类整理待买商品，到店逐项勾选并一键清除已买。', 'Group groceries by aisle, check off while shopping, and clear completed items in one tap.'],
     categories: ['shopping', 'food'], collection: 'groceries', action: '添加商品', empty: '把要买的东西写下来。',
     fields: [
       text('title', '商品', true),
@@ -48,13 +40,12 @@ export const apps = [
       note(),
     ],
     status: flow('采购状态', '待买', '已买'), group: 'category', clearDone: true,
-    feeds: [quickFeed('grocery_capture', '聊天/家庭快捷补菜', 'groceries', '快捷捕获或访客协同提交的待买商品')],
     surfacing: [{ kind: 'pending_inbox_gte', minCount: 1 }],
     sample: '鸡蛋',
   },
   {
     id: 'pantry-tracker', names: ['食材保质期', 'Pantry Tracker'],
-    description: ['记录冰箱和橱柜库存与保质期，提前 3 天预警临期食材并支持 AI 推荐消耗菜谱。', 'Track pantry expiry with 3-day advance surfacing and AI recipe suggestions to avoid waste.'],
+    description: ['按保质期整理库存，优先查看临期食材。', 'Track stock and upcoming expiry dates.'],
     categories: ['food', 'home'], collection: 'pantry_items', action: '添加食材', empty: '记录一件冰箱或橱柜里的食材。',
     fields: [
       text('title', '食材', true),
@@ -64,7 +55,6 @@ export const apps = [
       note(),
     ],
     status: flow('库存状态', '在库', '已用完'), due: 'expiry', dueWindowDays: 3, group: 'location',
-    recipes: [recipe('pantry_use_soon', 'AI 推荐临期消耗菜谱', 'records_analysis', 'pantry_items', '根据 3 天内临期食材推荐今晚可做的菜')],
     memorySlices: ['preferences.diet'],
     surfacing: [dueSoonSurface('pantry_items', 'expiry', 3)],
     sample: '酸奶',
@@ -117,13 +107,12 @@ export const apps = [
       note(),
     ],
     status: flow('准备状态', '想法', '已备好', '已送出'), due: 'due',
-    feeds: [quickFeed('gift_clip_inbox', '浏览器商品灵感剪藏', 'gifts', '逛网页时一键剪藏的礼物备选')],
     surfacing: [dueSoonSurface('gifts', 'due', 7), { kind: 'pending_inbox_gte', minCount: 1 }],
     sample: '手写相册',
   },
   {
     id: 'personal-expenses', names: ['日常记账', 'Daily Expenses'],
-    description: ['幂等防重记账，按分类汇总本月开支，支持快捷捕获入收件箱与 AI 周度消费洞察。', 'Log everyday expenses with idempotent writes, category totals, quick capture inbox, and AI insights.'],
+    description: ['按分类汇总本月开支，支持防重保存。', 'Track monthly expenses by category.'],
     categories: ['finance', 'life'], collection: 'expenses', action: '记一笔', empty: '记下第一笔日常开支。',
     fields: [
       text('title', '支出项目', true),
@@ -133,8 +122,6 @@ export const apps = [
       note(),
     ],
     summary: { field: 'amount', date: 'date', label: '本月支出', group: 'category' }, search: true,
-    feeds: [quickFeed('expense_capture', '快捷语音/聊天记账', 'expenses', '聊天或快捷捕获的一句话记账')],
-    recipes: [recipe('expense_weekly_insight', 'AI 分析本月开销', 'records_analysis', 'expenses', '分析本月各类目支出占比与异常波动')],
     memorySlices: ['finance.currency'],
     surfacing: [{ kind: 'pending_inbox_gte', minCount: 1 }],
     sample: '周末买菜', fixture: { amount: '38.50' },
@@ -189,7 +176,7 @@ export const apps = [
   },
   {
     id: 'study-planner', names: ['学习计划', 'Study Planner'],
-    description: ['跟踪学习主题、进度百分比、课程直达链接与复习日期，到期前自动浮现提醒。', 'Track study goals, progress, clickable course links, and review dates.'],
+    description: ['安排学习主题和复习日期。', 'Schedule study topics and reviews.'],
     categories: ['learning', 'productivity'], collection: 'study_items', action: '添加学习目标', empty: '设定一个接下来要学习的主题。',
     fields: [
       text('title', '学习主题', true),
@@ -200,13 +187,12 @@ export const apps = [
       note('练习与复盘'),
     ],
     status: flow('学习状态', '待学习', '学习中', '已复习'), due: 'due', search: true,
-    recipes: [recipe('study_review_plan', 'AI 生成复习提纲', 'records_analysis', 'study_items', '梳理临近复习日期的学习主题并给出练习重点')],
     surfacing: [dueSoonSurface('study_items', 'due', 3)],
     sample: '日语自我介绍',
   },
   {
     id: 'watchlist', names: ['观影与演出清单', 'Watchlist'],
-    description: ['管理想看与在追的影视和演出，支持集数进度、评分、链接剪藏与演出开场前提醒。', 'Save films, shows, and live events with progress, ratings, links, and pre-show surfacing.'],
+    description: ['管理想看与在追的影视和演出，支持集数进度、评分、链接与演出日期。', 'Save films, shows, and live events with progress, ratings, links, and performance dates.'],
     categories: ['leisure', 'relationships'], collection: 'watch_items', action: '加入清单', empty: '收藏一部想看的作品。',
     fields: [
       text('title', '作品或演出名称', true),
@@ -218,7 +204,6 @@ export const apps = [
       note('观后感或场馆信息'),
     ],
     status: flow('观看状态', '想看', '观看中', '已看'), group: 'kind', search: true,
-    feeds: [quickFeed('watchlist_clip', '影视/演出网页剪藏', 'watch_items', '从浏览器剪藏想看的电影或演出')],
     surfacing: [dueSoonSurface('watch_items', 'date', 2), { kind: 'pending_inbox_gte', minCount: 1 }],
     sample: '周末纪录片',
   },
@@ -240,11 +225,12 @@ export const apps = [
   },
   {
     id: 'client-followups', names: ['客户跟进台', 'Client Follow-ups'],
-    description: ['按客户聚合跟进与等待状态，支持非循环状态切换、到期浮现与 AI 起草跟进提案。', 'Lightweight personal CRM by client with waiting states, surfacing alerts, and AI follow-up drafts.'],
+    description: ['按客户跟进沟通和到期事项，可直接创建项目工时或交付记录。', 'Track client follow-ups and create time entries or deliverables.'],
     categories: ['business', 'productivity'], collection: 'followups', action: '添加跟进', empty: '记录一件需要跟进的客户事项。',
     fields: [
       text('title', '下一步', true),
       text('client', '客户', true),
+      text('project', '项目'),
       date('due', '跟进日期'),
       note('沟通摘要'),
     ],
@@ -259,8 +245,7 @@ export const apps = [
       },
     },
     due: 'due', group: 'client', search: true,
-    recipes: [recipe('draft_client_followup', 'AI 起草跟进消息', 'decision_pack_draft', 'followups', '针对即将到期的客户事项生成跟进沟通草稿提案')],
-    surfacing: [dueSoonSurface('followups', 'due', 3), { kind: 'pending_decisions_gte', minCount: 1 }],
+    surfacing: [dueSoonSurface('followups', 'due', 3)],
     sample: '确认项目预算', fixture: { client: '示例工作室' },
   },
   {
@@ -270,6 +255,8 @@ export const apps = [
     fields: [
       text('title', '交付物', true),
       text('project', '项目'),
+      text('client', '客户'),
+      amount('验收金额（元）', false),
       text('revision', '版本（如 v1.2）'),
       date('due', '交付日期'),
       urlField('artifactUrl', '交付物链接'),
@@ -292,7 +279,7 @@ export const apps = [
   },
   {
     id: 'invoice-tracker', names: ['收款追踪', 'Payment Tracker'],
-    description: ['支持定金/尾款部分回款进度、净待收金额统计、逾期预警与 AI 催款函草稿提案。', 'Track partial payments, net outstanding receivables, overdue alerts, and reminder drafts.'],
+    description: ['从验收单生成应收款，逐笔登记到账、催收与剩余款项。', 'Bill approved work and track receipts, reminders and balances.'],
     categories: ['business', 'finance'], collection: 'payments', action: '添加应收款', empty: '添加一笔待收款。',
     fields: [
       text('title', '款项', true),
@@ -305,13 +292,12 @@ export const apps = [
     status: flow('收款状态', '待收款', '部分到账', '已催收', '已到账'), due: 'due',
     insight: 'invoice',
     summary: { field: 'amount', subtractField: 'paidAmount', outstanding: true, label: '净待收合计' },
-    recipes: [recipe('draft_payment_reminder', 'AI 起草礼貌催款函', 'decision_pack_draft', 'payments', '针对到期或逾期款项起草催款沟通提案')],
-    surfacing: [dueSoonSurface('payments', 'due', 3), { kind: 'pending_decisions_gte', minCount: 1 }],
+    surfacing: [dueSoonSurface('payments', 'due', 3)],
     sample: '设计项目尾款', fixture: { amount: '1500' },
   },
   {
     id: 'content-calendar', names: ['内容排期', 'Content Calendar'],
-    description: ['按发布渠道管理选题到发布全流程，支持原文链接点击、灵感剪藏收件箱与 AI 提纲生成。', 'Schedule content by channel with clickable publish URLs, clip inbox, and AI outline drafts.'],
+    description: ['按渠道管理选题与发布进度，保留原文链接。', 'Track publication status and links by channel.'],
     categories: ['productivity', 'business'], collection: 'content_items', action: '添加选题', empty: '记录下一条想发布的内容。',
     fields: [
       text('title', '选题', true),
@@ -321,8 +307,6 @@ export const apps = [
       note('提纲或素材'),
     ],
     status: flow('发布状态', '选题', '起草中', '待发布', '已发布'), due: 'due', search: true,
-    feeds: [quickFeed('content_idea_clip', '选题灵感剪藏', 'content_items', '浏览网页时一键收藏的选题参考')],
-    recipes: [recipe('draft_content_outline', 'AI 生成选题提纲', 'records_analysis', 'content_items', '根据待写选题与素材生成结构化提纲')],
     surfacing: [dueSoonSurface('content_items', 'due', 3), { kind: 'pending_inbox_gte', minCount: 1 }],
     sample: '独立开发周报',
   },
@@ -339,7 +323,6 @@ export const apps = [
       note(),
     ],
     status: flow('筹备状态', '待安排', '准备中', '已完成'), due: 'due', group: 'event',
-    feeds: [quickFeed('event_guest_inbox', '聚会协同认领收件箱', 'event_tasks', '朋友通过分享链接提交的筹备建议')],
     surfacing: [dueSoonSurface('event_tasks', 'due', 3), { kind: 'pending_inbox_gte', minCount: 1 }],
     sample: '确认餐厅人数', fixture: { event: '周末聚会' },
   },
@@ -361,7 +344,7 @@ export const apps = [
   },
   {
     id: 'decision-log', names: ['决策日志', 'Decision Log'],
-    description: ['记录关键决策、备选方案、预期假设与复查结论，到复查日自动浮现提醒回看。', 'Log key decisions, expected outcomes, and post-review learnings with due-date surfacing.'],
+    description: ['记录决策、依据和复查日期。', 'Log decisions and review dates.'],
     categories: ['productivity', 'learning'], collection: 'decisions', action: '记录决定', empty: '记录一个以后值得回看的决定。',
     fields: [
       text('title', '决定', true),
@@ -372,7 +355,6 @@ export const apps = [
       memo('outcome', '实际复查结论'),
     ],
     status: flow('复查状态', '待复查', '已复查'), due: 'due', search: true,
-    recipes: [recipe('decision_review_prompts', 'AI 生成复盘提问卡', 'records_analysis', 'decisions', '针对到期复查的决策生成客观检验问题')],
     surfacing: [dueSoonSurface('decisions', 'due', 3)],
     sample: '试行每周集中采购',
   },
@@ -408,7 +390,7 @@ export const apps = [
   },
   {
     id: 'daily-journal', names: ['生活日记', 'Daily Journal'],
-    description: ['舒展书写心情与生活片段，支持长文、全文关键词检索与按需发起的私有周度回顾。', 'Capture long-form journal entries with mood tracking, full-text search, and opt-in weekly reflection.'],
+    description: ['按日记录心情和生活片段。', 'Keep a daily mood journal.'],
     categories: ['life', 'daily'], collection: 'journal_entries', action: '写一篇', empty: '记下一件今天值得留住的小事。',
     fields: [
       text('title', '标题', true),
@@ -417,7 +399,6 @@ export const apps = [
       memo('body', '日记正文', true, { rows: 5, maxlength: 10000 }),
     ],
     search: true, dateSort: 'date', newestFirst: true,
-    recipes: [recipe('journal_weekly_reflection', 'AI 生成本周私有回顾', 'records_analysis', 'journal_entries', '仅在手动点击时总结本周情绪与高光时刻')],
     sample: '下班后的散步', fixture: { body: '沿街走了一圈，顺手买了水果。' },
   },
   {
@@ -471,7 +452,7 @@ export const apps = [
   },
   {
     id: 'recipe-box', names: ['私房菜谱', 'Recipe Box'],
-    description: ['保存菜谱、耗时、份数、原视频链接与做法，支持浏览器一键剪藏菜谱进收件箱。', 'Keep personal recipes with prep times, clickable source links, and browser clip inbox.'],
+    description: ['保存菜谱、耗时、份数、原视频链接与做法。', 'Keep personal recipes with prep times and clickable source links.'],
     categories: ['food', 'home'], collection: 'recipes', action: '收藏菜谱', empty: '收藏一道做过还想再做的菜。',
     fields: [
       text('title', '菜名', true),
@@ -483,13 +464,12 @@ export const apps = [
       memo('steps', '烹调步骤', true, { rows: 4 }),
     ],
     search: true, group: 'kind',
-    feeds: [quickFeed('recipe_clip_inbox', '菜谱网页剪藏', 'recipes', '从下厨房或视频页一键收藏的菜谱')],
     surfacing: [{ kind: 'pending_inbox_gte', minCount: 1 }],
     sample: '葱油拌面', fixture: { ingredients: '面条、香葱、酱油', steps: '煮熟面条，拌入葱油和酱油。' },
   },
   {
     id: 'dining-list', names: ['餐厅收藏', 'Dining List'],
-    description: ['收藏想去与去过的餐厅，记录区域、人均、适合场合与地图链接，支持浏览器一键剪藏。', 'Collect restaurants by neighborhood, occasion, price per person, and clickable map links.'],
+    description: ['收藏想去与去过的餐厅，记录区域、人均、适合场合与地图链接。', 'Collect restaurants by neighborhood, occasion, price per person, and clickable map links.'],
     categories: ['food', 'leisure'], collection: 'restaurants', action: '收藏餐厅', empty: '收藏一家想去的餐厅。',
     fields: [
       text('title', '餐厅', true),
@@ -502,7 +482,6 @@ export const apps = [
       note('订位和到店信息'),
     ],
     status: flow('探店状态', '想去', '已去'), search: true,
-    feeds: [quickFeed('dining_clip_inbox', '探店攻略剪藏', 'restaurants', '浏览攻略时一键收藏的餐厅')],
     surfacing: [{ kind: 'pending_inbox_gte', minCount: 1 }],
     sample: '巷口面馆',
   },
@@ -520,7 +499,6 @@ export const apps = [
       note('备注'),
     ],
     status: flow('包裹状态', '待发货', '运输中', '待取件', '已签收'), due: 'due', dueWindowDays: 1, search: true,
-    feeds: [quickFeed('parcel_capture', '快递通知快捷捕获', 'parcels', '从短信或聊天捕获的取件码与运单')],
     surfacing: [dueSoonSurface('parcels', 'due', 1), { kind: 'pending_inbox_gte', minCount: 1 }],
     sample: '家用滤芯',
   },
@@ -570,13 +548,12 @@ export const apps = [
       note('地点与取票说明'),
     ],
     status: flow('预订状态', '待确认', '已确认', '已使用'), dateSort: 'date', timeSort: 'time', group: 'date',
-    feeds: [quickFeed('booking_capture', '机酒确认单快捷捕获', 'bookings', '从邮件或网页捕获的行程预订')],
     surfacing: [dueSoonSurface('bookings', 'date', 2), { kind: 'pending_inbox_gte', minCount: 1 }],
     sample: '周末高铁', fixture: { date: '2030-06-15' },
   },
   {
     id: 'place-journal', names: ['想去的地方', 'Places to Go'],
-    description: ['按城市收集想去的地方与地图链接，支持浏览器一键剪藏攻略并记录到访感想。', 'Collect places to visit by city with clickable map links and browser clip inbox.'],
+    description: ['按城市收集想去的地方与地图链接，保存攻略链接并记录到访感想。', 'Collect places to visit by city with clickable map links and notes.'],
     categories: ['travel', 'leisure'], collection: 'places', action: '收藏地点', empty: '收藏一个下次想去的地方。',
     fields: [
       text('title', '地点名称', true),
@@ -587,7 +564,6 @@ export const apps = [
       note('理由或到访感想'),
     ],
     status: flow('到访状态', '想去', '已去'), search: true, group: 'city',
-    feeds: [quickFeed('place_clip_inbox', '地点攻略剪藏', 'places', '从网页一键剪藏想去的地点')],
     surfacing: [{ kind: 'pending_inbox_gte', minCount: 1 }],
     sample: '市图书馆新馆',
   },
@@ -601,7 +577,6 @@ export const apps = [
       memo('answer', '答案', true),
     ],
     status: flow('掌握状态', '待复习', '已掌握'), flashcards: true, search: true, group: 'deck',
-    feeds: [quickFeed('flashcard_inbox', '阅读/学习知识点转卡', 'cards', '由 AI 或对话提炼的问答卡片草案')],
     surfacing: [{ kind: 'pending_inbox_gte', minCount: 1 }],
     sample: '木星的英文', fixture: { answer: 'Jupiter' },
   },
@@ -682,7 +657,7 @@ export const apps = [
   },
   {
     id: 'quick-notes', names: ['随手记', 'Quick Notes'],
-    description: ['零摩擦灵感收件箱：无需强制标题即可极速记下想法，支持快捷捕获与 AI 整理归档提案。', 'Zero-friction scratchpad inbox with optional titles, quick capture, and AI triage into Notes/Tasks.'],
+    description: ['随手记录想法，无需填写标题。', 'Capture ideas without a required title.'],
     categories: ['productivity', 'utility'], collection: 'notes', action: '保存便笺', empty: '记下一个想法或备忘。',
     fields: [
       text('title', '标题（可选，留空自动提取首行）', false),
@@ -690,9 +665,7 @@ export const apps = [
       memo('body', '内容', true, { rows: 3, maxlength: 4000 }),
     ],
     autoTitleFrom: ['body'], search: true, group: 'tag',
-    feeds: [quickFeed('quick_note_capture', '随手灵感快捷捕获', 'notes', '浏览器或全局快捷键随手捕获的片段')],
-    recipes: [recipe('triage_quick_notes', 'AI 归档到正式笔记/任务', 'decision_pack_draft', 'notes', '将零散便笺提炼为可审批的 Note 或 Task 提案', ['xopc.notes.create', 'xopc.tasks.create'])],
-    surfacing: [{ kind: 'pending_inbox_gte', minCount: 1 }, { kind: 'pending_decisions_gte', minCount: 1 }],
+    surfacing: [{ kind: 'pending_inbox_gte', minCount: 1 }],
     sample: '下周想法', fixture: { body: '把常用模板收在一起。' },
   },
   {
@@ -701,6 +674,7 @@ export const apps = [
     categories: ['business', 'productivity'], collection: 'time_entries', action: '记录工时', empty: '记录一段项目工时。',
     fields: [
       text('title', '工作内容', true),
+      text('client', '客户'),
       text('project', '项目', true),
       date('date', '工作日期', { today: true, required: true }),
       number('minutes', '工作分钟数', { min: 1, max: 1440, required: true }),
@@ -726,7 +700,6 @@ export const apps = [
       note('参与人和结算备注'),
     ],
     status: flow('结算状态', '待结算', '已结算'), insight: 'split', group: 'groupName',
-    feeds: [quickFeed('split_guest_inbox', '同行伙伴协同记账收件箱', 'splits', '伙伴通过分享链接提交的垫付账单')],
     surfacing: [{ kind: 'pending_inbox_gte', minCount: 1 }],
     sample: '聚餐分摊', fixture: { amount: '100', people: '3' }, result: '1 人各付 ¥33.34',
   },

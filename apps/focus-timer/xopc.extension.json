@@ -1,7 +1,7 @@
 {
   "id": "focus-timer",
   "name": "专注计时",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "持久化番茄与深度工作倒计时（15/25/50 分钟预设），刷新切走自动续计且不重复记账。",
   "branding": {

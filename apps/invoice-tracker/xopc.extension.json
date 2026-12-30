@@ -1,9 +1,9 @@
 {
   "id": "invoice-tracker",
   "name": "收款追踪",
-  "version": "2.0.0",
+  "version": "2.2.0",
   "kind": "utility",
-  "description": "支持定金/尾款部分回款进度、净待收金额统计、逾期预警与 AI 催款函草稿提案。",
+  "description": "从验收单生成应收款，逐笔登记到账、催收与剩余款项。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "收款追踪",
-      "description": "支持定金/尾款部分回款进度、净待收金额统计、逾期预警与 AI 催款函草稿提案。"
+      "description": "从验收单生成应收款，逐笔登记到账、催收与剩余款项。"
     },
     "en": {
       "displayName": "Payment Tracker",
-      "description": "Track partial payments, net outstanding receivables, overdue alerts, and reminder drafts."
+      "description": "Bill approved work and track receipts, reminders and balances."
     }
   },
   "ui": {
@@ -79,22 +79,18 @@
               "已到账"
             ],
             "default": "待收款"
+          },
+          {
+            "key": "sourceRef",
+            "label": "来源记录",
+            "type": "string"
+          },
+          {
+            "key": "ledger",
+            "label": "收款与联系记录",
+            "type": "string"
           }
         ]
-      }
-    ],
-    "recipes": [
-      {
-        "id": "draft_payment_reminder",
-        "title": "AI 起草礼貌催款函",
-        "kind": "decision_pack_draft",
-        "targetCollection": "payments",
-        "description": "针对到期或逾期款项起草催款沟通提案",
-        "triggers": [
-          "manual"
-        ],
-        "allowedWriteActions": [],
-        "maxCostMicroUsd": 200000
       }
     ],
     "surfacing": [
@@ -103,10 +99,6 @@
         "collection": "payments",
         "dateField": "due",
         "withinDays": 3
-      },
-      {
-        "kind": "pending_decisions_gte",
-        "minCount": 1
       }
     ]
   },

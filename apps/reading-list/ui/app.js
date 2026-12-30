@@ -10,8 +10,6 @@ const addBtn = document.getElementById('add-article-btn');
 const cancelEditBtn = document.getElementById('cancel-article-edit');
 const formHeading = document.getElementById('article-form-heading');
 const inboxBox = document.getElementById('app-inbox');
-const decisionsBox = document.getElementById('app-decisions');
-const recipeBar = document.getElementById('recipe-bar');
 
 let filter = 'all';
 let editing = null;
@@ -20,26 +18,8 @@ function statusOf(record) {
   return Object.hasOwn(LABELS, record.data.status) ? record.data.status : 'todo';
 }
 
-function renderRecipes() {
-  recipeBar.replaceChildren();
-  recipeBar.hidden = !app.bridge.hosted;
-  if (!app.bridge.hosted) return;
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'seg-btn';
-  btn.dataset.write = '';
-  btn.textContent = '✦ AI 汇总已读摘录';
-  btn.addEventListener('click', () => app.run(async () => {
-    await app.bridge.runRecipe('archive_reading_digest', {});
-    app.refresh();
-  }, '生成摘录汇总失败'));
-  recipeBar.append(btn);
-}
-
 function render() {
   renderInboxBanner(inboxBox, app, 'articles', 'title');
-  renderDecisionsBanner(decisionsBox, app);
-  renderRecipes();
 
   const articles = app.records('articles');
   const readingCount = articles.filter((r) => statusOf(r) === 'reading').length;

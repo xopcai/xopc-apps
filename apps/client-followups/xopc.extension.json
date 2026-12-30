@@ -1,9 +1,9 @@
 {
   "id": "client-followups",
   "name": "客户跟进台",
-  "version": "2.0.0",
+  "version": "2.2.0",
   "kind": "utility",
-  "description": "按客户聚合跟进与等待状态，支持非循环状态切换、到期浮现与 AI 起草跟进提案。",
+  "description": "按客户跟进沟通和到期事项，可直接创建项目工时或交付记录。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "客户跟进台",
-      "description": "按客户聚合跟进与等待状态，支持非循环状态切换、到期浮现与 AI 起草跟进提案。"
+      "description": "按客户跟进沟通和到期事项，可直接创建项目工时或交付记录。"
     },
     "en": {
       "displayName": "Client Follow-ups",
-      "description": "Lightweight personal CRM by client with waiting states, surfacing alerts, and AI follow-up drafts."
+      "description": "Track client follow-ups and create time entries or deliverables."
     }
   },
   "ui": {
@@ -49,6 +49,11 @@
             "required": true
           },
           {
+            "key": "project",
+            "label": "项目",
+            "type": "string"
+          },
+          {
             "key": "due",
             "label": "跟进日期",
             "type": "date"
@@ -69,22 +74,13 @@
               "已完成"
             ],
             "default": "待联系"
+          },
+          {
+            "key": "sourceRef",
+            "label": "来源记录",
+            "type": "string"
           }
         ]
-      }
-    ],
-    "recipes": [
-      {
-        "id": "draft_client_followup",
-        "title": "AI 起草跟进消息",
-        "kind": "decision_pack_draft",
-        "targetCollection": "followups",
-        "description": "针对即将到期的客户事项生成跟进沟通草稿提案",
-        "triggers": [
-          "manual"
-        ],
-        "allowedWriteActions": [],
-        "maxCostMicroUsd": 200000
       }
     ],
     "surfacing": [
@@ -93,10 +89,6 @@
         "collection": "followups",
         "dateField": "due",
         "withinDays": 3
-      },
-      {
-        "kind": "pending_decisions_gte",
-        "minCount": 1
       }
     ]
   },

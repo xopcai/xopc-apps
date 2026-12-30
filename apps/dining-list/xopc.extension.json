@@ -1,9 +1,9 @@
 {
   "id": "dining-list",
   "name": "餐厅收藏",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
-  "description": "收藏想去与去过的餐厅，记录区域、人均、适合场合与地图链接，支持浏览器一键剪藏。",
+  "description": "收藏想去与去过的餐厅，记录区域、人均、适合场合与地图链接。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,7 +18,7 @@
   "localizations": {
     "zh-CN": {
       "displayName": "餐厅收藏",
-      "description": "收藏想去与去过的餐厅，记录区域、人均、适合场合与地图链接，支持浏览器一键剪藏。"
+      "description": "收藏想去与去过的餐厅，记录区域、人均、适合场合与地图链接。"
     },
     "en": {
       "displayName": "Dining List",
@@ -101,17 +101,6 @@
             "default": "想去"
           }
         ]
-      }
-    ],
-    "feeds": [
-      {
-        "id": "dining_clip_inbox",
-        "title": "探店攻略剪藏",
-        "sourceKind": "quick_capture",
-        "targetCollection": "restaurants",
-        "matchHint": "浏览攻略时一键收藏的餐厅",
-        "defaultMode": "inbox",
-        "maxItemsPerDay": 30
       }
     ],
     "surfacing": [

@@ -58,8 +58,6 @@ const list = document.getElementById('record-list');
 const summary = document.getElementById('record-summary');
 const summaryGroups = document.getElementById('summary-groups');
 const inboxBox = document.getElementById('app-inbox');
-const decisionsBox = document.getElementById('app-decisions');
-const recipeBar = document.getElementById('recipe-bar');
 const toolbarExtras = document.getElementById('list-extras');
 const heading = document.getElementById('form-heading');
 const save = document.getElementById('save-record');
@@ -77,6 +75,7 @@ function statusOf(record) {
 }
 
 function isDone(record) {
+  if (definition.insight === 'invoice') return invoiceState(record.data) === '已到账';
   if (!definition.status) return false;
   const doneValues = definition.status.doneValues ?? [definition.status.values[definition.status.values.length - 1]];
   return doneValues.includes(record.data.status);
@@ -91,25 +90,6 @@ function isUpcomingDue(record, today, soonDate) {
 function format(value) {
   const spec = definition.summary;
   return spec.unit ? new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 }).format(value) + ' ' + spec.unit : money(value);
-}
-
-function renderRecipesBar() {
-  if (!recipeBar || !Array.isArray(definition.recipes) || !definition.recipes.length) return;
-  recipeBar.replaceChildren();
-  recipeBar.hidden = !app.bridge.hosted;
-  if (!app.bridge.hosted) return;
-  for (const recipe of definition.recipes) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'seg-btn';
-    btn.dataset.write = '';
-    btn.textContent = '✦ ' + recipe.title;
-    btn.addEventListener('click', () => app.run(async () => {
-      await app.bridge.runRecipe(recipe.id, { collection: definition.collection });
-      app.refresh();
-    }, '执行 AI 动作失败'));
-    recipeBar.append(btn);
-  }
 }
 
 function renderSummary(records, today, soonDate) {
@@ -140,7 +120,7 @@ function renderSummary(records, today, soonDate) {
     if (!Number.isFinite(amount)) continue;
     const paidOffset = spec.subtractField ? Math.min(amount, Math.max(0, Number(record.data[spec.subtractField]) || 0)) : 0;
     const net = Math.max(0, amount - paidOffset);
-    const value = spec.unit ? net : cents(net);
+    const value = spec.unit ? net : Math.max(0, cents(amount) - cents(paidOffset));
     sum += value;
     if (spec.group) {
       const key = record.data[spec.group] || '其他';
@@ -199,8 +179,6 @@ function render() {
   const soonDate = localDate(definition.dueWindowDays ?? 7);
   const records = app.records(definition.collection);
   renderInboxBanner(inboxBox, app, definition.collection, 'title');
-  renderDecisionsBanner(decisionsBox, app);
-  renderRecipesBar();
   renderSummary(records, today, soonDate);
   renderToolbarExtras(records);
 
@@ -398,7 +376,8 @@ function renderRecord(record, today, soonDate, allRecords) {
     card.append(bar);
   }
 
-  if (definition.status) {
+  if (definition.business) renderBusiness(card, record);
+  if (definition.status && definition.insight !== 'invoice') {
     const footer = document.createElement('div');
     footer.className = 'row record-footer';
     const currentStatus = data.status || definition.status.values[0];
@@ -566,6 +545,7 @@ bindFields(save, fields.map(field => field.input), () => app.run(async () => {
   }
   if (!record && definition.status) data.status = definition.status.values[0];
 
+  if (definition.business) prepareBusiness(data, record);
   const draftSignature = JSON.stringify(data);
   if (!record) {
     if (!pendingCreateDraft || pendingCreateDraft.signature !== draftSignature) {
@@ -605,6 +585,7 @@ bindSegments('[data-filter]', button => {
 });
 search?.addEventListener('input', app.redraw);
 resetEditor();
+if (definition.business) app.bridge.onRefresh = focusArrival;
 if (definition.due || definition.summary?.date || definition.insight === 'annual' || definition.insight === 'countdown' || definition.flashcards) {
   watchLocalDay(app.redraw);
 }

@@ -1,9 +1,9 @@
 {
   "id": "watchlist",
   "name": "观影与演出清单",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
-  "description": "管理想看与在追的影视和演出，支持集数进度、评分、链接剪藏与演出开场前提醒。",
+  "description": "管理想看与在追的影视和演出，支持集数进度、评分、链接与演出日期。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "观影与演出清单",
-      "description": "管理想看与在追的影视和演出，支持集数进度、评分、链接剪藏与演出开场前提醒。"
+      "description": "管理想看与在追的影视和演出，支持集数进度、评分、链接与演出日期。"
     },
     "en": {
       "displayName": "Watchlist",
-      "description": "Save films, shows, and live events with progress, ratings, links, and pre-show surfacing."
+      "description": "Save films, shows, and live events with progress, ratings, links, and performance dates."
     }
   },
   "ui": {
@@ -96,17 +96,6 @@
             "default": "想看"
           }
         ]
-      }
-    ],
-    "feeds": [
-      {
-        "id": "watchlist_clip",
-        "title": "影视/演出网页剪藏",
-        "sourceKind": "quick_capture",
-        "targetCollection": "watch_items",
-        "matchHint": "从浏览器剪藏想看的电影或演出",
-        "defaultMode": "inbox",
-        "maxItemsPerDay": 30
       }
     ],
     "surfacing": [

@@ -1,9 +1,9 @@
 {
   "id": "grocery-list",
   "name": "采购清单",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
-  "description": "按货架分类整理待买商品，到店逐项勾选并一键清除已买，支持家人协同补菜。",
+  "description": "按货架分类整理待买商品，到店逐项勾选并一键清除已买。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,7 +18,7 @@
   "localizations": {
     "zh-CN": {
       "displayName": "采购清单",
-      "description": "按货架分类整理待买商品，到店逐项勾选并一键清除已买，支持家人协同补菜。"
+      "description": "按货架分类整理待买商品，到店逐项勾选并一键清除已买。"
     },
     "en": {
       "displayName": "Grocery List",
@@ -76,17 +76,6 @@
             "default": "待买"
           }
         ]
-      }
-    ],
-    "feeds": [
-      {
-        "id": "grocery_capture",
-        "title": "聊天/家庭快捷补菜",
-        "sourceKind": "quick_capture",
-        "targetCollection": "groceries",
-        "matchHint": "快捷捕获或访客协同提交的待买商品",
-        "defaultMode": "inbox",
-        "maxItemsPerDay": 30
       }
     ],
     "surfacing": [

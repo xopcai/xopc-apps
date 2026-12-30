@@ -1,7 +1,7 @@
 {
   "id": "home-inventory",
   "name": "家庭物品清册",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "登记物品、别名关键词、保修期与位置，支持 1 秒库存 +/- 微调与全文秒搜。",
   "branding": {

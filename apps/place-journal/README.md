@@ -1,8 +1,8 @@
 # 想去的地方 / Places to Go
 
-按城市收集想去的地方与地图链接，支持浏览器一键剪藏攻略并记录到访感想。
+按城市收集想去的地方与地图链接，保存攻略链接并记录到访感想。
 
-Collect places to visit by city with clickable map links and browser clip inbox.
+Collect places to visit by city with clickable map links and notes.
 
 ## Icon attribution
 

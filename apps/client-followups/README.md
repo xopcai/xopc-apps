@@ -1,8 +1,8 @@
 # 客户跟进台 / Client Follow-ups
 
-按客户聚合跟进与等待状态，支持非循环状态切换、到期浮现与 AI 起草跟进提案。
+按客户跟进沟通和到期事项，可直接创建项目工时或交付记录。
 
-Lightweight personal CRM by client with waiting states, surfacing alerts, and AI follow-up drafts.
+Track client follow-ups and create time entries or deliverables.
 
 ## Icon attribution
 

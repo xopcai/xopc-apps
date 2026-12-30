@@ -1,7 +1,7 @@
 {
   "id": "vehicle-log",
   "name": "用车账本",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "按车辆记录加油、充电、停车与保养，自动计算百公里油耗与每公里成本。",
   "branding": {

@@ -1,9 +1,9 @@
 {
   "id": "meeting-notes",
   "name": "会议跟进簿",
-  "version": "2.0.0",
+  "version": "2.1.1",
   "kind": "utility",
-  "description": "双集合管理会议结论与逐条行动项，支持自动拆解、负责人与到期追踪、待审收件箱及决策包联动。",
+  "description": "按行拆分会议行动，逐项确认建任务，跟踪负责人与回访日期。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -20,11 +20,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "会议跟进簿",
-      "description": "双集合管理会议结论与逐条行动项，支持自动拆解、负责人与到期追踪、待审收件箱及决策包联动。"
+      "description": "按行拆分会议行动，逐项确认建任务，跟踪负责人与回访日期。"
     },
     "en": {
       "displayName": "Meeting Follow-up Notes",
-      "description": "Track meetings and individual action items with owners, due dates, pending inbox review, and AI extraction recipes."
+      "description": "Capture meeting actions, create tasks and track follow-ups."
     }
   },
   "ui": {
@@ -39,71 +39,111 @@
         "name": "meetings",
         "title": "会议记录",
         "fields": [
-          { "key": "title", "label": "会议主题", "type": "string", "required": true },
-          { "key": "date", "label": "会议日期", "type": "date", "required": true },
-          { "key": "participants", "label": "参会人", "type": "string" },
-          { "key": "decisions", "label": "会议结论", "type": "string", "required": true },
-          { "key": "sourceNote", "label": "来源笔记或纪要", "type": "string" }
+          {
+            "key": "title",
+            "label": "会议主题",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "date",
+            "label": "会议日期",
+            "type": "date",
+            "required": true
+          },
+          {
+            "key": "participants",
+            "label": "参会人",
+            "type": "string"
+          },
+          {
+            "key": "decisions",
+            "label": "会议结论",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "sourceNote",
+            "label": "来源笔记或纪要",
+            "type": "string"
+          }
         ]
       },
       {
         "name": "action_items",
         "title": "行动项",
         "fields": [
-          { "key": "meetingId", "label": "关联会议", "type": "string" },
-          { "key": "meetingTitle", "label": "会议名称", "type": "string" },
-          { "key": "title", "label": "承诺与行动", "type": "string", "required": true },
-          { "key": "owner", "label": "负责人", "type": "string" },
-          { "key": "dueDate", "label": "截止日期", "type": "date" },
-          { "key": "nextCheckDate", "label": "下次跟进日", "type": "date" },
+          {
+            "key": "meetingId",
+            "label": "关联会议",
+            "type": "string"
+          },
+          {
+            "key": "meetingTitle",
+            "label": "会议名称",
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "label": "承诺与行动",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "owner",
+            "label": "负责人",
+            "type": "string"
+          },
+          {
+            "key": "dueDate",
+            "label": "截止日期",
+            "type": "date"
+          },
+          {
+            "key": "nextCheckDate",
+            "label": "下次跟进日",
+            "type": "date"
+          },
           {
             "key": "status",
             "label": "状态",
             "type": "enum",
-            "values": ["待跟进", "等对方回复", "已完成"],
+            "values": [
+              "待跟进",
+              "等对方回复",
+              "已完成"
+            ],
             "default": "待跟进"
           },
-          { "key": "note", "label": "进展备注", "type": "string" }
+          {
+            "key": "note",
+            "label": "进展备注",
+            "type": "string"
+          },
+          {
+            "key": "taskId",
+            "label": "关联任务",
+            "type": "string"
+          },
+          {
+            "key": "taskKind",
+            "label": "任务类型",
+            "type": "string"
+          }
         ]
       }
     ],
-    "feeds": [
+    "surfacing": [
       {
-        "id": "meeting_capture_inbox",
-        "title": "会议纪要快捷捕获",
-        "sourceKind": "quick_capture",
-        "targetCollection": "action_items",
-        "matchHint": "从对话、听记或笔记捕获的会后行动项",
-        "defaultMode": "inbox",
-        "maxItemsPerDay": 40
-      }
-    ],
-    "recipes": [
-      {
-        "id": "extract_meeting_actions",
-        "title": "AI 拆解待办行动",
-        "kind": "records_analysis",
-        "description": "从最近会议结论中提炼遗漏的行动项并送入待审收件箱",
-        "targetCollection": "action_items",
-        "triggers": ["manual"],
-        "allowedWriteActions": [],
-        "maxCostMicroUsd": 200000
+        "kind": "pending_inbox_gte",
+        "minCount": 1
       },
       {
-        "id": "draft_followup_pack",
-        "title": "生成催办/建任务提案",
-        "kind": "decision_pack_draft",
-        "description": "针对临近或逾期行动项生成可审批的任务同步与跟进提案",
-        "targetCollection": "action_items",
-        "triggers": ["manual"],
-        "allowedWriteActions": ["xopc.tasks.create"],
-        "maxCostMicroUsd": 200000
+        "kind": "date_within_days",
+        "collection": "action_items",
+        "dateField": "dueDate",
+        "withinDays": 3
       }
-    ],
-    "surfacing": [
-      { "kind": "pending_inbox_gte", "minCount": 1 },
-      { "kind": "pending_decisions_gte", "minCount": 1 },
-      { "kind": "date_within_days", "collection": "action_items", "dateField": "dueDate", "withinDays": 3 }
     ],
     "widget": {
       "collection": "action_items",
@@ -113,7 +153,24 @@
       "metricLabel": "待跟进行动",
       "maxItems": 4,
       "showOnHome": true
-    }
+    },
+    "capabilities": [
+      {
+        "id": "xopc.tasks.get",
+        "majorVersion": 1,
+        "descriptorDigest": "e52ca69f901ed0564a5badda11dba5621a663e268d91a9e751c8c9b74280f394"
+      },
+      {
+        "id": "xopc.tasks.create",
+        "majorVersion": 1,
+        "descriptorDigest": "b22abfbbb5dd27daa8ad024ca539613c472b818c9a3185809bc14ad48e9ac208"
+      },
+      {
+        "id": "xopc.projects.list",
+        "majorVersion": 1,
+        "descriptorDigest": "e17ce90e9e2d23375b36ff06a846c43fc2e6c7bec11735db3d30f0874700a0ac"
+      }
+    ]
   },
   "engines": {
     "xopc": ">=0.0.570 <1.0.0"

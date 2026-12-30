@@ -20,7 +20,6 @@
       <p id="app-error-message" role="alert"></p>
       <button id="app-retry" type="button" class="seg-btn">重新读取</button>
     </section>
-    <section id="app-decisions" class="card decision-card" hidden></section>
     <section id="app-inbox" class="card inbox-card" hidden></section>
     <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
 
@@ -29,6 +28,8 @@
       <div class="record-fields">
         <label class="field wide"><span>交付物</span><input id="field-title" data-xopc-test-id="field-title" required type="text" maxlength="200" /></label>
         <label class="field"><span>项目</span><input id="field-project" data-xopc-test-id="field-project" type="text" maxlength="200" /></label>
+        <label class="field"><span>客户</span><input id="field-client" data-xopc-test-id="field-client" type="text" maxlength="200" /></label>
+        <label class="field"><span>验收金额（元）</span><input id="field-amount" data-xopc-test-id="field-amount" type="number" inputmode="decimal" min="0" max="99999999" step="0.01" /></label>
         <label class="field"><span>版本（如 v1.2）</span><input id="field-revision" data-xopc-test-id="field-revision" type="text" maxlength="200" /></label>
         <label class="field"><span>交付日期</span><input id="field-due" data-xopc-test-id="field-due" type="date" max="9999-12-31" /></label>
         <label class="field wide"><span>交付物链接</span><input id="field-artifactUrl" data-xopc-test-id="field-artifactUrl" type="url" maxlength="2000" /></label>

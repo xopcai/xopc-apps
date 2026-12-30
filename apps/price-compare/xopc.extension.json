@@ -1,7 +1,7 @@
 {
   "id": "price-compare",
   "name": "同类商品比价",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "支持克↔千克、毫升↔升跨单位自动换算单价与省钱比例，直观选出更划算的规格。",
   "branding": {

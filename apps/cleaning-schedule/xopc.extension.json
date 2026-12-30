@@ -1,7 +1,7 @@
 {
   "id": "cleaning-schedule",
   "name": "家务清洁表",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "按房间安排周期清洁，点「完成并排下次」保留历史完成日期与次数并自动推进下次计划。",
   "branding": {

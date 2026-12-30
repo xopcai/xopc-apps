@@ -1,7 +1,7 @@
 {
   "id": "shared-expenses",
   "name": "AA 分摊",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "按活动账本记录多人开支，精确均分到分并分配余数，天然适合分享链接给同行伙伴共同记账。",
   "branding": {
@@ -80,17 +80,6 @@
             "default": "待结算"
           }
         ]
-      }
-    ],
-    "feeds": [
-      {
-        "id": "split_guest_inbox",
-        "title": "同行伙伴协同记账收件箱",
-        "sourceKind": "quick_capture",
-        "targetCollection": "splits",
-        "matchHint": "伙伴通过分享链接提交的垫付账单",
-        "defaultMode": "inbox",
-        "maxItemsPerDay": 30
       }
     ],
     "surfacing": [

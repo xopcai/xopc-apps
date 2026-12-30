@@ -1,8 +1,8 @@
 # 随手记 / Quick Notes
 
-零摩擦灵感收件箱：无需强制标题即可极速记下想法，支持快捷捕获与 AI 整理归档提案。
+随手记录想法，无需填写标题。
 
-Zero-friction scratchpad inbox with optional titles, quick capture, and AI triage into Notes/Tasks.
+Capture ideas without a required title.
 
 ## Icon attribution
 

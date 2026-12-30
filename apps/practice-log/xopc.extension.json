@@ -1,7 +1,7 @@
 {
   "id": "practice-log",
   "name": "兴趣练习日志",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "记录乐器、绘画等技能练习时长、观察与下次目标，按项目回顾本月练习量。",
   "branding": {

@@ -1,7 +1,7 @@
 {
   "id": "anniversary-calendar",
   "name": "纪念日日历",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "记录亲友生日与周年日，自动计算满几岁/第几周年（兼容闰日）并提前 14 天首页浮现。",
   "branding": {

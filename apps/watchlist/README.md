@@ -1,8 +1,8 @@
 # 观影与演出清单 / Watchlist
 
-管理想看与在追的影视和演出，支持集数进度、评分、链接剪藏与演出开场前提醒。
+管理想看与在追的影视和演出，支持集数进度、评分、链接与演出日期。
 
-Save films, shows, and live events with progress, ratings, links, and pre-show surfacing.
+Save films, shows, and live events with progress, ratings, links, and performance dates.
 
 ## Icon attribution
 

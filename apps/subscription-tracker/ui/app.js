@@ -12,8 +12,6 @@ const addBtn = document.getElementById('add-sub-btn');
 const cancelEditBtn = document.getElementById('cancel-sub-edit');
 const formHeading = document.getElementById('sub-form-heading');
 const inboxBox = document.getElementById('app-inbox');
-const decisionsBox = document.getElementById('app-decisions');
-const recipeBar = document.getElementById('recipe-bar');
 
 const CYCLE_META = {
   weekly: { label: '周', perYear: 52 },
@@ -55,27 +53,9 @@ function upcomingRenewal(date, cycle, today) {
   return next < today ? advance(elapsed + period) : next;
 }
 
-function renderRecipes() {
-  recipeBar.replaceChildren();
-  recipeBar.hidden = !app.bridge.hosted;
-  if (!app.bridge.hosted) return;
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'seg-btn';
-  btn.dataset.write = '';
-  btn.textContent = '✦ 生成近期续费决策包';
-  btn.addEventListener('click', () => app.run(async () => {
-    await app.bridge.runRecipe('renewal_decision_pack', { withinDays: 14 });
-    app.refresh();
-  }, '生成决策包失败'));
-  recipeBar.append(btn);
-}
-
 function render() {
   const today = localDate();
   renderInboxBanner(inboxBox, app, 'subscriptions', 'name');
-  renderDecisionsBanner(decisionsBox, app);
-  renderRecipes();
 
   const entries = app.records('subscriptions').map((record) => {
     const { active, amount, cycle = 'monthly', currency = 'CNY', renewDate, decision = 'keep' } = record.data;

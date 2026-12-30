@@ -1,7 +1,7 @@
 {
   "id": "lent-items",
   "name": "借出归还",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "双向登记「我借出」和「我借入」的物品，临近归还日期自动在首页温和提醒。",
   "branding": {

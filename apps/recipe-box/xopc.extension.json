@@ -1,9 +1,9 @@
 {
   "id": "recipe-box",
   "name": "私房菜谱",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
-  "description": "保存菜谱、耗时、份数、原视频链接与做法，支持浏览器一键剪藏菜谱进收件箱。",
+  "description": "保存菜谱、耗时、份数、原视频链接与做法。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "私房菜谱",
-      "description": "保存菜谱、耗时、份数、原视频链接与做法，支持浏览器一键剪藏菜谱进收件箱。"
+      "description": "保存菜谱、耗时、份数、原视频链接与做法。"
     },
     "en": {
       "displayName": "Recipe Box",
-      "description": "Keep personal recipes with prep times, clickable source links, and browser clip inbox."
+      "description": "Keep personal recipes with prep times and clickable source links."
     }
   },
   "ui": {
@@ -82,17 +82,6 @@
             "required": true
           }
         ]
-      }
-    ],
-    "feeds": [
-      {
-        "id": "recipe_clip_inbox",
-        "title": "菜谱网页剪藏",
-        "sourceKind": "quick_capture",
-        "targetCollection": "recipes",
-        "matchHint": "从下厨房或视频页一键收藏的菜谱",
-        "defaultMode": "inbox",
-        "maxItemsPerDay": 30
       }
     ],
     "surfacing": [

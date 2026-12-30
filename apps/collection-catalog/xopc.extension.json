@@ -1,7 +1,7 @@
 {
   "id": "collection-catalog",
   "name": "兴趣收藏册",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "按系列与编号登记藏品（自动防买重）、入手价汇总与存放位置，支持展示分享。",
   "branding": {

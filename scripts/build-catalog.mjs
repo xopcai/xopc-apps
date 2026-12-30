@@ -98,9 +98,6 @@ function renderIndex(definition) {
   const buttons = filters.length > 1 ? '<div class="seg" role="group" aria-label="筛选">'
     + filters.map(([key, label]) => '<button type="button" class="seg-btn" data-filter="' + key + '" aria-pressed="' + (key === 'all') + '">' + label + '</button>').join('')
     + '</div>' : '';
-  const recipesEl = Array.isArray(definition.recipes) && definition.recipes.length
-    ? '\n      <div id="recipe-bar" class="recipe-bar" hidden></div>'
-    : '';
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -116,14 +113,13 @@ function renderIndex(definition) {
     <header class="hero">
       <h1>${escape(title)}</h1>
       <p id="record-summary" class="muted summary" aria-live="polite"></p>
-      <ul id="summary-groups" class="record-summary-groups" hidden></ul>${recipesEl}
+      <ul id="summary-groups" class="record-summary-groups" hidden></ul>
     </header>
     <p id="app-demo" class="caption" hidden>独立预览 · 记录仅在本页保留</p>
     <section id="app-error" class="card status error" hidden>
       <p id="app-error-message" role="alert"></p>
       <button id="app-retry" type="button" class="seg-btn">重新读取</button>
     </section>
-    <section id="app-decisions" class="card decision-card" hidden></section>
     <section id="app-inbox" class="card inbox-card" hidden></section>
     <div id="app-loading" class="skeleton" role="status" aria-label="正在读取记录"></div>
 ${timerMarkup(definition.timer)}
@@ -175,13 +171,14 @@ for (const definition of apps) {
     dataFields.push({ key: 'nextReview', label: '下次复习日期', type: 'date' });
   }
 
+  const business = ['followups', 'time_entries', 'deliverables', 'payments'].includes(definition.collection);
+  if (business) dataFields.push({ key: 'sourceRef', label: '来源记录', type: 'string' });
+  if (definition.collection === 'payments') dataFields.push({ key: 'ledger', label: '收款与联系记录', type: 'string' });
   const uiManifest = {
     main: 'ui/index.html',
     permissions: definition.permissions ?? ['theme', 'storage'],
     ...(definition.recommendedMobilePin ? { recommendedMobilePin: true } : {}),
     collections: [{ name: definition.collection, title, fields: dataFields }],
-    ...(definition.feeds?.length ? { feeds: definition.feeds } : {}),
-    ...(definition.recipes?.length ? { recipes: definition.recipes } : {}),
     ...(definition.memorySlices?.length ? { memorySlices: definition.memorySlices } : {}),
     ...(definition.surfacing?.length ? { surfacing: definition.surfacing } : {}),
     ...(definition.widget ? { widget: definition.widget } : {}),
@@ -190,7 +187,7 @@ for (const definition of apps) {
   emit(dir + '/xopc.extension.json', json({
     id: definition.id,
     name: title,
-    version: definition.version ?? '2.0.0',
+    version: definition.version ?? (business ? '2.2.0' : '2.1.0'),
     kind: 'utility',
     description,
     branding: { icon: 'assets/icon.png' },
@@ -244,17 +241,17 @@ for (const definition of apps) {
   const {
     collection, fields, action, empty, status, dateSort, timeSort, newestFirst, due, dueWindowDays,
     group, summary, insight, flashcards, repeat, lastDoneField, search, timer: timerSpec,
-    recipes, quickDelta, clearDone, resetAllStatus, uniqueBy, autoTitleFrom, autoSleepHours,
+    quickDelta, clearDone, resetAllStatus, uniqueBy, autoTitleFrom, autoSleepHours,
   } = definition;
   const config = {
+    business: business || undefined,
     collection, fields, action, empty, status, dateSort, timeSort, newestFirst, due, dueWindowDays,
     group, summary, insight, flashcards, repeat, lastDoneField, search, timer: timerSpec,
-    recipes: recipes?.map(r => ({ id: r.id, title: r.title })),
     quickDelta, clearDone, resetAllStatus, uniqueBy, autoTitleFrom, autoSleepHours,
   };
   const needsInsights = Boolean(definition.insight || definition.flashcards || definition.autoSleepHours);
   const extras = (needsInsights ? insights + '\n' : '') + (definition.timer ? timer + '\n' : '');
-  emit(dir + '/ui/app.js', 'const definition = ' + json(config).trimEnd() + ';\n\n' + extras + source);
+  emit(dir + '/ui/app.js', 'const definition = ' + json(config).trimEnd() + ';\n\n' + extras + (business ? read('src/business.js') + '\n' : '') + source);
 }
 
 const STANDALONE_APPS = [
@@ -268,7 +265,7 @@ const STANDALONE_APPS = [
 ];
 for (const slug of STANDALONE_APPS) {
   emit('apps/' + slug + '/ui/styles.css', styles);
-  emit('apps/' + slug + '/ui/bridge.js', bridge);
+  emit('apps/' + slug + '/ui/bridge.js', bridge + (['meeting-notes', 'morning-brief'].includes(slug) ? read('src/tasks.js') : ''));
 }
 
 const iconHashes = new Set();

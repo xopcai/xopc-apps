@@ -1,9 +1,9 @@
 {
   "id": "meal-planner",
   "name": "一周菜单",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
-  "description": "按日期与餐次安排本周菜单，结合饮食偏好由 AI 辅助规划并汇总备餐食材。",
+  "description": "按日期、餐次和份数安排本周菜单，记录备餐进度。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "一周菜单",
-      "description": "按日期与餐次安排本周菜单，结合饮食偏好由 AI 辅助规划并汇总备餐食材。"
+      "description": "按日期、餐次和份数安排本周菜单，记录备餐进度。"
     },
     "en": {
       "displayName": "Meal Planner",
-      "description": "Plan weekly meals by slot with dietary memory slices and AI meal suggestions."
+      "description": "Plan meals by date, servings and preparation status."
     }
   },
   "ui": {
@@ -81,31 +81,6 @@
             "default": "待准备"
           }
         ]
-      }
-    ],
-    "feeds": [
-      {
-        "id": "meal_capture",
-        "title": "菜谱与点子捕获",
-        "sourceKind": "quick_capture",
-        "targetCollection": "meals",
-        "matchHint": "对话或网页剪藏的想做菜品",
-        "defaultMode": "inbox",
-        "maxItemsPerDay": 30
-      }
-    ],
-    "recipes": [
-      {
-        "id": "weekly_meal_plan",
-        "title": "AI 规划本周菜单",
-        "kind": "records_analysis",
-        "targetCollection": "meals",
-        "description": "结合饮食偏好生成本周均衡菜单草案",
-        "triggers": [
-          "manual"
-        ],
-        "allowedWriteActions": [],
-        "maxCostMicroUsd": 200000
       }
     ],
     "memorySlices": [

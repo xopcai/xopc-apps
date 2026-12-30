@@ -1,8 +1,8 @@
 # 生活日记 / Daily Journal
 
-舒展书写心情与生活片段，支持长文、全文关键词检索与按需发起的私有周度回顾。
+按日记录心情和生活片段。
 
-Capture long-form journal entries with mood tracking, full-text search, and opt-in weekly reflection.
+Keep a daily mood journal.
 
 ## Icon attribution
 

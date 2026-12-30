@@ -1,72 +1,142 @@
 {
   "id": "subscription-tracker",
   "name": "订阅与账单管家",
-  "description": "汇总月度与年化固定支出，支持周/月/季/年周期、完整编辑、退订直达链接、7/30天预警与续费决策包。",
-  "version": "2.0.0",
+  "description": "查看近期续费、月均与年度开销，记录续订决定。",
+  "version": "2.1.0",
   "kind": "utility",
-  "branding": { "icon": "assets/icon.png" },
-  "categories": ["finance"],
-  "tags": ["subscriptions", "bills", "finance", "living-space"],
+  "branding": {
+    "icon": "assets/icon.png"
+  },
+  "categories": [
+    "finance"
+  ],
+  "tags": [
+    "subscriptions",
+    "bills",
+    "finance",
+    "living-space"
+  ],
   "localizations": {
     "zh-CN": {
       "displayName": "订阅与账单管家",
-      "description": "汇总月度与年化固定支出，支持周/月/季/年周期、完整编辑、退订直达链接、7/30天预警与续费决策包。"
+      "description": "查看近期续费、月均与年度开销，记录续订决定。"
     },
     "en": {
       "displayName": "Subscriptions & Bills",
-      "description": "Track recurring bills across weekly/monthly/quarterly/yearly cycles with renewal alerts, manage links, and decision packs."
+      "description": "Review renewals, recurring costs and decisions."
     }
   },
   "ui": {
     "main": "ui/index.html",
-    "permissions": ["theme", "storage"],
+    "permissions": [
+      "theme",
+      "storage"
+    ],
     "recommendedMobilePin": false,
     "collections": [
       {
         "name": "subscriptions",
         "title": "订阅项目",
         "fields": [
-          { "key": "name", "label": "服务名称", "type": "string", "required": true },
-          { "key": "amount", "label": "金额", "type": "number", "required": true },
-          { "key": "currency", "label": "币种", "type": "enum", "values": ["CNY", "USD", "HKD", "JPY", "EUR"], "default": "CNY" },
-          { "key": "cycle", "label": "扣费周期", "type": "enum", "values": ["weekly", "monthly", "quarterly", "yearly"], "default": "monthly" },
-          { "key": "renewDate", "label": "续费日期", "type": "date" },
-          { "key": "category", "label": "分类", "type": "enum", "values": ["效率与AI", "影音娱乐", "云存储", "生活会员", "其他"], "default": "效率与AI" },
-          { "key": "manageUrl", "label": "管理/退订链接", "type": "string" },
-          { "key": "decision", "label": "续费决策", "type": "enum", "values": ["keep", "review", "cancel"], "default": "keep" },
-          { "key": "active", "label": "生效中", "type": "boolean", "default": true },
-          { "key": "note", "label": "扣费渠道与备注", "type": "string" }
+          {
+            "key": "name",
+            "label": "服务名称",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "amount",
+            "label": "金额",
+            "type": "number",
+            "required": true
+          },
+          {
+            "key": "currency",
+            "label": "币种",
+            "type": "enum",
+            "values": [
+              "CNY",
+              "USD",
+              "HKD",
+              "JPY",
+              "EUR"
+            ],
+            "default": "CNY"
+          },
+          {
+            "key": "cycle",
+            "label": "扣费周期",
+            "type": "enum",
+            "values": [
+              "weekly",
+              "monthly",
+              "quarterly",
+              "yearly"
+            ],
+            "default": "monthly"
+          },
+          {
+            "key": "renewDate",
+            "label": "续费日期",
+            "type": "date"
+          },
+          {
+            "key": "category",
+            "label": "分类",
+            "type": "enum",
+            "values": [
+              "效率与AI",
+              "影音娱乐",
+              "云存储",
+              "生活会员",
+              "其他"
+            ],
+            "default": "效率与AI"
+          },
+          {
+            "key": "manageUrl",
+            "label": "管理/退订链接",
+            "type": "string"
+          },
+          {
+            "key": "decision",
+            "label": "续费决策",
+            "type": "enum",
+            "values": [
+              "keep",
+              "review",
+              "cancel"
+            ],
+            "default": "keep"
+          },
+          {
+            "key": "active",
+            "label": "生效中",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "key": "note",
+            "label": "扣费渠道与备注",
+            "type": "string"
+          }
         ]
       }
     ],
-    "feeds": [
-      {
-        "id": "subscription_bill_inbox",
-        "title": "账单邮件与截图捕获",
-        "sourceKind": "quick_capture",
-        "targetCollection": "subscriptions",
-        "matchHint": "自动捕获的新订阅或扣费通知，待用户确认",
-        "defaultMode": "inbox",
-        "maxItemsPerDay": 20
-      }
+    "memorySlices": [
+      "finance.currency"
     ],
-    "recipes": [
-      {
-        "id": "renewal_decision_pack",
-        "title": "生成近期续费决策包",
-        "kind": "decision_pack_draft",
-        "description": "汇总未来 14 天内将扣费的订阅并生成续费/取消审核提案",
-        "targetCollection": "subscriptions",
-        "triggers": ["manual"],
-        "allowedWriteActions": [],
-        "maxCostMicroUsd": 150000
-      }
-    ],
-    "memorySlices": ["finance.currency"],
     "surfacing": [
-      { "kind": "date_within_days", "collection": "subscriptions", "dateField": "renewDate", "withinDays": 7 },
-      { "kind": "pending_decisions_gte", "minCount": 1 },
-      { "kind": "pending_inbox_gte", "minCount": 1 }
+      {
+        "kind": "date_within_days",
+        "collection": "subscriptions",
+        "dateField": "renewDate",
+        "withinDays": 7
+      },
+      {
+        "kind": "pending_inbox_gte",
+        "minCount": 1
+      }
     ],
     "widget": {
       "collection": "subscriptions",
@@ -79,5 +149,7 @@
       "showOnHome": true
     }
   },
-  "engines": { "xopc": ">=0.0.570 <1.0.0" }
+  "engines": {
+    "xopc": ">=0.0.570 <1.0.0"
+  }
 }

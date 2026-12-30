@@ -1,7 +1,7 @@
 {
   "id": "flashcards",
   "name": "记忆卡片",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "内置间隔重复（SRS）算法，翻卡后按「忘了/模糊/记住了」自动排下次复习日并聚焦今日到期队列。",
   "branding": {
@@ -74,17 +74,6 @@
             "type": "date"
           }
         ]
-      }
-    ],
-    "feeds": [
-      {
-        "id": "flashcard_inbox",
-        "title": "阅读/学习知识点转卡",
-        "sourceKind": "quick_capture",
-        "targetCollection": "cards",
-        "matchHint": "由 AI 或对话提炼的问答卡片草案",
-        "defaultMode": "inbox",
-        "maxItemsPerDay": 30
       }
     ],
     "surfacing": [

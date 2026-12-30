@@ -1,7 +1,7 @@
 {
   "id": "mindful-minutes",
   "name": "静心计时",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
   "description": "持久化静心倒计时，内置 3/5/10/15 分钟预设与吸呼节拍引导圈，切走页面不断档。",
   "branding": {

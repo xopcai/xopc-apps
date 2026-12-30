@@ -1,9 +1,9 @@
 {
   "id": "place-journal",
   "name": "想去的地方",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "kind": "utility",
-  "description": "按城市收集想去的地方与地图链接，支持浏览器一键剪藏攻略并记录到访感想。",
+  "description": "按城市收集想去的地方与地图链接，保存攻略链接并记录到访感想。",
   "branding": {
     "icon": "assets/icon.png"
   },
@@ -18,11 +18,11 @@
   "localizations": {
     "zh-CN": {
       "displayName": "想去的地方",
-      "description": "按城市收集想去的地方与地图链接，支持浏览器一键剪藏攻略并记录到访感想。"
+      "description": "按城市收集想去的地方与地图链接，保存攻略链接并记录到访感想。"
     },
     "en": {
       "displayName": "Places to Go",
-      "description": "Collect places to visit by city with clickable map links and browser clip inbox."
+      "description": "Collect places to visit by city with clickable map links and notes."
     }
   },
   "ui": {
@@ -86,17 +86,6 @@
             "default": "想去"
           }
         ]
-      }
-    ],
-    "feeds": [
-      {
-        "id": "place_clip_inbox",
-        "title": "地点攻略剪藏",
-        "sourceKind": "quick_capture",
-        "targetCollection": "places",
-        "matchHint": "从网页一键剪藏想去的地点",
-        "defaultMode": "inbox",
-        "maxItemsPerDay": 30
       }
     ],
     "surfacing": [
